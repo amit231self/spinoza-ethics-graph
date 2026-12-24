@@ -10,8 +10,8 @@
 
 ## 2. Complete labelled corpus (Kata run 1: `claude`)
 
-- [ ] 2.1 Implement `scripts/build-corpus.mjs` with Part, group, node, and section parsing for all definitions, axioms, postulates, lemmas, propositions, and definitions of the emotions; verify `npm run data` and the new corpus tests covering 259 propositions, Part counts, non-proposition groups, repeated-label disambiguation, non-empty text, and byte-identical offline rebuild. The generated `public/data/ethics.json` is gitignored and must not be committed or required to exist before `npm run data` runs. [requirement:1]
-- [ ] 2.2 Document the dataset schema, IDs, and data command in the README's data section; verify the documented command regenerates `public/data/ethics.json` from a clean checkout state. [requirement:1]
+- [x] 2.1 Implement `scripts/build-corpus.mjs` with Part, group, node, and section parsing for all definitions, axioms, postulates, lemmas, propositions, and definitions of the emotions; verify `npm run data` and the new corpus tests covering 259 propositions, Part counts, non-proposition groups, repeated-label disambiguation, non-empty text, and byte-identical offline rebuild. The generated `public/data/ethics.json` is gitignored and must not be committed or required to exist before `npm run data` runs. [requirement:1]
+- [x] 2.2 Document the dataset schema, IDs, and data command in the README's data section; verify the documented command regenerates `public/data/ethics.json` from a clean checkout state. [requirement:1]
 
 ## 3. Proof graph, mentions, and inline citations (Kata run 2: `claude`)
 

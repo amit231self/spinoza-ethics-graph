@@ -25,14 +25,40 @@ Open the URL Vite prints. The base shell currently shows placeholder panes until
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the Vite development server |
-| `npm run build` | Type-check and build the static site into `dist/` |
+| `npm run data` | Generate `public/data/ethics.json` from the committed text |
+| `npm run dev` | Generate the data, then start the Vite development server |
+| `npm run build` | Generate the data, type-check, and build the static site into `dist/` |
 | `npm run preview` | Serve the built site on `http://127.0.0.1:4173` |
 | `npm test` | Run Node tests |
 | `npm run test:e2e` | Run Playwright browser tests against the built site |
 | `npm run deploy` | Build and deploy to Cloudflare with Wrangler |
 
 For browser tests locally, the config uses the installed Google Chrome channel. In the offline Kata check container, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium`. In GitHub Actions, Playwright's installed Chromium is used.
+
+## Corpus data
+
+`npm run data` reads only `corpus/ethics-elwes.txt`, works offline, and writes `public/data/ethics.json`. The file is generated, gitignored, and byte-identical for unchanged inputs. Pass `-- --out <path>` to write elsewhere. The build fails if numbering or item counts do not match the expected inventory.
+
+The top level is `{ meta, parts, nodes }`:
+
+- `meta`: `schemaVersion` (currently 1), title, author, translator, source, and `counts` (`nodes`, `byType`, `byPart`)
+- `parts`: `id`, `roman`, `title`, `propositionCount`, `colorToken`
+- `nodes`: `id`, `part`, `type`, `printedLabel`, `group`, `ref`, `sortOrder`, `statement`, `sections` (`{ kind, label, segments }`), `text` (searchable), and `footnotes` (`{ marker, text }`) where present
+
+Node types and ID patterns:
+
+| Type | ID example |
+| --- | --- |
+| `definition` | `I-D3` |
+| `axiom` | `I-A4` |
+| `postulate` | `II-Post1` |
+| `lemma` | `II-L1` |
+| `proposition` | `I-P7` |
+| `emotion` | `III-E12`, `III-E-GENERAL` |
+
+IDs are numbered in source order within each Part and type, so repeated printed labels stay distinct. Part II also names its groups: opening definitions, opening axioms, motion and rest, modes of one body, and compound bodies.
+
+Prefaces and appendices are not labelled items, so they are not nodes. Citation links are not yet part of the dataset; they arrive with the next requirement.
 
 ## Deployment
 
