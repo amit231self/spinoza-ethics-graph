@@ -15,9 +15,9 @@
 
 ## 3. Proof graph, mentions, and inline citations (Kata run 2: `claude`)
 
-- [ ] 3.1 Implement proof-edge, sequence-edge, and note-mention extraction with evidence and occurrence counting, including cross-Part and shorthand citations; verify tests for `I-P7` → `I-P11`, `I-A4` → `II-P7`, per-Part sequence edges, deduplication, and note-only mentions. [requirement:2]
-- [ ] 3.2 Implement citation spans, the overrides file, and the build audit; verify tests that spans rebuild source text exactly, overrides are reported and applied, and an unresolved recognised citation makes the build fail with node and token named. [requirement:2]
-- [ ] 3.3 Document how to add a citation override and read the audit; verify the audit reports zero unresolved citations and prints node, edge, mention, and override counts. [requirement:2]
+- [x] 3.1 Implement proof-edge, sequence-edge, and note-mention extraction with evidence and occurrence counting, including cross-Part and shorthand citations; verify tests for `I-P7` → `I-P11`, `I-A4` → `II-P7`, per-Part sequence edges, deduplication, and note-only mentions. [requirement:2]
+- [x] 3.2 Implement citation spans, the overrides file, and the build audit; verify tests that spans rebuild source text exactly, overrides are reported and applied, and an unresolved recognised citation makes the build fail with node and token named. [requirement:2]
+- [x] 3.3 Document how to add a citation override and read the audit; verify the audit reports zero unresolved citations and prints node, edge, mention, and override counts. [requirement:2]
 
 ## 4. Focus neighborhood graph (Kata run 3: `claude`)
 

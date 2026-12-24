@@ -39,11 +39,13 @@ For browser tests locally, the config uses the installed Google Chrome channel. 
 
 `npm run data` reads only `corpus/ethics-elwes.txt`, works offline, and writes `public/data/ethics.json`. The file is generated, gitignored, and byte-identical for unchanged inputs. Pass `-- --out <path>` to write elsewhere. The build fails if numbering or item counts do not match the expected inventory.
 
-The top level is `{ meta, parts, nodes }`:
+The top level is `{ meta, parts, nodes, edges, mentions }`:
 
-- `meta`: `schemaVersion` (currently 1), title, author, translator, source, and `counts` (`nodes`, `byType`, `byPart`)
+- `meta`: `schemaVersion` (currently 1), title, author, translator, source, `counts` (`nodes`, `byType`, `byPart`), and `audit`
 - `parts`: `id`, `roman`, `title`, `propositionCount`, `colorToken`
-- `nodes`: `id`, `part`, `type`, `printedLabel`, `group`, `ref`, `sortOrder`, `statement`, `sections` (`{ kind, label, segments }`), `text` (searchable), and `footnotes` (`{ marker, text }`) where present
+- `nodes`: `id`, `part`, `type`, `printedLabel`, `group`, `ref`, `sortOrder`, `statement`, `sections` (`{ kind, label, segments }`), `text` (searchable), and `footnotes` (`{ marker, text, segments }`) where present
+- `edges`: `{ source, target, kind, evidence, occurrences }`, pointing from prerequisite to dependent
+- `mentions`: `{ from, to, evidence, occurrences }`, where `from` cites `to`
 
 Node types and ID patterns:
 
@@ -58,7 +60,39 @@ Node types and ID patterns:
 
 IDs are numbered in source order within each Part and type, so repeated printed labels stay distinct. Part II also names its groups: opening definitions, opening axioms, motion and rest, modes of one body, and compound bodies.
 
-Prefaces and appendices are not labelled items, so they are not nodes. Citation links are not yet part of the dataset; they arrive with the next requirement.
+Prefaces and appendices are not labelled items, so they are not nodes, and their citations are not read.
+
+### Citations and links
+
+Each entry in `segments` is either a plain string or `{ text, target }` for a citation. Joining the strings and `text` values gives back the source text exactly.
+
+- **Proof edges** (`kind: "proof"`) come from citations in proof and corollary sections, including those of Lemmas.
+- **Sequence edges** (`kind: "sequence"`) join consecutive propositions within a Part. Their `evidence` is empty.
+- **Mentions** come from citations in statements, notes, explanations, remarks, and footnotes. A pair already joined by a proof edge is not repeated as a mention.
+- Links are deduplicated, with every evidence section kind and an `occurrences` count. A proof edge counts only proof and corollary citations.
+- A node citing itself gets a span but no link; the audit counts these.
+
+Printed references are followed literally, even where the print may have slipped (IV. xii. cites "IV. iv.").
+
+Vague wording such as "the preceding one", "from the last", "that of the last", "the foregoing corollary", or "the following proposition" is not recognised and stays plain text, so it creates no link. Citations of other works are also left plain.
+
+### Citation audit and overrides
+
+`npm run data` prints the audit: the unresolved count (always 0 for a successful build), node, citation, edge, mention, self-reference, and override counts, then one line per applied override. The same data is in `meta.audit`.
+
+A recognised citation with no safe target makes the build exit non-zero without writing a file, naming each one:
+
+```
+II-L3: unresolved citation "Ax. i."
+```
+
+Read the passage, then add an entry to `scripts/citation-overrides.json`:
+
+```json
+{ "source": "II-L3", "token": "Ax. i.", "occurrence": 1, "target": "II-A6", "reason": "Refers to Axiom I of the motion-and-rest group." }
+```
+
+`token` is the exact citation text from the error, and `occurrence` counts identical tokens within that node from 1. The build also fails on unused, duplicate, or incomplete overrides and on unknown targets. To try a different override file, run `npm run data -- --overrides <path>`.
 
 ## Deployment
 

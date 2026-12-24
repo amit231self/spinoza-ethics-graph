@@ -1,4 +1,6 @@
 // Pure parser for the committed Elwes text. No I/O, no clock, no environment.
+import committedOverrides from "./citation-overrides.json" with { type: "json" };
+import { linkCorpus, romanToInteger } from "./citations.mjs";
 
 const PARTS = [
   { id: "I", heading: "PART I. CONCERNING GOD.", title: "Concerning God" },
@@ -62,16 +64,6 @@ const SECTION_NAMES = {
 // Footnote 9 quotes two lines of verse, each set as its own paragraph.
 const FOOTNOTE_CONTINUATIONS = { 9: ['"Speremus', "Ferreus"] };
 const EXPECTED_FOOTNOTES = 17;
-
-function romanToInteger(numeral) {
-  const values = { I: 1, V: 5, X: 10, L: 50, C: 100 };
-  let total = 0;
-  for (let i = 0; i < numeral.length; i += 1) {
-    const value = values[numeral[i]];
-    total += value < (values[numeral[i + 1]] ?? 0) ? -value : value;
-  }
-  return total;
-}
 
 function bodyParagraphs(source) {
   const text = source.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
@@ -290,8 +282,10 @@ function countBy(nodes, key) {
   return counts;
 }
 
-export function buildDataset(source) {
+export function buildDataset(source, overrides = committedOverrides) {
   const nodes = parseCorpus(source);
+  // Replaces each section's plain segments with citation spans.
+  const { edges, mentions, audit } = linkCorpus(nodes, overrides);
   return {
     meta: {
       schemaVersion: 1,
@@ -308,6 +302,7 @@ export function buildDataset(source) {
         byType: countBy(nodes, "type"),
         byPart: countBy(nodes, "part"),
       },
+      audit,
     },
     parts: PARTS.map(({ id, title }, index) => ({
       id,
@@ -317,6 +312,8 @@ export function buildDataset(source) {
       colorToken: `part-${index + 1}`,
     })),
     nodes,
+    edges,
+    mentions,
   };
 }
 

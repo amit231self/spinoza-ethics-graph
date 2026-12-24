@@ -19,6 +19,7 @@ const node = (id) => {
   return found;
 };
 const kinds = (id) => node(id).sections.map((section) => section.kind);
+const plain = (segments) => segments.map((segment) => segment.text ?? segment).join("");
 
 test("All propositions are present", () => {
   const { nodes } = dataset();
@@ -65,10 +66,10 @@ test("Every node has readable source content", () => {
   for (const item of dataset().nodes) {
     assert.ok(item.text.trim(), `${item.id} has no text`);
     assert.equal(item.sections[0].kind, "statement");
-    assert.equal(item.statement, item.sections[0].segments.join(""));
+    assert.equal(item.statement, plain(item.sections[0].segments));
     let cursor = 0;
     for (const section of item.sections) {
-      const content = section.segments.join("");
+      const content = plain(section.segments);
       const at = item.text.indexOf(content, cursor);
       assert.ok(content && at >= cursor, `${item.id} sections are empty or out of order`);
       cursor = at + content.length;
