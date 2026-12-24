@@ -472,6 +472,12 @@
 
 .graph-node:focus {
   z-index: 1;
+  /* Keep the ring on the card when zoom brings it against a clipped edge. */
+  outline-offset: -3px;
+}
+
+.graph-node[data-selected="true"]:focus {
+  outline-color: var(--paper-raised);
 }
 
 .graph-node__label {

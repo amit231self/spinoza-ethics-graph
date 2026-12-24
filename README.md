@@ -25,6 +25,12 @@ Open the URL Vite prints to explore the proof graph.
 
 At widths of 1024px and above, the proof graph and reading panel sit side by side, and the reading panel scrolls independently. On narrower screens, use the **Graph** and **Text** tabs to show one pane at a time. Use Left and Right Arrow to switch when a tab has keyboard focus. Both panes share the focused passage; switching tabs does not change the URL or add a browser history entry.
 
+## Keyboard access and loading
+
+- The first Tab reveals **Skip to reading panel**. Press Enter to focus the reading panel (and open **Text** on narrow screens) without changing the passage or graph view. Otherwise, Tab through the explorer in order and use Shift+Tab to go back. The focus outline shows where you are; Enter or Space activates buttons, including graph nodes, trail controls, and citations.
+- The explorer respects the system's reduced-motion preference: animations and transitions are disabled, and programmatic scrolling is instant.
+- **Preparing the corpus…** is shown and exposed as a status while the local dataset loads. If loading fails or the dataset is unusable, choose **Retry**. Focus returns to the main area so you can continue tabbing when the explorer is ready. While the corpus is unavailable, the skip link goes to the load status instead.
+
 ## Using the graph
 
 - The graph opens on Part I Proposition XI (`I-P11`) at **Depth 1**, showing direct prerequisites on the left and direct dependents on the right. Choose **Depth 2** to include items reached in two steps.

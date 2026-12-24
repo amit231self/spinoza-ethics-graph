@@ -40,6 +40,27 @@ body {
   background: var(--paper);
 }
 
+:where(a[href], button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--part-2);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  inset: 0.5rem auto auto 0.75rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.25rem;
+  color: var(--ink);
+  background: var(--paper-raised);
+  font-weight: 700;
+  transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
 .app {
   display: flex;
   height: 100vh;
@@ -125,12 +146,7 @@ body {
   background: var(--ink);
 }
 
-.pane-tabs button:focus-visible,
-.graph-pane:focus-visible {
-  outline: 2px solid var(--part-2);
-  outline-offset: 2px;
-}
-
+.workspace:focus-visible,
 .graph-pane:focus-visible {
   outline-offset: -2px;
 }
@@ -143,16 +159,17 @@ body {
   padding: clamp(0.75rem, 1.2vw, 1.5rem);
   overflow-y: auto;
   overscroll-behavior-y: contain;
+  scroll-padding-block: 0.35rem;
 }
 
 .workspace > [hidden] {
   display: none;
 }
 
-@media (width < 1024px) {
-  .reading-pane:empty {
-    display: none;
-  }
+.corpus-state {
+  flex: 1;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  overflow: auto;
 }
 
 .corpus-retry {
@@ -165,11 +182,6 @@ body {
   border-radius: 0.25rem;
   font: inherit;
   cursor: pointer;
-}
-
-.corpus-retry:focus-visible {
-  outline: 2px solid var(--part-2);
-  outline-offset: 2px;
 }
 
 .placeholder {
@@ -201,9 +213,8 @@ body {
   *,
   *::before,
   *::after {
+    transition: none !important;
+    animation: none !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
   }
 }

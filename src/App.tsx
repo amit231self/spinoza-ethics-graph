@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from "react";
+import { flushSync } from "react-dom";
 import DetailPanel from "./components/DetailPanel";
 import GraphCanvas from "./components/GraphCanvas";
 import PathStrip from "./components/PathStrip";
 import SearchBox from "./components/SearchBox";
 import TrailBar from "./components/TrailBar";
 import trailData from "./data/trails.json";
+import { isExplorerCorpus, type ExplorerCorpus } from "./lib/corpus";
 import { countHiddenConnections, getConnections, indexGraph, layoutNeighborhood } from "./lib/graph";
 import { indexSearch } from "./lib/search";
 import { moveTrail, resolveTrail, validateTrail } from "./lib/trails";
-import type { ActiveTrail, Corpus, ExplorerView, PartId } from "./lib/types";
+import type { ActiveTrail, ExplorerView, PartId } from "./lib/types";
 import { parseView, serializeView } from "./lib/urlState";
 
 const PATH_LIMIT = 8;
@@ -30,7 +32,7 @@ function isSplitView() {
   return window.matchMedia(SPLIT_VIEW).matches;
 }
 
-type LoadState = { status: "loading" | "error" } | { status: "ready"; corpus: Corpus };
+type LoadState = { status: "loading" | "error" } | { status: "ready"; corpus: ExplorerCorpus };
 type HistoryMode = "pushState" | "replaceState";
 
 function writeView(view: ExplorerView, method: HistoryMode) {
@@ -40,7 +42,12 @@ function writeView(view: ExplorerView, method: HistoryMode) {
   return true;
 }
 
-function Explorer({ corpus }: { corpus: Corpus }) {
+function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
+  corpus: ExplorerCorpus;
+  mobilePane: Pane;
+  setMobilePane: (pane: Pane) => void;
+  splitView: boolean;
+}) {
   const graph = useMemo(() => indexGraph(corpus), [corpus]);
   const searchIndex = useMemo(() => indexSearch(corpus), [corpus]);
   const trails = useMemo(() => trailData.filter((trail) => !validateTrail(trail, corpus).length), [corpus]);
@@ -49,8 +56,6 @@ function Explorer({ corpus }: { corpus: Corpus }) {
     return { ...initial, path: [{ sequence: 0, nodeId: initial.view.focusId }] };
   });
   const [showNotice, setShowNotice] = useState(false);
-  const [mobilePane, setMobilePane] = useState<Pane>("graph");
-  const splitView = useSyncExternalStore(subscribeToSplitView, isSplitView);
   const tabButtons = useRef<Partial<Record<Pane, HTMLButtonElement | null>>>({});
   const { focusId, depth, hiddenParts, activeTrail } = view;
   const active = resolveTrail(trails, activeTrail);
@@ -217,6 +222,10 @@ function Explorer({ corpus }: { corpus: Corpus }) {
 export default function App() {
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [mobilePane, setMobilePane] = useState<Pane>("graph");
+  const splitView = useSyncExternalStore(subscribeToSplitView, isSplitView);
+  const main = useRef<HTMLElement>(null);
+  const skipTarget = load.status === "ready" ? "reading-panel" : "main";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -224,11 +233,8 @@ export default function App() {
       try {
         const response = await fetch(new URL("data/ethics.json", document.baseURI), { signal: controller.signal });
         if (!response.ok) throw new Error("Corpus request failed");
-        const corpus: Corpus = await response.json();
-        if (!Array.isArray(corpus?.nodes) || !corpus.nodes.length ||
-          !Array.isArray(corpus.edges) || !Array.isArray(corpus.parts)) {
-          throw new Error("Corpus data is unavailable");
-        }
+        const corpus: unknown = await response.json();
+        if (!isExplorerCorpus(corpus)) throw new Error("Corpus data is unavailable");
         if (!controller.signal.aborted) setLoad({ status: "ready", corpus });
       } catch {
         if (!controller.signal.aborted) setLoad({ status: "error" });
@@ -238,13 +244,29 @@ export default function App() {
     return () => controller.abort();
   }, [attempt]);
 
+  function skip(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    if (load.status === "ready" && !splitView && mobilePane !== "text") {
+      // Reveal the panel before focusing it, without navigating to a URL fragment.
+      flushSync(() => setMobilePane("text"));
+    }
+    document.getElementById(skipTarget)?.focus({ preventScroll: true });
+  }
+
   function retry() {
-    setLoad({ status: "loading" });
-    setAttempt((count) => count + 1);
+    flushSync(() => {
+      setLoad({ status: "loading" });
+      setAttempt((count) => count + 1);
+    });
+    // The same main landmark remains in place through loading, success and failure.
+    main.current?.focus({ preventScroll: true });
   }
 
   return (
     <div className="app">
+      <a className="skip-link" href={`#${skipTarget}`} onClick={skip}>
+        {load.status === "ready" ? "Skip to reading panel" : "Skip to corpus status"}
+      </a>
       <header className="masthead">
         <div className="masthead__title">
           <span className="masthead__kicker">Spinoza · 1677</span>
@@ -252,21 +274,26 @@ export default function App() {
         </div>
         <p className="masthead__subtitle">Spinoza&rsquo;s Ethics, connected</p>
       </header>
-      <main id="main" className="workspace">
-        {load.status === "ready" ? <Explorer corpus={load.corpus} /> : (
-          <>
-            <section className="graph-pane" aria-label="Proof graph">
-              {load.status === "loading" ? (
-                <p className="placeholder" role="status">Preparing the corpus…</p>
-              ) : (
-                <>
-                  <p className="placeholder" role="alert">The corpus could not be loaded.</p>
-                  <button className="corpus-retry" type="button" onClick={retry}>Retry</button>
-                </>
-              )}
-            </section>
-            <section id="reading-panel" className="reading-pane" aria-label="Reading panel" />
-          </>
+      <main
+        id="main"
+        ref={main}
+        className="workspace"
+        tabIndex={-1}
+        aria-labelledby={load.status === "ready" ? undefined : "corpus-status"}
+      >
+        {load.status === "ready" ? (
+          <Explorer corpus={load.corpus} mobilePane={mobilePane} setMobilePane={setMobilePane} splitView={splitView} />
+        ) : (
+          <div className="corpus-state">
+            {load.status === "loading" ? (
+              <p key="loading" id="corpus-status" className="placeholder" role="status">Preparing the corpus…</p>
+            ) : (
+              <>
+                <p id="corpus-status" className="placeholder" role="alert">The corpus could not be loaded.</p>
+                <button className="corpus-retry" type="button" onClick={retry}>Retry</button>
+              </>
+            )}
+          </div>
         )}
       </main>
     </div>

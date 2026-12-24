@@ -104,7 +104,8 @@ export default function SearchBox({ index, hiddenParts, focusId, onSelect }: Sea
       </p>
       {showResults && (
         <div className="search-box__popup">
-          <div className="search-box__results" role="listbox" id={listId} aria-label="Search results">
+          {/* A scrollable popup should not take a Tab stop from its controlling input. */}
+          <div className="search-box__results" role="listbox" id={listId} aria-label="Search results" tabIndex={-1}>
             {results.map((result, i) => {
               const selected = i === active;
               return (

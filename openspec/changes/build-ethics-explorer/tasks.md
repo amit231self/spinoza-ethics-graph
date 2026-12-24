@@ -52,8 +52,8 @@
 
 ## 10. Accessible interaction and resilient states (Kata run 9: `pi` + OpenAI)
 
-- [ ] 10.1 Add the skip link, logical keyboard order, mobile tab keyboard behavior, accessible names, `aria-live` notices, and reduced-motion handling; verify keyboard-only Playwright tests, computed reduced-motion styles, and the automated checks for unnamed controls, duplicate IDs, title, and main landmark. [requirement:8]
-- [ ] 10.2 Verify and polish the loading status, retryable data-load error, and empty states; verify Playwright tests that fail the dataset request, show "Retry", then recover after a successful retry, and document the states in the README. [requirement:8]
+- [x] 10.1 Add the skip link, logical keyboard order, mobile tab keyboard behavior, accessible names, `aria-live` notices, and reduced-motion handling; verify keyboard-only Playwright tests, computed reduced-motion styles, and the automated checks for unnamed controls, duplicate IDs, title, and main landmark. [requirement:8]
+- [x] 10.2 Verify and polish the loading status, retryable data-load error, and empty states; verify Playwright tests that fail the dataset request, show "Retry", then recover after a successful retry, and document the states in the README. [requirement:8]
 
 ## 11. Release and public verification (maintainer)
 
