@@ -10,7 +10,7 @@ The project is a static Vite + React + TypeScript site. It has no backend, datab
 
 The explorer covers all five Parts: 370 labelled items, including all 259 propositions, 1,146 proof and sequence edges, 253 note mentions, and 1,312 resolved inline citations with zero unresolved. It passed 46 Node tests and 73 Playwright browser tests, and is deployed on Cloudflare Workers Static Assets.
 
-The work was delivered in nine reviewed Kata feature slices through the OpenSpec change [`build-ethics-explorer`](openspec/changes/build-ethics-explorer). The approved specification, technical design, and task list live there.
+The work was delivered in nine reviewed Kata feature slices through the OpenSpec change [`build-ethics-explorer`](openspec/changes/archive/2026-12-24-build-ethics-explorer). The approved specification and design now live under [`openspec/specs`](openspec/specs).
 
 ## Local development
 

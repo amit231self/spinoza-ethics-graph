@@ -3,7 +3,7 @@
   "stack": {
     "name": "Vite React TypeScript static site",
     "root": ".",
-    "docs": ["README.md", "openspec/changes/build-ethics-explorer/design.md"],
+    "docs": ["README.md", "openspec/changes/archive/2026-12-24-build-ethics-explorer/design.md"],
     "forbid": ["backend server", "runtime third-party requests", "Next.js"]
   },
   "architecture": {
@@ -45,34 +45,34 @@
         "integrity": [
           {
             "path": "tests/project.test.mjs",
-            "sha256": "7eaee6a5914070beef993b123af133183f2f0386831a762564cb9f3a994faac6"
+            "sha256": "c2be3e9d4ac98179ef4ddbd670fbfcbf40cdfd3affc8fbdbbf52af08fff2b67d"
           },
           {
-            "path": "openspec/changes/build-ethics-explorer/specs/corpus-graph/spec.md",
+            "path": "openspec/changes/archive/2026-12-24-build-ethics-explorer/specs/corpus-graph/spec.md",
             "sha256": "136cf30b8d5445982e0b8a0cc68fb4150f9efe2206f13a143345276095a6c5de"
           },
           {
-            "path": "openspec/changes/build-ethics-explorer/specs/delivery/spec.md",
+            "path": "openspec/changes/archive/2026-12-24-build-ethics-explorer/specs/delivery/spec.md",
             "sha256": "e8dc832d69ea419f7f33dfa4ff353ffa326dadaf1d23c5669bbee7be0785f38c"
           },
           {
-            "path": "openspec/changes/build-ethics-explorer/specs/discovery/spec.md",
+            "path": "openspec/changes/archive/2026-12-24-build-ethics-explorer/specs/discovery/spec.md",
             "sha256": "07d49339ecd7a273b03a5de3566a8215379657e0c53bca001b4a8d89056e47f4"
           },
           {
-            "path": "openspec/changes/build-ethics-explorer/specs/experience/spec.md",
+            "path": "openspec/changes/archive/2026-12-24-build-ethics-explorer/specs/experience/spec.md",
             "sha256": "8b362934095838a2a1013406f83f10856c4bbb658c1b55a6c3ef3167cb42595d"
           },
           {
-            "path": "openspec/changes/build-ethics-explorer/specs/graph-exploration/spec.md",
+            "path": "openspec/changes/archive/2026-12-24-build-ethics-explorer/specs/graph-exploration/spec.md",
             "sha256": "a7263dbd1b51fbd1d6e83e34da233d73cfecf71c2a85b86ad57a6dc4555bb096"
           },
           {
-            "path": "openspec/changes/build-ethics-explorer/specs/navigation/spec.md",
+            "path": "openspec/changes/archive/2026-12-24-build-ethics-explorer/specs/navigation/spec.md",
             "sha256": "46362d2e428ec4c9d65a3447239eeb7fd80714b96cd04ee0a469175a746717d4"
           },
           {
-            "path": "openspec/changes/build-ethics-explorer/specs/reading-panel/spec.md",
+            "path": "openspec/changes/archive/2026-12-24-build-ethics-explorer/specs/reading-panel/spec.md",
             "sha256": "d9a76564ba4193bd6641b68b4048171c0215e20da256351d319d441406d52c8e"
           }
         ]

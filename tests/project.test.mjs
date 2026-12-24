@@ -28,7 +28,7 @@ test("licensing, attribution, and project contract files exist", () => {
     "THIRD_PARTY_NOTICES.md",
     ".kata/project.json",
     ".github/workflows/ci.yml",
-    "openspec/changes/build-ethics-explorer/design.md",
+    "openspec/changes/archive/2026-12-24-build-ethics-explorer/design.md",
   ]) {
     assert.ok(existsSync(new URL(path, root)), `missing file: ${path}`);
   }
