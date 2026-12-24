@@ -1,0 +1,132 @@
+:root {
+  --paper: #f3ede0;
+  --paper-raised: #faf6ec;
+  --ink: #1f1b16;
+  --ink-muted: #645b4f;
+  --rule: #d6cab5;
+  --part-1: #a86b12;
+  --part-2: #1e7774;
+  --part-3: #bf432d;
+  --part-4: #4d4b8c;
+  --part-5: #5f7834;
+  --font-ui: "Manrope Variable", "Avenir Next", "Segoe UI", sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  background: var(--paper);
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.masthead__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.masthead__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.masthead h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.masthead__subtitle {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+}
+
+.workspace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.graph-pane,
+.reading-pane {
+  padding: 1.5rem;
+}
+
+.graph-pane {
+  min-height: 40vh;
+  border-bottom: 1px solid var(--rule);
+}
+
+.placeholder {
+  margin: 0;
+  color: var(--ink-muted);
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+}
+
+@media (min-width: 1024px) {
+  .workspace {
+    flex-direction: row;
+  }
+
+  .graph-pane {
+    flex: 1;
+    min-width: 0;
+    border-right: 1px solid var(--rule);
+    border-bottom: 0;
+  }
+
+  .reading-pane {
+    width: 440px;
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

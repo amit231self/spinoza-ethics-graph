@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "stack": {
+    "name": "Vite React TypeScript static site",
+    "root": ".",
+    "docs": ["README.md", "openspec/changes/build-ethics-explorer/design.md"],
+    "forbid": ["backend server", "runtime third-party requests", "Next.js"]
+  },
+  "architecture": {
+    "app": ["src"],
+    "data": ["scripts", "corpus", "public/data"],
+    "tests": ["tests", "e2e"],
+    "config": [".github/workflows", "wrangler.jsonc"]
+  },
+  "slicing": {
+    "requirements_per_run": 1,
+    "max_changed_files": 14,
+    "max_routes_per_requirement": 3,
+    "stop_after_repeated_blocker": 2,
+    "stop_on_no_change": true
+  },
+  "definition_of_done": {
+    "require": [
+      "Cover each selected OpenSpec scenario with offline Node or Playwright tests that run against the built site.",
+      "Regenerate corpus data when data inputs change and keep the audit at zero unresolved citations.",
+      "Update README documentation when commands, data schema, or behavior changes.",
+      "Keep runtime assets self-contained with no third-party network requests."
+    ],
+    "forbid": [
+      "Adding runtime backend services, databases, analytics, or secrets.",
+      "Editing .kata/project.json or weakening existing tests from a delivery run.",
+      "Replacing the Elwes source text with a different translation."
+    ]
+  }
+}
