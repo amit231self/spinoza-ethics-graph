@@ -27,7 +27,13 @@ Open the URL Vite prints to explore the proof graph.
 - Arrows point from prerequisite to dependent. **Proof** edges are solid; **Sequence** edges are dashed and link consecutive propositions in a Part. Note and footnote mentions do not add neighbors.
 - Click or tap a node, or tab to it and press Enter or Space. The graph recenters on that item, and the reading panel opens its source text.
 - Drag the background to pan. Scroll or pinch over the graph, or use **Zoom in** and **Zoom out**. **Fit graph** brings all nodes into view; **Reset view** centers the focused item at the default zoom.
-- Copy the current URL to share the focus and depth. Use `?node=I-P7` to open on Part I Proposition VII, or `?node=I-P7&depth=2` to include two-step neighbors. An unknown node falls back to `I-P11`, and depth defaults to one unless `depth=2` is supplied.
+
+## Shareable views and navigation
+
+- Copy the current URL to share your focused passage, depth, Part filters, and any active trail step. For example, `?node=II-P7&depth=2` opens Part II Proposition VII with two-step neighbors. Reloading restores the same view. Canonical links always include the node and omit default settings such as Depth 1.
+- If no node is supplied, the explorer opens on `I-P11` by default. An unknown node shows a non-blocking notice and corrects the URL to `I-P11`.
+- Choosing a different passage adds one browser history entry. Back and Forward restore the full view for each stop, including trail progress. Depth and Part filter changes update the current entry rather than adding one.
+- **Recent path** shows up to eight stops in visit order, newest last. Repeated stops only appear when separated by other visits. Activate an older stop to open it as a new visit. Back and Forward do not add path stops, and the strip starts fresh from the restored focus on reload.
 
 ## Search and Part filters
 
@@ -40,7 +46,7 @@ Open the URL Vite prints to explore the proof graph.
 
 - Choose **The Geometrical Method**, **Mind and Body**, **The Life of the Emotions**, or **Freedom and Blessedness** above the graph. Each trail focuses its first passage and shows a reading prompt and step count.
 - Use **Next** and **Previous** to move between passages without changing your depth or Part filters. Browser Back and Forward restore earlier trail steps. The current passage stays visible even if its Part is hidden.
-- Choose **Next** on the final step to complete the trail. **Explore freely** returns to the chooser without moving away from the final passage. Selecting a passage directly in the graph, search, or reading panel also leaves the trail.
+- Choose **Next** on the final step to complete the trail. **Explore freely** returns to the chooser without moving away from the final passage. Selecting a passage directly in the graph, search, reading panel, or recent path also leaves the trail.
 - Share a trail step using the current URL. It stores the trail ID in `trail`, the one-based step in `step`, and completion (when applicable) in `trailComplete=1`.
 
 The curated metadata lives in [`src/data/trails.json`](src/data/trails.json) as `{ id, title, purpose, stops }`. Each trail has at least five ordered `{ nodeId, prompt }` stops. Each move follows a directed proof or sequence edge (`source` → `target`) or an outgoing mention (`from` → `to`) in the existing corpus. Offline Node tests validate the definitions against the graph built from the Elwes text.

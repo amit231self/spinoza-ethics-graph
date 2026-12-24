@@ -1,65 +1,37 @@
 import { useEffect, useMemo, useState } from "react";
 import DetailPanel from "./components/DetailPanel";
 import GraphCanvas from "./components/GraphCanvas";
+import PathStrip from "./components/PathStrip";
 import SearchBox from "./components/SearchBox";
 import TrailBar from "./components/TrailBar";
 import trailData from "./data/trails.json";
 import { countHiddenConnections, getConnections, indexGraph, layoutNeighborhood } from "./lib/graph";
 import { indexSearch } from "./lib/search";
 import { moveTrail, resolveTrail, validateTrail } from "./lib/trails";
-import type { ActiveTrail, Corpus, Depth, PartId, Trail } from "./lib/types";
+import type { ActiveTrail, Corpus, ExplorerView, PartId } from "./lib/types";
+import { parseView, serializeView } from "./lib/urlState";
 
-const DEFAULT_NODE = "I-P11";
+const PATH_LIMIT = 8;
 
 type LoadState = { status: "loading" | "error" } | { status: "ready"; corpus: Corpus };
+type HistoryMode = "pushState" | "replaceState";
 
-interface ExplorerView {
-  focusId: string;
-  depth: Depth;
-  hiddenParts: ReadonlySet<PartId>;
-  activeTrail: ActiveTrail | null;
-}
-
-function readView(corpus: Corpus, trails: readonly Trail[]): ExplorerView {
-  const params = new URLSearchParams(window.location.search);
-  const requested = params.get("node");
-  const fallback = corpus.nodes.find(({ id }) => id === DEFAULT_NODE) ?? corpus.nodes[0];
-  const hidden = params.get("hide")?.split(",") ?? [];
-  const trailId = params.get("trail");
-  const stepParam = params.get("step");
-  const step = Number(stepParam);
-  const activeTrail = trailId && String(step) === stepParam
-    ? { trailId, step, completed: params.get("trailComplete") === "1" }
-    : null;
-  const active = resolveTrail(trails, activeTrail);
-  return {
-    focusId: active?.stop.nodeId ?? (corpus.nodes.find(({ id }) => id === requested) ?? fallback).id,
-    depth: params.get("depth") === "2" ? 2 : 1,
-    hiddenParts: new Set(corpus.parts.map(({ id }) => id).filter((id) => hidden.includes(id))),
-    activeTrail: active ? activeTrail : null,
-  };
-}
-
-function writeView({ focusId, depth, hiddenParts, activeTrail }: ExplorerView, method: "pushState" | "replaceState") {
-  const url = new URL(window.location.href);
-  const set = (key: string, value: string | null) => {
-    if (value === null) url.searchParams.delete(key);
-    else url.searchParams.set(key, value);
-  };
-  set("node", focusId);
-  set("depth", depth === 2 ? "2" : null);
-  set("hide", hiddenParts.size ? [...hiddenParts].sort().join(",") : null);
-  set("trail", activeTrail?.trailId ?? null);
-  set("step", activeTrail ? String(activeTrail.step) : null);
-  set("trailComplete", activeTrail?.completed ? "1" : null);
-  if (url.href !== window.location.href) window.history[method](window.history.state, "", url);
+function writeView(view: ExplorerView, method: HistoryMode) {
+  const url = serializeView(new URL(window.location.href), view);
+  if (url.href === window.location.href) return false;
+  window.history[method](window.history.state, "", url);
+  return true;
 }
 
 function Explorer({ corpus }: { corpus: Corpus }) {
   const graph = useMemo(() => indexGraph(corpus), [corpus]);
   const searchIndex = useMemo(() => indexSearch(corpus), [corpus]);
   const trails = useMemo(() => trailData.filter((trail) => !validateTrail(trail, corpus).length), [corpus]);
-  const [view, setView] = useState(() => readView(corpus, trails));
+  const [{ view, unknownReference, path }, setNavigation] = useState(() => {
+    const initial = parseView(new URL(window.location.href), corpus, trails);
+    return { ...initial, path: [{ sequence: 0, nodeId: initial.view.focusId }] };
+  });
+  const [showNotice, setShowNotice] = useState(false);
   const { focusId, depth, hiddenParts, activeTrail } = view;
   const active = resolveTrail(trails, activeTrail);
   const layout = useMemo(
@@ -71,21 +43,39 @@ function Explorer({ corpus }: { corpus: Corpus }) {
   const part = corpus.parts.find(({ id }) => id === item.part);
 
   useEffect(() => {
-    const restore = () => setView(readView(corpus, trails));
-    writeView(readView(corpus, trails), "replaceState");
+    const readAndCanonicalize = () => {
+      const parsed = parseView(new URL(window.location.href), corpus, trails);
+      writeView(parsed.view, "replaceState");
+      return parsed;
+    };
+    const restore = () => {
+      const parsed = readAndCanonicalize();
+      setNavigation((current) => ({ ...current, ...parsed }));
+    };
+    readAndCanonicalize();
+    // Populate the live region after mount, without re-reading the initial notice.
+    setShowNotice(true);
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
   }, [corpus, trails]);
 
-  function updateView(next: ExplorerView, method: "pushState" | "replaceState" = "replaceState") {
-    writeView(next, method);
-    setView(next);
+  function updateView(next: ExplorerView, method: HistoryMode = "replaceState") {
+    if (!writeView(next, method)) return;
+    setNavigation(({ path }) => {
+      const last = path[path.length - 1];
+      return {
+        view: next,
+        unknownReference: null,
+        path: method === "pushState" && last.nodeId !== next.focusId
+          ? [...path, { sequence: last.sequence + 1, nodeId: next.focusId }].slice(-PATH_LIMIT)
+          : path,
+      };
+    });
   }
 
   function focusNode(id: string) {
-    // Keep the trail entry available through Back when choosing a passage directly.
     if (graph.byId.has(id) && (id !== focusId || activeTrail)) {
-      updateView({ ...view, focusId: id, activeTrail: null }, activeTrail ? "pushState" : "replaceState");
+      updateView({ ...view, focusId: id, activeTrail: null }, "pushState");
     }
   }
 
@@ -130,6 +120,12 @@ function Explorer({ corpus }: { corpus: Corpus }) {
           onMove={move}
           onExplore={() => updateView({ ...view, activeTrail: null }, "pushState")}
         />
+        <PathStrip stops={path} focusId={focusId} onSelect={focusNode} />
+        <p className="navigation-notice" role="status">
+          {showNotice && unknownReference !== null
+            ? `Unknown reference ${unknownReference ? `“${unknownReference}”` : "(empty)"}. Showing ${focusId} instead.`
+            : ""}
+        </p>
         <p className="hidden-connections" role="status">
           {hiddenConnections > 0 ? `${hiddenConnections} hidden ${hiddenConnections === 1 ? "connection" : "connections"} due to Part filters.` : ""}
         </p>

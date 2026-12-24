@@ -42,8 +42,8 @@
 
 ## 8. URL-backed state, history, and path strip (Kata run 7: `pi` + OpenAI)
 
-- [ ] 8.1 Implement canonical URL parsing/serialisation for node, depth, trail, step, and hidden Parts, reload restoration, and missing/unknown-node fallback with a notice; verify tests for direct links, reloads, trail/filter restoration, unknown-node fallback, and default focus. [requirement:10]
-- [ ] 8.2 Implement single-entry push navigation, popstate rehydration, Back/Forward replay, and the recent path strip with consecutive deduplication and newest-last ordering; verify Playwright tests for the `I-P11` → `I-P7` → `I-P6` history sequence, trail-step Back restoration, and path-strip recall. [requirement:10]
+- [x] 8.1 Implement canonical URL parsing/serialisation for node, depth, trail, step, and hidden Parts, reload restoration, and missing/unknown-node fallback with a notice; verify tests for direct links, reloads, trail/filter restoration, unknown-node fallback, and default focus. [requirement:10]
+- [x] 8.2 Implement single-entry push navigation, popstate rehydration, Back/Forward replay, and the recent path strip with consecutive deduplication and newest-last ordering; verify Playwright tests for the `I-P11` → `I-P7` → `I-P6` history sequence, trail-step Back restoration, and path-strip recall. [requirement:10]
 
 ## 9. Editorial visual system and responsive shell (Kata run 8: `pi` + OpenAI)
 

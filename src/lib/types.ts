@@ -22,6 +22,13 @@ export interface ActiveTrail {
   completed: boolean;
 }
 
+export interface ExplorerView {
+  focusId: string;
+  depth: Depth;
+  hiddenParts: ReadonlySet<PartId>;
+  activeTrail: ActiveTrail | null;
+}
+
 export interface CorpusNode {
   id: string;
   part: PartId;
