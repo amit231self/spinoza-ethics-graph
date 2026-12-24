@@ -2,13 +2,15 @@
 
 A guided, connected reader of Benedict de Spinoza's *Ethics*. Read each item in full alongside the proof graph and follow citations through the text.
 
-**Live site:** added after the first Cloudflare release.
+**Live site:** [spinoza-ethics-graph.amit-c21.workers.dev](https://spinoza-ethics-graph.amit-c21.workers.dev)
 
 The project is a static Vite + React + TypeScript site. It has no backend, database, analytics, or runtime third-party requests. The corpus is built offline from the public-domain R. H. M. Elwes translation (Project Gutenberg eBook #3800).
 
 ## Status
 
-The project is being delivered in small feature slices through the OpenSpec change in [`openspec/changes/build-ethics-explorer`](openspec/changes/build-ethics-explorer). The approved specification, technical design, and task list live there.
+The explorer covers all five Parts: 370 labelled items, including all 259 propositions, 1,146 proof and sequence edges, 253 note mentions, and 1,312 resolved inline citations with zero unresolved. It passed 46 Node tests and 73 Playwright browser tests, and is deployed on Cloudflare Workers Static Assets.
+
+The work was delivered in nine reviewed Kata feature slices through the OpenSpec change [`build-ethics-explorer`](openspec/changes/build-ethics-explorer). The approved specification, technical design, and task list live there.
 
 ## Local development
 
@@ -83,6 +85,18 @@ The curated metadata lives in [`src/data/trails.json`](src/data/trails.json) as 
 
 For browser tests locally, the config uses the installed Google Chrome channel. In the offline Kata check container, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium`. In GitHub Actions, Playwright's installed Chromium is used.
 
+## Testing
+
+```sh
+npm test
+npm run build
+npm run test:e2e
+```
+
+`npm test` covers corpus counts and determinism, graph extraction and citation audit, trail connectivity, search, connection grouping, and URL state. `npm run test:e2e` starts the production preview and exercises the real graph, reading panel, trails, navigation, responsive layout, reduced motion, loading, error, and retry states in Chromium.
+
+The GitHub Actions workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the same checks on every push to `main` and every pull request.
+
 ## Corpus data
 
 `npm run data` reads only `corpus/ethics-elwes.txt`, works offline, and writes `public/data/ethics.json`. The file is generated, gitignored, and byte-identical for unchanged inputs. Pass `-- --out <path>` to write elsewhere. The build fails if numbering or item counts do not match the expected inventory.
@@ -144,21 +158,23 @@ Read the passage, then add an entry to `scripts/citation-overrides.json`:
 
 ## Deployment
 
-The site is served by Cloudflare Workers Static Assets. `wrangler.jsonc` points at `./dist`. After `npx wrangler login` (or an existing authenticated session), run:
+The live site is served by Cloudflare Workers Static Assets at <https://spinoza-ethics-graph.amit-c21.workers.dev>. `wrangler.jsonc` points at `./dist`. After `npx wrangler login` (or an existing authenticated session), run:
 
 ```sh
 npm run deploy
 ```
 
-No credentials belong in this repository.
+To target a specific Cloudflare account non-interactively, set `CLOUDFLARE_ACCOUNT_ID` in the shell before running the command. No credentials belong in this repository. Rollback is `npx wrangler rollback` or redeploying the previous accepted revision.
 
 ## Project structure
 
 - `openspec/` — approved OpenSpec change, specs, and design
-- `src/` — application code and styles
+- `src/` — application code, curated trail data, and styles
+- `scripts/` — offline corpus builder, citation resolver, and overrides
+- `corpus/` — unmodified Elwes source text from Project Gutenberg
+- `public/data/` — generated dataset location (the JSON is built, not committed)
 - `tests/` — Node tests
 - `e2e/` — Playwright browser tests
-- `scripts/`, `corpus/`, `public/data/` — added with the corpus pipeline
 - `.kata/project.json` — project contract for Kata feature runs
 - `.github/workflows/ci.yml` — continuous integration
 

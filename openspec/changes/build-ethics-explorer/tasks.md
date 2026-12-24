@@ -2,11 +2,11 @@
 
 ## 1. OpenSpec and base setup (maintainer)
 
-- [ ] 1.1 Scaffold the Vite + React + TypeScript project, base styles, data-loading shell, Playwright configuration, and baseline smoke tests; verify `npm test`, `npm run build`, and `npm run test:e2e` pass.
-- [ ] 1.2 Add the MIT LICENSE, third-party attribution, README skeleton, GitHub Actions CI workflow, `wrangler.jsonc`, and `.kata/project.json`; verify `openspec validate build-ethics-explorer --strict` passes and every listed file exists.
-- [ ] 1.3 Register `spinoza-ethics-graph` in the local Kata registry with the `kata-check:laravel-dashboard` image and offline check; verify `GET /api/feature-projects` lists it and the project contract validates.
-- [ ] 1.4 Commit the reviewed OpenSpec change and base setup to `jj`, create the public GitHub repository, and push the `main` bookmark; verify `jj st` is clean and the repository is public.
-- [ ] 1.5 Leave a clean, undescribed `jj` working copy whose parent is the base commit, ready for Kata run 1.
+- [x] 1.1 Scaffold the Vite + React + TypeScript project, base styles, data-loading shell, Playwright configuration, and baseline smoke tests; verify `npm test`, `npm run build`, and `npm run test:e2e` pass.
+- [x] 1.2 Add the MIT LICENSE, third-party attribution, README skeleton, GitHub Actions CI workflow, `wrangler.jsonc`, and `.kata/project.json`; verify `openspec validate build-ethics-explorer --strict` passes and every listed file exists.
+- [x] 1.3 Register `spinoza-ethics-graph` in the local Kata registry with the `kata-check:laravel-dashboard` image and offline check; verify `GET /api/feature-projects` lists it and the project contract validates.
+- [x] 1.4 Commit the reviewed OpenSpec change and base setup to `jj`, create the public GitHub repository, and push the `main` bookmark; verify `jj st` is clean and the repository is public.
+- [x] 1.5 Leave a clean, undescribed `jj` working copy whose parent is the base commit, ready for Kata run 1.
 
 ## 2. Complete labelled corpus (Kata run 1: `claude`)
 
@@ -57,9 +57,9 @@
 
 ## 11. Release and public verification (maintainer)
 
-- [ ] 11.1 Run the full data build, `npm test`, `npm run build`, and browser tests locally and in CI; verify all tests pass and `openspec validate build-ethics-explorer --strict` succeeds.
-- [ ] 11.2 Deploy the production build with Wrangler to Cloudflare, verify the live HTTPS URL loads `I-P11` and its dataset, and record the URL in the README; verify the Cloudflare deployment is reachable without authentication.
-- [ ] 11.3 Update the README with setup, data, testing, deployment, attribution, and live URL, then push the final `main` bookmark to GitHub; verify the repository is public and the CI workflow passes on the final commit.
+- [x] 11.1 Run the full data build, `npm test`, `npm run build`, and browser tests locally and in CI; verify all tests pass and `openspec validate build-ethics-explorer --strict` succeeds.
+- [x] 11.2 Deploy the production build with Wrangler to Cloudflare, verify the live HTTPS URL loads `I-P11` and its dataset, and record the URL in the README; verify the Cloudflare deployment is reachable without authentication.
+- [x] 11.3 Update the README with setup, data, testing, deployment, attribution, and live URL, then push the final `main` bookmark to GitHub; verify the repository is public and the CI workflow passes on the final commit.
 
 ## Workflow follow-up
 
