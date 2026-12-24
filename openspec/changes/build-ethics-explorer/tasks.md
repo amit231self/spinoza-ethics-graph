@@ -37,8 +37,8 @@
 
 ## 7. Guided trails (Kata run 6: `pi` + OpenAI)
 
-- [ ] 7.1 Add `src/data/trails.json` with "The Geometrical Method", "Mind and Body", "The Life of the Emotions", and "Freedom and Blessedness", each with a purpose, prompts, and at least five connected stops; verify the Node test validates stop IDs and forward edge-or-mention connectivity. [requirement:6]
-- [ ] 7.2 Implement trail selection, the trail bar with prompt and "Step N of M" progress, Next/Previous navigation, history entries, completion, and "Explore freely"; verify Playwright tests for starting, advancing, going back, completing, and clearing the trail while keeping focus. [requirement:6]
+- [x] 7.1 Add `src/data/trails.json` with "The Geometrical Method", "Mind and Body", "The Life of the Emotions", and "Freedom and Blessedness", each with a purpose, prompts, and at least five connected stops; verify the Node test validates stop IDs and forward edge-or-mention connectivity. [requirement:6]
+- [x] 7.2 Implement trail selection, the trail bar with prompt and "Step N of M" progress, Next/Previous navigation, history entries, completion, and "Explore freely"; verify Playwright tests for starting, advancing, going back, completing, and clearing the trail while keeping focus. [requirement:6]
 
 ## 8. URL-backed state, history, and path strip (Kata run 7: `pi` + OpenAI)
 

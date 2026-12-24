@@ -1,0 +1,52 @@
+[
+  {
+    "id": "geometrical-method",
+    "title": "The Geometrical Method",
+    "purpose": "Follow a definition through a chain of proofs about substance and necessary existence.",
+    "stops": [
+      { "nodeId": "I-D3", "prompt": "What is the difference between existing in itself and being conceived through itself?" },
+      { "nodeId": "I-P2", "prompt": "Find where the proof uses the definition of substance to rule out conceiving one substance through another." },
+      { "nodeId": "I-P6", "prompt": "How does having nothing in common prevent one substance from producing another? Read the corollary to see how far Spinoza takes the claim." },
+      { "nodeId": "I-P7", "prompt": "How does ruling out an external cause lead Spinoza to say that existence belongs to the nature of substance?" },
+      { "nodeId": "I-P11", "prompt": "In the first proof, what contradiction follows if you grant Proposition VII but deny that God exists?" }
+    ]
+  },
+  {
+    "id": "mind-and-body",
+    "title": "Mind and Body",
+    "purpose": "Trace how the shared order of ideas and things explains what an embodied mind perceives.",
+    "stops": [
+      { "nodeId": "I-A4", "prompt": "What does knowing an effect require you to know about its cause? Keep that link in mind for the next proof." },
+      { "nodeId": "II-P7", "prompt": "In the note, what makes the circle and the idea of that circle one thing rather than two?" },
+      { "nodeId": "II-P9", "prompt": "Why does Spinoza explain a particular idea by another particular idea rather than by God considered as infinite?" },
+      { "nodeId": "II-P12", "prompt": "What must the mind perceive if something happens to the object of the idea that constitutes it?" },
+      { "nodeId": "II-P13", "prompt": "What would be missing from our experience if our own body were not the object of the idea that constitutes our mind?" }
+    ]
+  },
+  {
+    "id": "emotions",
+    "title": "The Life of the Emotions",
+    "purpose": "Follow the striving to persist into desire, love and hate, and the associations that shape them.",
+    "stops": [
+      { "nodeId": "III-P6", "prompt": "Why does the proof appeal to external causes when explaining a thing's striving to persist?" },
+      { "nodeId": "III-P7", "prompt": "What changes if a thing's striving is its very essence rather than a power added to it?" },
+      { "nodeId": "III-P9", "prompt": "In the note, what turns appetite into desire? Does Spinoza think we judge something good before or after we desire it?" },
+      { "nodeId": "III-P12", "prompt": "Why does imagining something that helps the body also strengthen the mind's power of thinking?" },
+      { "nodeId": "III-P13", "prompt": "In the note, what does the idea of an external cause add to pleasure or pain to make it love or hate?" },
+      { "nodeId": "III-P15", "prompt": "Think of an otherwise neutral smell or sound. How could an earlier pairing make it pleasing or painful now?" }
+    ]
+  },
+  {
+    "id": "freedom",
+    "title": "Freedom and Blessedness",
+    "purpose": "Trace the link between intuitive understanding, intellectual love, and freedom from the grip of passions.",
+    "stops": [
+      { "nodeId": "V-P27", "prompt": "Why does understanding through the third kind of knowledge produce the highest satisfaction of mind?" },
+      { "nodeId": "V-P32", "prompt": "How does the corollary distinguish intellectual love of God from love based on imagining God as present?" },
+      { "nodeId": "V-P36", "prompt": "How can the mind's love for God be part of God's love for himself? Look at how the proof describes the mind's activity." },
+      { "nodeId": "V-P37", "prompt": "Why would taking away intellectual love amount, in Spinoza's proof, to making a truth false?" },
+      { "nodeId": "V-P38", "prompt": "How does understanding more through reason and intuition make the mind less subject to harmful emotions and less afraid of death?" },
+      { "nodeId": "V-P42", "prompt": "Spinoza says blessedness is virtue itself, not its reward. Which way does the proof say the connection between joy and self-control runs?" }
+    ]
+  }
+]

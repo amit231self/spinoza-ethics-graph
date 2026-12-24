@@ -36,6 +36,15 @@ Open the URL Vite prints to explore the proof graph.
 - All five **Show Parts** toggles start enabled unless the URL specifies hidden Parts. A disabled Part is excluded from the graph and search results, except for the focused item. Its graph card keeps its Part color. The graph reports how many distinct direct prerequisites or dependents are hidden; note mentions are not included.
 - Choose **Show all Parts** to clear the filters and restore the full neighborhood and search results. Shared URLs keep the filters in `hide`, for example `?node=II-P7&hide=I`.
 
+## Guided trails
+
+- Choose **The Geometrical Method**, **Mind and Body**, **The Life of the Emotions**, or **Freedom and Blessedness** above the graph. Each trail focuses its first passage and shows a reading prompt and step count.
+- Use **Next** and **Previous** to move between passages without changing your depth or Part filters. Browser Back and Forward restore earlier trail steps. The current passage stays visible even if its Part is hidden.
+- Choose **Next** on the final step to complete the trail. **Explore freely** returns to the chooser without moving away from the final passage. Selecting a passage directly in the graph, search, or reading panel also leaves the trail.
+- Share a trail step using the current URL. It stores the trail ID in `trail`, the one-based step in `step`, and completion (when applicable) in `trailComplete=1`.
+
+The curated metadata lives in [`src/data/trails.json`](src/data/trails.json) as `{ id, title, purpose, stops }`. Each trail has at least five ordered `{ nodeId, prompt }` stops. Each move follows a directed proof or sequence edge (`source` → `target`) or an outgoing mention (`from` → `to`) in the existing corpus. Offline Node tests validate the definitions against the graph built from the Elwes text.
+
 ## Using the reading panel
 
 - The panel shows the focused item's Part, reference, type, and printed label, followed by its statement, all stored sections in source order, and any footnotes. On desktop, the panel scrolls independently of the graph.

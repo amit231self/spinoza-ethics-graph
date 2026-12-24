@@ -2,29 +2,66 @@ import { useEffect, useMemo, useState } from "react";
 import DetailPanel from "./components/DetailPanel";
 import GraphCanvas from "./components/GraphCanvas";
 import SearchBox from "./components/SearchBox";
+import TrailBar from "./components/TrailBar";
+import trailData from "./data/trails.json";
 import { countHiddenConnections, getConnections, indexGraph, layoutNeighborhood } from "./lib/graph";
 import { indexSearch } from "./lib/search";
-import type { Corpus, Depth, PartId } from "./lib/types";
+import { moveTrail, resolveTrail, validateTrail } from "./lib/trails";
+import type { ActiveTrail, Corpus, Depth, PartId, Trail } from "./lib/types";
 
 const DEFAULT_NODE = "I-P11";
 
 type LoadState = { status: "loading" | "error" } | { status: "ready"; corpus: Corpus };
 
+interface ExplorerView {
+  focusId: string;
+  depth: Depth;
+  hiddenParts: ReadonlySet<PartId>;
+  activeTrail: ActiveTrail | null;
+}
+
+function readView(corpus: Corpus, trails: readonly Trail[]): ExplorerView {
+  const params = new URLSearchParams(window.location.search);
+  const requested = params.get("node");
+  const fallback = corpus.nodes.find(({ id }) => id === DEFAULT_NODE) ?? corpus.nodes[0];
+  const hidden = params.get("hide")?.split(",") ?? [];
+  const trailId = params.get("trail");
+  const stepParam = params.get("step");
+  const step = Number(stepParam);
+  const activeTrail = trailId && String(step) === stepParam
+    ? { trailId, step, completed: params.get("trailComplete") === "1" }
+    : null;
+  const active = resolveTrail(trails, activeTrail);
+  return {
+    focusId: active?.stop.nodeId ?? (corpus.nodes.find(({ id }) => id === requested) ?? fallback).id,
+    depth: params.get("depth") === "2" ? 2 : 1,
+    hiddenParts: new Set(corpus.parts.map(({ id }) => id).filter((id) => hidden.includes(id))),
+    activeTrail: active ? activeTrail : null,
+  };
+}
+
+function writeView({ focusId, depth, hiddenParts, activeTrail }: ExplorerView, method: "pushState" | "replaceState") {
+  const url = new URL(window.location.href);
+  const set = (key: string, value: string | null) => {
+    if (value === null) url.searchParams.delete(key);
+    else url.searchParams.set(key, value);
+  };
+  set("node", focusId);
+  set("depth", depth === 2 ? "2" : null);
+  set("hide", hiddenParts.size ? [...hiddenParts].sort().join(",") : null);
+  set("trail", activeTrail?.trailId ?? null);
+  set("step", activeTrail ? String(activeTrail.step) : null);
+  set("trailComplete", activeTrail?.completed ? "1" : null);
+  if (url.href !== window.location.href) window.history[method](window.history.state, "", url);
+}
+
 function Explorer({ corpus }: { corpus: Corpus }) {
   const graph = useMemo(() => indexGraph(corpus), [corpus]);
   const searchIndex = useMemo(() => indexSearch(corpus), [corpus]);
-  const [focusId, setFocusId] = useState(() => {
-    const requested = new URLSearchParams(window.location.search).get("node");
-    if (requested && graph.byId.has(requested)) return requested;
-    return graph.byId.has(DEFAULT_NODE) ? DEFAULT_NODE : corpus.nodes[0].id;
-  });
-  const [depth, setDepth] = useState<Depth>(() =>
-    new URLSearchParams(window.location.search).get("depth") === "2" ? 2 : 1,
-  );
-  const [hiddenParts, setHiddenParts] = useState(() => {
-    const requested = new URLSearchParams(window.location.search).get("hide")?.split(",") ?? [];
-    return new Set(corpus.parts.map(({ id }) => id).filter((id) => requested.includes(id)));
-  });
+  const trails = useMemo(() => trailData.filter((trail) => !validateTrail(trail, corpus).length), [corpus]);
+  const [view, setView] = useState(() => readView(corpus, trails));
+  const { focusId, depth, hiddenParts, activeTrail } = view;
+  const active = resolveTrail(trails, activeTrail);
   const layout = useMemo(
     () => layoutNeighborhood(graph, focusId, depth, hiddenParts), [graph, focusId, depth, hiddenParts],
   );
@@ -34,25 +71,39 @@ function Explorer({ corpus }: { corpus: Corpus }) {
   const part = corpus.parts.find(({ id }) => id === item.part);
 
   useEffect(() => {
-    const url = new URL(window.location.href);
-    url.searchParams.set("node", focusId);
-    if (depth === 2) url.searchParams.set("depth", "2");
-    else url.searchParams.delete("depth");
-    if (hiddenParts.size) url.searchParams.set("hide", [...hiddenParts].sort().join(","));
-    else url.searchParams.delete("hide");
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [focusId, depth, hiddenParts]);
+    const restore = () => setView(readView(corpus, trails));
+    writeView(readView(corpus, trails), "replaceState");
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [corpus, trails]);
+
+  function updateView(next: ExplorerView, method: "pushState" | "replaceState" = "replaceState") {
+    writeView(next, method);
+    setView(next);
+  }
 
   function focusNode(id: string) {
-    if (graph.byId.has(id)) setFocusId(id);
+    // Keep the trail entry available through Back when choosing a passage directly.
+    if (graph.byId.has(id) && (id !== focusId || activeTrail)) {
+      updateView({ ...view, focusId: id, activeTrail: null }, activeTrail ? "pushState" : "replaceState");
+    }
   }
 
   function togglePart(id: PartId) {
-    setHiddenParts((current) => {
-      const next = new Set(current);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
+    const next = new Set(hiddenParts);
+    if (!next.delete(id)) next.add(id);
+    updateView({ ...view, hiddenParts: next });
+  }
+
+  function visitTrail(state: ActiveTrail) {
+    const destination = resolveTrail(trails, state);
+    if (destination) updateView({ ...view, focusId: destination.stop.nodeId, activeTrail: state }, "pushState");
+  }
+
+  function move(direction: -1 | 1) {
+    if (!active || !activeTrail) return;
+    const next = moveTrail(active.trail, activeTrail, direction);
+    if (next) visitTrail(next);
   }
 
   return (
@@ -66,16 +117,29 @@ function Explorer({ corpus }: { corpus: Corpus }) {
                 {roman}
               </button>
             ))}
-            <button type="button" onClick={() => setHiddenParts((current) => current.size ? new Set<PartId>() : current)}>
+            <button type="button" onClick={() => updateView({ ...view, hiddenParts: new Set<PartId>() })}>
               Show all Parts
             </button>
           </div>
           <SearchBox index={searchIndex} hiddenParts={hiddenParts} focusId={focusId} onSelect={focusNode} />
         </div>
+        <TrailBar
+          trails={trails}
+          active={active}
+          onStart={(trailId) => visitTrail({ trailId, step: 1, completed: false })}
+          onMove={move}
+          onExplore={() => updateView({ ...view, activeTrail: null }, "pushState")}
+        />
         <p className="hidden-connections" role="status">
           {hiddenConnections > 0 ? `${hiddenConnections} hidden ${hiddenConnections === 1 ? "connection" : "connections"} due to Part filters.` : ""}
         </p>
-        <GraphCanvas layout={layout} focusId={focusId} depth={depth} onFocusChange={focusNode} onDepthChange={setDepth} />
+        <GraphCanvas
+          layout={layout}
+          focusId={focusId}
+          depth={depth}
+          onFocusChange={focusNode}
+          onDepthChange={(depth) => updateView({ ...view, depth })}
+        />
       </section>
       <DetailPanel item={item} part={part} byId={graph.byId} connections={connections} onFocusChange={focusNode} />
     </>

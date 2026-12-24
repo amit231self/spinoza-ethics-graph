@@ -133,8 +133,7 @@ export default function GraphCanvas({ layout, focusId, depth, onFocusChange, onD
   }, [layout, focusId]);
 
   function activate(id: string) {
-    if (id === focusId) return;
-    restoreFocus.current = true;
+    if (id !== focusId) restoreFocus.current = true;
     onFocusChange(id);
   }
 

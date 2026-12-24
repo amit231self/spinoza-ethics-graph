@@ -3,6 +3,25 @@ export type Depth = 1 | 2;
 export type EdgeKind = "proof" | "sequence";
 export type Segment = string | { text: string; target: string };
 
+export interface TrailStop {
+  nodeId: string;
+  prompt: string;
+}
+
+export interface Trail {
+  id: string;
+  title: string;
+  purpose: string;
+  stops: TrailStop[];
+}
+
+export interface ActiveTrail {
+  trailId: string;
+  /** One-based step number, as displayed and shared in the URL. */
+  step: number;
+  completed: boolean;
+}
+
 export interface CorpusNode {
   id: string;
   part: PartId;
