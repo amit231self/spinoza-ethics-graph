@@ -96,39 +96,8 @@ body {
   border-bottom: 1px solid var(--rule);
 }
 
-.reading-pane {
-  padding: 1.5rem;
-  overflow-wrap: anywhere;
-}
-
-.reading-pane__ref {
-  display: inline-block;
-  margin: 0 0 0.75rem;
-  padding: 0.3rem 0.55rem;
-  border: 1px solid var(--rule);
-  border-radius: 0.25rem;
-  font: 0.85rem var(--font-mono);
-}
-
-.reading-pane h2 {
-  margin: 0;
-  font: 600 clamp(1.5rem, 2.3vw, 2rem) / 1.15 var(--font-serif);
-}
-
-.reading-pane__part {
-  margin: 0.5rem 0 0;
-  color: var(--ink-muted);
-  font-size: 0.875rem;
-}
-
-.reading-pane__statement {
-  margin: 1.25rem 0 0;
-  border-top: 1px solid var(--rule);
-  padding-top: 1.25rem;
-  font: 1.125rem / 1.6 var(--font-serif);
-}
-
 .corpus-retry {
+  align-self: flex-start;
   margin-top: 0.75rem;
   padding: 0.4rem 0.75rem;
   color: var(--ink);
@@ -152,19 +121,36 @@ body {
 }
 
 @media (min-width: 1024px) {
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .masthead {
+    flex: none;
+  }
+
   .workspace {
+    min-height: 0;
     flex-direction: row;
   }
 
   .graph-pane {
+    display: flex;
+    min-height: 0;
     flex: 1;
+    flex-direction: column;
     border-right: 1px solid var(--rule);
     border-bottom: 0;
   }
 
   .reading-pane {
     width: clamp(300px, 32vw, 440px);
+    min-height: 0;
     flex: none;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
   }
 }
 

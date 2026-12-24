@@ -26,9 +26,9 @@
 
 ## 5. Reading panel with inline citations and connections (Kata run 4: `pi` + OpenAI)
 
-- [ ] 5.1 Implement the node header, ordered source sections, proposition and definition rendering, and independent desktop scrolling; verify Playwright tests for `I-P11` sections, `I-D3` and `I-D6` definitions/explanations, and panel scroll behavior. [requirement:11]
-- [ ] 5.2 Render resolved citations as accessible, underlined controls and wire pointer and keyboard activation to focus navigation while leaving unresolved text plain; verify tests for pointer and keyboard citation clicks, URL updates, and note citations not creating proof edges. [requirement:11]
-- [ ] 5.3 Implement "Depends on", "Leads to", and "Mentioned in notes" lists with kind labels, counts, direction labels, empty messages, and filtered-entry indicators; verify tests for `I-P11` lists, note-only mentions, empty lists, and activating a filtered Part I entry from `II-P7`. [requirement:11]
+- [x] 5.1 Implement the node header, ordered source sections, proposition and definition rendering, and independent desktop scrolling; verify Playwright tests for `I-P11` sections, `I-D3` and `I-D6` definitions/explanations, and panel scroll behavior. [requirement:11]
+- [x] 5.2 Render resolved citations as accessible, underlined controls and wire pointer and keyboard activation to focus navigation while leaving unresolved text plain; verify tests for pointer and keyboard citation clicks, URL updates, and note citations not creating proof edges. [requirement:11]
+- [x] 5.3 Implement "Depends on", "Leads to", and "Mentioned in notes" lists with kind labels, counts, direction labels, empty messages, and filtered-entry indicators; verify tests for `I-P11` lists, note-only mentions, empty lists, and activating a filtered Part I entry from `II-P7`. [requirement:11]
 
 ## 6. Search and Part filters (Kata run 5: `pi` + OpenAI)
 

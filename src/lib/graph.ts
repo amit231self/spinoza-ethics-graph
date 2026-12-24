@@ -1,4 +1,4 @@
-import type { Corpus, CorpusEdge, CorpusNode, Depth, EdgeKind } from "./types.ts";
+import type { Corpus, CorpusEdge, CorpusNode, Depth, EdgeKind, PartId } from "./types.ts";
 import type { Bounds } from "./viewport.ts";
 
 const PART_ORDER = ["I", "II", "III", "IV", "V"];
@@ -33,7 +33,20 @@ export interface Neighborhood {
   bounds: Bounds;
 }
 
-export function indexGraph({ nodes, edges }: Pick<Corpus, "nodes" | "edges">) {
+type Mention = Corpus["mentions"][number];
+type GraphData = Pick<Corpus, "nodes" | "edges"> & Partial<Pick<Corpus, "mentions">>;
+
+function append<T>(index: Map<string, T[]>, id: string, entry: T) {
+  if (!index.has(id)) index.set(id, []);
+  index.get(id)!.push(entry);
+}
+
+function compareItems(a: CorpusNode, b: CorpusNode) {
+  return PART_ORDER.indexOf(a.part) - PART_ORDER.indexOf(b.part) ||
+    a.sortOrder - b.sortOrder || a.id.localeCompare(b.id);
+}
+
+export function indexGraph({ nodes, edges, mentions = [] }: GraphData) {
   const byId = new Map(nodes.map((node) => [node.id, node]));
   const incoming = new Map<string, CorpusEdge[]>();
   const outgoing = new Map<string, CorpusEdge[]>();
@@ -49,18 +62,61 @@ export function indexGraph({ nodes, edges }: Pick<Corpus, "nodes" | "edges">) {
     if (seen.has(key)) continue;
     seen.add(key);
 
-    if (!incoming.has(target)) incoming.set(target, []);
-    if (!outgoing.has(source)) outgoing.set(source, []);
-    incoming.get(target)!.push(edge);
-    outgoing.get(source)!.push(edge);
+    append(incoming, target, edge);
+    append(outgoing, source, edge);
   }
 
-  return { byId, incoming, outgoing };
+  const incomingMentions = new Map<string, Mention[]>();
+  const outgoingMentions = new Map<string, Mention[]>();
+  const uniqueMentions = new Map<string, Mention>();
+  for (const { from, to, evidence = [], occurrences = 1 } of mentions) {
+    if (from === to || !byId.has(from) || !byId.has(to)) continue;
+    const key = `${from}:${to}`;
+    const previous = uniqueMentions.get(key);
+    if (previous) {
+      previous.evidence = [...new Set([...previous.evidence, ...evidence])];
+      previous.occurrences += occurrences;
+    } else {
+      const entry = { from, to, evidence: [...new Set(evidence)], occurrences };
+      uniqueMentions.set(key, entry);
+      append(incomingMentions, to, entry);
+      append(outgoingMentions, from, entry);
+    }
+  }
+
+  return { byId, incoming, outgoing, incomingMentions, outgoingMentions };
 }
 
 type GraphIndex = ReturnType<typeof indexGraph>;
 
-function distances(focusId: string, depth: Depth, side: Side, graph: GraphIndex) {
+export type Connection = { item: CorpusNode; filtered: boolean } & (
+  { kind: EdgeKind } |
+  { kind: "mention"; direction: "incoming" | "outgoing"; evidence: string[] }
+);
+
+export function getConnections(graph: GraphIndex, focusId: string, hiddenParts?: ReadonlySet<PartId>) {
+  const destination = (id: string) => {
+    const item = graph.byId.get(id)!;
+    return { item, filtered: hiddenParts?.has(item.part) ?? false };
+  };
+  const relation = (id: string, kind: EdgeKind): Connection => ({ ...destination(id), kind });
+  const mention = (id: string, direction: "incoming" | "outgoing", evidence: string[]): Connection =>
+    ({ ...destination(id), kind: "mention", direction, evidence: [...evidence].sort() });
+  const order = (a: Connection, b: Connection) => compareItems(a.item, b.item) ||
+    a.kind.localeCompare(b.kind) ||
+    (a.kind === "mention" && b.kind === "mention" ? a.direction.localeCompare(b.direction) : 0);
+
+  return {
+    dependsOn: (graph.incoming.get(focusId) ?? []).map(({ source, kind }) => relation(source, kind)).sort(order),
+    leadsTo: (graph.outgoing.get(focusId) ?? []).map(({ target, kind }) => relation(target, kind)).sort(order),
+    mentionedInNotes: [
+      ...(graph.incomingMentions.get(focusId) ?? []).map(({ from, evidence }) => mention(from, "incoming", evidence)),
+      ...(graph.outgoingMentions.get(focusId) ?? []).map(({ to, evidence }) => mention(to, "outgoing", evidence)),
+    ].sort(order),
+  };
+}
+
+function distances(focusId: string, depth: Depth, side: Side, graph: GraphIndex, hiddenParts?: ReadonlySet<PartId>) {
   const adjacent = side === "up" ? graph.incoming : graph.outgoing;
   const visited = new Map([[focusId, 0]]);
   let frontier = [focusId];
@@ -69,7 +125,7 @@ function distances(focusId: string, depth: Depth, side: Side, graph: GraphIndex)
     for (const id of frontier) {
       for (const edge of adjacent.get(id) ?? []) {
         const neighbor = side === "up" ? edge.source : edge.target;
-        if (visited.has(neighbor)) continue;
+        if (visited.has(neighbor) || hiddenParts?.has(graph.byId.get(neighbor)!.part)) continue;
         visited.set(neighbor, distance);
         next.push(neighbor);
       }
@@ -89,7 +145,9 @@ function nodeBox(column: number, centerY: number): Box {
   };
 }
 
-export function layoutNeighborhood(graph: GraphIndex, focusId: string, depth: Depth): Neighborhood {
+export function layoutNeighborhood(
+  graph: GraphIndex, focusId: string, depth: Depth, hiddenParts?: ReadonlySet<PartId>,
+): Neighborhood {
   const focus = graph.byId.get(focusId);
   if (!focus) throw new Error(`Unknown focus node: ${focusId}`);
 
@@ -97,7 +155,7 @@ export function layoutNeighborhood(graph: GraphIndex, focusId: string, depth: De
   const emptySides: Neighborhood["emptySides"] = [];
   for (const side of ["up", "down"] as const) {
     const sign = side === "up" ? -1 : 1;
-    const neighbors = distances(focusId, depth, side, graph);
+    const neighbors = distances(focusId, depth, side, graph, hiddenParts);
     if (neighbors.size === 0) emptySides.push({ role: side, ...nodeBox(sign, 0) });
     for (const [id, distance] of neighbors) {
       const column = sign * distance;
@@ -110,10 +168,7 @@ export function layoutNeighborhood(graph: GraphIndex, focusId: string, depth: De
   const instances = new Map<string, GraphNodeInstance>();
   for (let column = -depth; column <= depth; column += 1) {
     const items = columns.get(column) ?? [];
-    items.sort((a, b) =>
-      PART_ORDER.indexOf(a.part) - PART_ORDER.indexOf(b.part) ||
-      a.sortOrder - b.sortOrder || a.id.localeCompare(b.id),
-    );
+    items.sort(compareItems);
     const role = column < 0 ? "up" : column > 0 ? "down" : "focus";
     items.forEach((item, row) => {
       const instance: GraphNodeInstance = {

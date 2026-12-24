@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import DetailPanel from "./components/DetailPanel";
 import GraphCanvas from "./components/GraphCanvas";
-import { indexGraph, layoutNeighborhood } from "./lib/graph";
-import type { Corpus, Depth } from "./lib/types";
+import { getConnections, indexGraph, layoutNeighborhood } from "./lib/graph";
+import type { Corpus, Depth, PartId } from "./lib/types";
 
 const DEFAULT_NODE = "I-P11";
 
@@ -17,7 +18,14 @@ function Explorer({ corpus }: { corpus: Corpus }) {
   const [depth, setDepth] = useState<Depth>(() =>
     new URLSearchParams(window.location.search).get("depth") === "2" ? 2 : 1,
   );
-  const layout = useMemo(() => layoutNeighborhood(graph, focusId, depth), [graph, focusId, depth]);
+  const [hiddenParts, setHiddenParts] = useState(() => {
+    const requested = new URLSearchParams(window.location.search).get("hide")?.split(",") ?? [];
+    return new Set(corpus.parts.map(({ id }) => id).filter((id) => requested.includes(id)));
+  });
+  const layout = useMemo(
+    () => layoutNeighborhood(graph, focusId, depth, hiddenParts), [graph, focusId, depth, hiddenParts],
+  );
+  const connections = useMemo(() => getConnections(graph, focusId, hiddenParts), [graph, focusId, hiddenParts]);
   const item = graph.byId.get(focusId)!;
   const part = corpus.parts.find(({ id }) => id === item.part);
 
@@ -26,20 +34,37 @@ function Explorer({ corpus }: { corpus: Corpus }) {
     url.searchParams.set("node", focusId);
     if (depth === 2) url.searchParams.set("depth", "2");
     else url.searchParams.delete("depth");
+    if (hiddenParts.size) url.searchParams.set("hide", [...hiddenParts].sort().join(","));
+    else url.searchParams.delete("hide");
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [focusId, depth]);
+  }, [focusId, depth, hiddenParts]);
+
+  function focusNode(id: string) {
+    if (graph.byId.has(id)) setFocusId(id);
+  }
+
+  function togglePart(id: PartId) {
+    setHiddenParts((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
 
   return (
     <>
       <section className="graph-pane" aria-label="Proof graph">
-        <GraphCanvas layout={layout} focusId={focusId} depth={depth} onFocusChange={setFocusId} onDepthChange={setDepth} />
+        <div className="graph-controls part-filters" role="group" aria-label="Part filters">
+          <span className="graph-toolbar__label">Show Parts</span>
+          {corpus.parts.map(({ id, roman }) => (
+            <button key={id} type="button" aria-label={`Part ${roman}`} aria-pressed={!hiddenParts.has(id)} onClick={() => togglePart(id)}>
+              {roman}
+            </button>
+          ))}
+        </div>
+        <GraphCanvas layout={layout} focusId={focusId} depth={depth} onFocusChange={focusNode} onDepthChange={setDepth} />
       </section>
-      <section id="reading-panel" className="reading-pane" aria-label="Reading panel">
-        <p className="reading-pane__ref">{item.ref}</p>
-        <h2>Part {item.part} {item.printedLabel}</h2>
-        {part && <p className="reading-pane__part">{part.title}</p>}
-        <p className="reading-pane__statement">{item.statement}</p>
-      </section>
+      <DetailPanel item={item} part={part} byId={graph.byId} connections={connections} onFocusChange={focusNode} />
     </>
   );
 }

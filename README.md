@@ -1,6 +1,6 @@
 # Ethica — Spinoza's Ethics, connected
 
-A guided, connected reader of Benedict de Spinoza's *Ethics*. Explore the prerequisites and dependents of a focused item alongside its statement.
+A guided, connected reader of Benedict de Spinoza's *Ethics*. Read each item in full alongside the proof graph and follow citations through the text.
 
 **Live site:** added after the first Cloudflare release.
 
@@ -25,9 +25,16 @@ Open the URL Vite prints to explore the proof graph.
 
 - The graph opens on Part I Proposition XI (`I-P11`) at **Depth 1**, showing direct prerequisites on the left and direct dependents on the right. Choose **Depth 2** to include items reached in two steps.
 - Arrows point from prerequisite to dependent. **Proof** edges are solid; **Sequence** edges are dashed and link consecutive propositions in a Part. Note and footnote mentions do not add neighbors.
-- Click or tap a node, or tab to it and press Enter or Space. The graph recenters on that item, and its statement appears in the reading panel.
+- Click or tap a node, or tab to it and press Enter or Space. The graph recenters on that item, and the reading panel opens its source text.
 - Drag the background to pan. Scroll or pinch over the graph, or use **Zoom in** and **Zoom out**. **Fit graph** brings all nodes into view; **Reset view** centers the focused item at the default zoom.
 - Copy the current URL to share the focus and depth. Use `?node=I-P7` to open on Part I Proposition VII, or `?node=I-P7&depth=2` to include two-step neighbors. An unknown node falls back to `I-P11`, and depth defaults to one unless `depth=2` is supplied.
+
+## Using the reading panel
+
+- The panel shows the focused item's Part, reference, type, and printed label, followed by its statement, all stored sections in source order, and any footnotes. On desktop, the panel scrolls independently of the graph.
+- Underlined citations are buttons. Click or tap one, or use Tab and Enter or Space, to open the cited item and update the URL without changing the selected depth. Text with no resolved destination is not interactive.
+- **Depends on** and **Leads to** list incoming and outgoing proof and sequence references. **Mentioned in notes** lists non-proof mentions in both directions, with their source section kinds. These mentions do not add graph edges. Each list shows its entry count, including when it is empty.
+- Use **Show Parts** above the graph to hide neighbors from a Part. Connections to those items remain in the reading panel, marked **Filtered**. Activating one focuses it without re-enabling its Part. The URL records hidden Parts in `hide`, for example `?node=II-P7&hide=I`.
 
 ## Commands
 
