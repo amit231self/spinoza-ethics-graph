@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-24
+goal: Ship a tested, accessible proof-graph explorer for all five Parts of
+  Spinoza's Ethics on Cloudflare
