@@ -1,6 +1,6 @@
 # Ethica — Spinoza's Ethics, connected
 
-A guided, connected reader of Benedict de Spinoza's *Ethics*. It lays out each definition, axiom, lemma, or proposition beside the items it depends on and the items that depend on it, while keeping the full source text and clickable citations in view.
+A guided, connected reader of Benedict de Spinoza's *Ethics*. Explore the prerequisites and dependents of a focused item alongside its statement.
 
 **Live site:** added after the first Cloudflare release.
 
@@ -19,7 +19,15 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints. The base shell currently shows placeholder panes until the corpus and graph features land.
+Open the URL Vite prints to explore the proof graph.
+
+## Using the graph
+
+- The graph opens on Part I Proposition XI (`I-P11`) at **Depth 1**, showing direct prerequisites on the left and direct dependents on the right. Choose **Depth 2** to include items reached in two steps.
+- Arrows point from prerequisite to dependent. **Proof** edges are solid; **Sequence** edges are dashed and link consecutive propositions in a Part. Note and footnote mentions do not add neighbors.
+- Click or tap a node, or tab to it and press Enter or Space. The graph recenters on that item, and its statement appears in the reading panel.
+- Drag the background to pan. Scroll or pinch over the graph, or use **Zoom in** and **Zoom out**. **Fit graph** brings all nodes into view; **Reset view** centers the focused item at the default zoom.
+- Copy the current URL to share the focus and depth. Use `?node=I-P7` to open on Part I Proposition VII, or `?node=I-P7&depth=2` to include two-step neighbors. An unknown node falls back to `I-P11`, and depth defaults to one unless `depth=2` is supplied.
 
 ## Commands
 

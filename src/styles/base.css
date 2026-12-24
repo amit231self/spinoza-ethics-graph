@@ -31,7 +31,6 @@ body,
 }
 
 body {
-  min-width: 320px;
   background: var(--paper);
 }
 
@@ -45,7 +44,8 @@ body {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   padding: 1rem 1.5rem;
   border-bottom: 1px solid var(--rule);
 }
@@ -87,12 +87,61 @@ body {
 
 .graph-pane,
 .reading-pane {
-  padding: 1.5rem;
+  min-width: 0;
+  padding: clamp(0.75rem, 1.2vw, 1.5rem);
 }
 
 .graph-pane {
   min-height: 40vh;
   border-bottom: 1px solid var(--rule);
+}
+
+.reading-pane {
+  padding: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.reading-pane__ref {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.25rem;
+  font: 0.85rem var(--font-mono);
+}
+
+.reading-pane h2 {
+  margin: 0;
+  font: 600 clamp(1.5rem, 2.3vw, 2rem) / 1.15 var(--font-serif);
+}
+
+.reading-pane__part {
+  margin: 0.5rem 0 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.reading-pane__statement {
+  margin: 1.25rem 0 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.25rem;
+  font: 1.125rem / 1.6 var(--font-serif);
+}
+
+.corpus-retry {
+  margin-top: 0.75rem;
+  padding: 0.4rem 0.75rem;
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: 0.25rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.corpus-retry:focus-visible {
+  outline: 2px solid var(--part-2);
+  outline-offset: 2px;
 }
 
 .placeholder {
@@ -109,13 +158,12 @@ body {
 
   .graph-pane {
     flex: 1;
-    min-width: 0;
     border-right: 1px solid var(--rule);
     border-bottom: 0;
   }
 
   .reading-pane {
-    width: 440px;
+    width: clamp(300px, 32vw, 440px);
     flex: none;
   }
 }

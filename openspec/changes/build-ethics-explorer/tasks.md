@@ -21,8 +21,8 @@
 
 ## 4. Focus neighborhood graph (Kata run 3: `pi` + OpenAI)
 
-- [ ] 4.1 Load the corpus dataset with loading, error, and retry states; implement upstream/downstream BFS, cycle-safe role keys, column layout, directed solid proof edges, dashed sequence edges, node cards, legend, and empty-side messages; verify Playwright tests for the `I-P11` neighborhood, depth change, edge styles, cycle handling, and empty states. [requirement:9]
-- [ ] 4.2 Implement node activation, pan, zoom, Fit graph, Reset view, keyboard focus, and graph/reading-panel/URL synchronization; verify Playwright tests for click and keyboard refocusing, viewport fit/reset, zoom buttons, and visible focus indicators. [requirement:9]
+- [x] 4.1 Load the corpus dataset with loading, error, and retry states; implement upstream/downstream BFS, cycle-safe role keys, column layout, directed solid proof edges, dashed sequence edges, node cards, legend, and empty-side messages; verify Playwright tests for the `I-P11` neighborhood, depth change, edge styles, cycle handling, and empty states. [requirement:9]
+- [x] 4.2 Implement node activation, pan, zoom, Fit graph, Reset view, keyboard focus, and graph/reading-panel/URL synchronization; verify Playwright tests for click and keyboard refocusing, viewport fit/reset, zoom buttons, and visible focus indicators. [requirement:9]
 
 ## 5. Reading panel with inline citations and connections (Kata run 4: `pi` + OpenAI)
 
