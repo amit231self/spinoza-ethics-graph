@@ -27,7 +27,7 @@
 | Area | Decision | Alternative considered and why not |
 | --- | --- | --- |
 | Frontend | Vite + React 19 + TypeScript, hand-written CSS, `d3-zoom` for canvas navigation | React Flow adds a heavy abstraction for a custom column layout; D3-only DOM is less accessible than HTML buttons |
-| Corpus build | Node ESM script in `scripts/`, source text and generated JSON committed, overrides in JSON | Runtime fetching is fragile and adds third-party requests; parsing in the browser makes tests harder |
+| Corpus build | Node ESM script in `scripts/`, source text and overrides committed, generated JSON built on demand, overrides in JSON | Runtime fetching is fragile and adds third-party requests; parsing in the browser makes tests harder; generated JSON is not committed so feature runs without shell access never have to synthesize it |
 | Graph layout | Layered columns by signed BFS distance from the focused node | Force layout is less deterministic and harder to read for proof direction |
 | Tests | Node's built-in test runner for corpus and data tests; Playwright for browser behavior | Vitest is not in the check image; Playwright is already available and tests the real built site |
 | VCS | `jj` colocated with Git, `main` bookmark, one commit per accepted slice | Git-only would conflict with the requested `jj` workflow |
@@ -37,7 +37,7 @@
 ### Corpus pipeline
 
 - Committed source: `corpus/ethics-elwes.txt`, the unmodified Project Gutenberg eBook #3800 text of R. H. M. Elwes's 1883 translation. The parser strips the Gutenberg preamble and license before structural parsing. The text is public domain in the United States; the Gutenberg terms and source URL go in `THIRD_PARTY_NOTICES.md` and the README.
-- Builder: `scripts/build-corpus.mjs` (no dependencies), overrides in `scripts/citation-overrides.json`, output in `public/data/ethics.json`. Package scripts: `"data": "node scripts/build-corpus.mjs"`, with `predev` and `prebuild` running it.
+- Builder: `scripts/build-corpus.mjs` (no dependencies), overrides in `scripts/citation-overrides.json`, output in `public/data/ethics.json`. Package scripts: `"data": "node scripts/build-corpus.mjs"`, with `predev` and `prebuild` running it. The generated JSON is gitignored and never committed: `npm run data` produces it, the build ships it in `dist/data/`, and tests compare a fresh build against the builder output. No test may depend on a committed copy of the generated JSON.
 - Dataset shape, version 1:
   - `meta`: schema version, source and translator, counts, audit (`unresolved: []`, applied overrides, link counts).
   - `parts`: five entries with `id`, `roman`, `title`, `propositionCount`, and `colorToken`.
@@ -103,6 +103,7 @@
 - Base setup commits the OpenSpec change, scaffold, tests, CI, licensing, and `.kata/project.json`. The contract declares one requirement per run, a changed-file limit of 14, stop rules, architecture roots (`src`, `scripts`, `tests`, `e2e`), and a definition of done requiring behavior tests, the configured offline check, and documentation updates in the same run.
 - Local Kata registry entry (host file, not committed) uses checkout `/Volumes/ExternalSSD/external-ssd-projects/spinoza-ethics-graph`, base `jj:@-`, `check_image: "kata-check:laravel-dashboard"`, and one check:
   `sh -ec 'cp -R /opt/frontend-deps/node_modules . && npm run build && npm test && PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:e2e'`.
+- The protected candidate-only check in `.kata/project.json` runs `npm run data --if-present` before `node --test tests/*.test.mjs`, so the generated JSON exists in every check sandbox. Claude's file-only tool set means generated artifacts must be produced by those commands, never hand-written into a patch.
 - Every run uses `runner: "claude"`, the `build-ethics-explorer` OpenSpec change, and no `node_models` override so the configured default Claude models apply. After each run: inspect evidence and changed files, accept/apply the verified candidate into the clean `jj` working copy, run the check locally, describe the commit, `jj new`, and advance `main` to the accepted commit. The next run starts from a clean, undescribed working copy whose parent (`@-`) is the registered base.
 
 ### Testing and quality gates

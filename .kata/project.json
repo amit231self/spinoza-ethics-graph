@@ -39,7 +39,7 @@
         "argv": [
           "sh",
           "-ec",
-          "cp -R /opt/frontend-deps/node_modules . && node --test tests/*.test.mjs"
+          "cp -R /opt/frontend-deps/node_modules . && npm run data --if-present && node --test tests/*.test.mjs"
         ],
         "timeout": 120,
         "integrity": [

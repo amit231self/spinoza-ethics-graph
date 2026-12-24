@@ -1,5 +1,6 @@
 node_modules/
 dist/
+public/data/ethics.json
 .wrangler/
 test-results/
 playwright-report/
