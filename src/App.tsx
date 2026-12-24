@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import DetailPanel from "./components/DetailPanel";
 import GraphCanvas from "./components/GraphCanvas";
-import { getConnections, indexGraph, layoutNeighborhood } from "./lib/graph";
+import SearchBox from "./components/SearchBox";
+import { countHiddenConnections, getConnections, indexGraph, layoutNeighborhood } from "./lib/graph";
+import { indexSearch } from "./lib/search";
 import type { Corpus, Depth, PartId } from "./lib/types";
 
 const DEFAULT_NODE = "I-P11";
@@ -10,6 +12,7 @@ type LoadState = { status: "loading" | "error" } | { status: "ready"; corpus: Co
 
 function Explorer({ corpus }: { corpus: Corpus }) {
   const graph = useMemo(() => indexGraph(corpus), [corpus]);
+  const searchIndex = useMemo(() => indexSearch(corpus), [corpus]);
   const [focusId, setFocusId] = useState(() => {
     const requested = new URLSearchParams(window.location.search).get("node");
     if (requested && graph.byId.has(requested)) return requested;
@@ -26,6 +29,7 @@ function Explorer({ corpus }: { corpus: Corpus }) {
     () => layoutNeighborhood(graph, focusId, depth, hiddenParts), [graph, focusId, depth, hiddenParts],
   );
   const connections = useMemo(() => getConnections(graph, focusId, hiddenParts), [graph, focusId, hiddenParts]);
+  const hiddenConnections = countHiddenConnections(connections);
   const item = graph.byId.get(focusId)!;
   const part = corpus.parts.find(({ id }) => id === item.part);
 
@@ -54,14 +58,23 @@ function Explorer({ corpus }: { corpus: Corpus }) {
   return (
     <>
       <section className="graph-pane" aria-label="Proof graph">
-        <div className="graph-controls part-filters" role="group" aria-label="Part filters">
-          <span className="graph-toolbar__label">Show Parts</span>
-          {corpus.parts.map(({ id, roman }) => (
-            <button key={id} type="button" aria-label={`Part ${roman}`} aria-pressed={!hiddenParts.has(id)} onClick={() => togglePart(id)}>
-              {roman}
+        <div className="discovery-controls">
+          <div className="graph-controls" role="group" aria-label="Part filters">
+            <span className="graph-toolbar__label">Show Parts</span>
+            {corpus.parts.map(({ id, roman }) => (
+              <button key={id} type="button" aria-label={`Part ${roman}`} aria-pressed={!hiddenParts.has(id)} onClick={() => togglePart(id)}>
+                {roman}
+              </button>
+            ))}
+            <button type="button" onClick={() => setHiddenParts((current) => current.size ? new Set<PartId>() : current)}>
+              Show all Parts
             </button>
-          ))}
+          </div>
+          <SearchBox index={searchIndex} hiddenParts={hiddenParts} focusId={focusId} onSelect={focusNode} />
         </div>
+        <p className="hidden-connections" role="status">
+          {hiddenConnections > 0 ? `${hiddenConnections} hidden ${hiddenConnections === 1 ? "connection" : "connections"} due to Part filters.` : ""}
+        </p>
         <GraphCanvas layout={layout} focusId={focusId} depth={depth} onFocusChange={focusNode} onDepthChange={setDepth} />
       </section>
       <DetailPanel item={item} part={part} byId={graph.byId} connections={connections} onFocusChange={focusNode} />

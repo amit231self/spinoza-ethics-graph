@@ -29,12 +29,19 @@ Open the URL Vite prints to explore the proof graph.
 - Drag the background to pan. Scroll or pinch over the graph, or use **Zoom in** and **Zoom out**. **Fit graph** brings all nodes into view; **Reset view** centers the focused item at the default zoom.
 - Copy the current URL to share the focus and depth. Use `?node=I-P7` to open on Part I Proposition VII, or `?node=I-P7&depth=2` to include two-step neighbors. An unknown node falls back to `I-P11`, and depth defaults to one unless `depth=2` is supplied.
 
+## Search and Part filters
+
+- Click **Search the Ethics** or press `/` to focus search. Try `I P11`, `1p11`, `IP11`, or `Part I Proposition 11` to find `I-P11`. You can also search by Part (such as `Part II`), type (such as `axiom`), or a phrase from the statement or proof.
+- Each result shows its reference, type, and a snippet. Click a result, or use ↑ and ↓ to highlight one and Enter to open it. This updates the graph and reading panel without changing depth or Part settings. Escape closes the results and leaves focus in the search field.
+- All five **Show Parts** toggles start enabled unless the URL specifies hidden Parts. A disabled Part is excluded from the graph and search results, except for the focused item. Its graph card keeps its Part color. The graph reports how many distinct direct prerequisites or dependents are hidden; note mentions are not included.
+- Choose **Show all Parts** to clear the filters and restore the full neighborhood and search results. Shared URLs keep the filters in `hide`, for example `?node=II-P7&hide=I`.
+
 ## Using the reading panel
 
 - The panel shows the focused item's Part, reference, type, and printed label, followed by its statement, all stored sections in source order, and any footnotes. On desktop, the panel scrolls independently of the graph.
 - Underlined citations are buttons. Click or tap one, or use Tab and Enter or Space, to open the cited item and update the URL without changing the selected depth. Text with no resolved destination is not interactive.
 - **Depends on** and **Leads to** list incoming and outgoing proof and sequence references. **Mentioned in notes** lists non-proof mentions in both directions, with their source section kinds. These mentions do not add graph edges. Each list shows its entry count, including when it is empty.
-- Use **Show Parts** above the graph to hide neighbors from a Part. Connections to those items remain in the reading panel, marked **Filtered**. Activating one focuses it without re-enabling its Part. The URL records hidden Parts in `hide`, for example `?node=II-P7&hide=I`.
+- Connections to items from disabled Parts remain in the reading panel, marked **Filtered**. Activating one focuses it without re-enabling its Part.
 
 ## Commands
 

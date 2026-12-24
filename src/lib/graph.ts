@@ -116,6 +116,14 @@ export function getConnections(graph: GraphIndex, focusId: string, hiddenParts?:
   };
 }
 
+export function countHiddenConnections({ dependsOn, leadsTo }: ReturnType<typeof getConnections>) {
+  const hidden = new Set<string>();
+  for (const { item, filtered } of [...dependsOn, ...leadsTo]) {
+    if (filtered) hidden.add(item.id);
+  }
+  return hidden.size;
+}
+
 function distances(focusId: string, depth: Depth, side: Side, graph: GraphIndex, hiddenParts?: ReadonlySet<PartId>) {
   const adjacent = side === "up" ? graph.incoming : graph.outgoing;
   const visited = new Map([[focusId, 0]]);

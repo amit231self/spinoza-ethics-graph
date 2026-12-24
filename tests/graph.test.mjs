@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { buildDataset } from "../scripts/corpus-parser.mjs";
-import { edgePath, indexGraph, layoutNeighborhood } from "../src/lib/graph.ts";
+import { countHiddenConnections, edgePath, getConnections, indexGraph, layoutNeighborhood } from "../src/lib/graph.ts";
 import { fitView, resetView, revealBounds } from "../src/lib/viewport.ts";
 
 const item = (id, part = "I", sortOrder = 0) => ({ id, part, sortOrder });
@@ -82,6 +82,22 @@ test("missing sides reserve space in the layout and fit bounds", () => {
   assert.deepEqual(emptySides.map(({ role }) => role), ["up", "down"]);
   assert.equal(bounds.left, emptySides[0].x);
   assert.equal(bounds.right, emptySides[1].x + emptySides[1].width);
+});
+
+test("hidden connections count distinct direct neighbors and keep a disabled focus visible", () => {
+  const graph = indexGraph({ ...fixture, edges: [...fixture.edges, edge("F", "A")] });
+  const hidden = new Set(["I", "II"]);
+  const connections = getConnections(graph, "F", hidden);
+  assert.equal(connections.mentionedInNotes[0].filtered, true);
+  // A is both a prerequisite and a dependent, while B is two steps away and M is note-only.
+  assert.equal(countHiddenConnections(connections), 3); // A, C, E
+  const filtered = layoutNeighborhood(graph, "F", 2, hidden);
+  assert.deepEqual(keys(filtered), ["focus:F"]);
+  assert.equal(filtered.nodes[0].item.part, "I");
+  assert.equal(countHiddenConnections(getConnections(graph, "F", new Set())), 0);
+  const restored = layoutNeighborhood(graph, "F", 2, new Set());
+  assert.deepEqual(restored, layoutNeighborhood(graph, "F", 2));
+  assert.ok(keys(restored).includes("up:A"));
 });
 
 test("fit uses padded content bounds, reset centers the focus, and keyboard reveal moves only as needed", () => {

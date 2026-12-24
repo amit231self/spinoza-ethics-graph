@@ -32,8 +32,8 @@
 
 ## 6. Search and Part filters (Kata run 5: `pi` + OpenAI)
 
-- [ ] 6.1 Implement reference normalisation, full-text search, snippets, the `/` shortcut, arrow/Enter/Escape handling, and empty/no-result states; verify tests for `I P11`, `1p11`, `IP11`, `Part I Proposition 11`, proof-text search, keyboard operation, and no stale results. [requirement:5]
-- [ ] 6.2 Implement five Part toggles, filtered graph and search behavior, focused-node retention, hidden-connection counts, and "Show all Parts"; verify tests for hiding Part I around `II-P7`, keeping a focused node visible in a disabled Part, restoring all Parts, and filtering search results. [requirement:5]
+- [x] 6.1 Implement reference normalisation, full-text search, snippets, the `/` shortcut, arrow/Enter/Escape handling, and empty/no-result states; verify tests for `I P11`, `1p11`, `IP11`, `Part I Proposition 11`, proof-text search, keyboard operation, and no stale results. [requirement:5]
+- [x] 6.2 Implement five Part toggles, filtered graph and search behavior, focused-node retention, hidden-connection counts, and "Show all Parts"; verify tests for hiding Part I around `II-P7`, keeping a focused node visible in a disabled Part, restoring all Parts, and filtering search results. [requirement:5]
 
 ## 7. Guided trails (Kata run 6: `pi` + OpenAI)
 
