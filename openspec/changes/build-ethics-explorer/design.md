@@ -2,7 +2,7 @@
 
 `spinoza-ethics-graph` is a greenfield public project. The requirements in `specs/` define the observable behavior; see `proposal.md` for motivation. The work is constrained and shaped by the local delivery setup:
 
-- Kata runs at `http://127.0.0.1:8080` with the `claude` runner available. All feature runs use the runner's configured default model map (`plan: opus`, `implement: sonnet`, `repair/supervisor/acceptance/maintainability: opus`) with no per-node overrides.
+- Kata runs at `http://127.0.0.1:8080` with `claude` and `pi` runners available. Runs 1-2 use `claude` with its default model map. Runs 3-9 use `pi` with its configured OpenAI Codex default map (`plan`/reviews: `openai-codex/gpt-6.3-astra`; `implement`: `openai-codex/gpt-6.2-sol`, high effort) and no per-node overrides.
 - The existing Docker check image `kata-check:laravel-dashboard` contains Node 26, npm, Chromium at `/usr/bin/chromium`, and `/opt/frontend-deps/node_modules` with React 19.3.1, Vite 8.4.2, TypeScript 7.0.2, Playwright 1.65.2, `d3-zoom` 3.0.1, `@fontsource-variable/manrope`, `@fontsource-variable/jetbrains-mono`, and `lucide-react`. Feature checks must run offline and copy that dependency tree into the candidate checkout.
 - Version control is Jujutsu (`jj`), colocated with Git. GitHub hosts the public repository and Cloudflare Workers Static Assets serves the site.
 
@@ -31,7 +31,7 @@
 | Graph layout | Layered columns by signed BFS distance from the focused node | Force layout is less deterministic and harder to read for proof direction |
 | Tests | Node's built-in test runner for corpus and data tests; Playwright for browser behavior | Vitest is not in the check image; Playwright is already available and tests the real built site |
 | VCS | `jj` colocated with Git, `main` bookmark, one commit per accepted slice | Git-only would conflict with the requested `jj` workflow |
-| Delivery | Kata on this machine, `claude` runner with default models, one requirement per run | Implementing directly or batching requirements would bypass the requested gradual workflow |
+| Delivery | Kata on this machine, default models, one requirement per run; `claude` for runs 1-2 and `pi` with OpenAI Codex defaults for runs 3-9 | Implementing directly or batching requirements would bypass the requested gradual workflow; no OpenCode runner exists in this Kata install |
 | Hosting | Cloudflare Workers Static Assets via `wrangler.jsonc` | Pages adds a separate project model for a single static asset directory |
 
 ### Corpus pipeline
@@ -104,7 +104,7 @@
 - Local Kata registry entry (host file, not committed) uses checkout `/Volumes/ExternalSSD/external-ssd-projects/spinoza-ethics-graph`, base `jj:@-`, `check_image: "kata-check:laravel-dashboard"`, and one check:
   `sh -ec 'cp -R /opt/frontend-deps/node_modules . && npm run build && npm test && PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm run test:e2e'`.
 - The protected candidate-only check in `.kata/project.json` runs `npm run data --if-present` before `node --test tests/*.test.mjs`, so the generated JSON exists in every check sandbox. Claude's file-only tool set means generated artifacts must be produced by those commands, never hand-written into a patch.
-- Every run uses `runner: "claude"`, the `build-ethics-explorer` OpenSpec change, and no `node_models` override so the configured default Claude models apply. After each run: inspect evidence and changed files, accept/apply the verified candidate into the clean `jj` working copy, run the check locally, describe the commit, `jj new`, and advance `main` to the accepted commit. The next run starts from a clean, undescribed working copy whose parent (`@-`) is the registered base.
+- Every run uses the `build-ethics-explorer` OpenSpec change, no `node_models` override, and the runner selected for that slice (`claude` for runs 1-2, `pi` with its OpenAI Codex defaults for runs 3-9). After each run: inspect evidence and changed files, accept/apply the verified candidate into the clean `jj` working copy, run the check locally, describe the commit, `jj new`, and advance `main` to the accepted commit. The next run starts from a clean, undescribed working copy whose parent (`@-`) is the registered base.
 
 ### Testing and quality gates
 
@@ -130,4 +130,4 @@
 
 ## Migration Plan
 
-Greenfield, so there is no data or user migration. Order: write and review this OpenSpec change; scaffold the base and register the local Kata project; deliver features 1-9 one at a time through Kata with `claude` and hand off each accepted candidate into `jj`; then run full checks, deploy to Cloudflare, push `main` to the public GitHub repository, and verify the live URL. Rollback before release is `jj abandon`/`jj undo` on unaccepted commits; rollback after release is a Cloudflare rollback or redeploy of the previous accepted revision.
+Greenfield, so there is no data or user migration. Order: write and review this OpenSpec change; scaffold the base and register the local Kata project; deliver features 1-9 one at a time through Kata (runs 1-2 with `claude`, runs 3-9 with `pi` on OpenAI Codex defaults) and hand off each accepted candidate into `jj`; then run full checks, deploy to Cloudflare, push `main` to the public GitHub repository, and verify the live URL. Rollback before release is `jj abandon`/`jj undo` on unaccepted commits; rollback after release is a Cloudflare rollback or redeploy of the previous accepted revision.
