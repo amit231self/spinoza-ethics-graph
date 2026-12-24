@@ -21,11 +21,16 @@ npm run dev
 
 Open the URL Vite prints to explore the proof graph.
 
+## Graph and Text views
+
+At widths of 1024px and above, the proof graph and reading panel sit side by side, and the reading panel scrolls independently. On narrower screens, use the **Graph** and **Text** tabs to show one pane at a time. Use Left and Right Arrow to switch when a tab has keyboard focus. Both panes share the focused passage; switching tabs does not change the URL or add a browser history entry.
+
 ## Using the graph
 
 - The graph opens on Part I Proposition XI (`I-P11`) at **Depth 1**, showing direct prerequisites on the left and direct dependents on the right. Choose **Depth 2** to include items reached in two steps.
 - Arrows point from prerequisite to dependent. **Proof** edges are solid; **Sequence** edges are dashed and link consecutive propositions in a Part. Note and footnote mentions do not add neighbors.
-- Click or tap a node, or tab to it and press Enter or Space. The graph recenters on that item, and the reading panel opens its source text.
+- Click or tap a node, or tab to it and press Enter or Space. The graph recenters on that item, and the reading panel opens its source text. The current node has a dark fill and an **In focus** label.
+- Part accents are ochre (I), teal (II), vermilion (III), indigo (IV), and olive (V). Graph cards show reference codes, and Part filters show Roman numerals, so neither relies on color alone.
 - Drag the background to pan. Scroll or pinch over the graph, or use **Zoom in** and **Zoom out**. **Fit graph** brings all nodes into view; **Reset view** centers the focused item at the default zoom.
 
 ## Shareable views and navigation
@@ -37,7 +42,7 @@ Open the URL Vite prints to explore the proof graph.
 
 ## Search and Part filters
 
-- Click **Search the Ethics** or press `/` to focus search. Try `I P11`, `1p11`, `IP11`, or `Part I Proposition 11` to find `I-P11`. You can also search by Part (such as `Part II`), type (such as `axiom`), or a phrase from the statement or proof.
+- In the graph pane, click **Search the Ethics** or press `/` to focus search. Try `I P11`, `1p11`, `IP11`, or `Part I Proposition 11` to find `I-P11`. You can also search by Part (such as `Part II`), type (such as `axiom`), or a phrase from the statement or proof.
 - Each result shows its reference, type, and a snippet. Click a result, or use ↑ and ↓ to highlight one and Enter to open it. This updates the graph and reading panel without changing depth or Part settings. Escape closes the results and leaves focus in the search field.
 - All five **Show Parts** toggles start enabled unless the URL specifies hidden Parts. A disabled Part is excluded from the graph and search results, except for the focused item. Its graph card keeps its Part color. The graph reports how many distinct direct prerequisites or dependents are hidden; note mentions are not included.
 - Choose **Show all Parts** to clear the filters and restore the full neighborhood and search results. Shared URLs keep the filters in `hide`, for example `?node=II-P7&hide=I`.

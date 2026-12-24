@@ -1,5 +1,6 @@
 .reading-pane {
   padding: clamp(1rem, 2vw, 1.5rem);
+  background: var(--paper-raised);
   overflow-wrap: anywhere;
 }
 
@@ -24,6 +25,7 @@
 .reading-pane__ref {
   padding: 0.3rem 0.55rem;
   border: 1px solid var(--rule);
+  border-left: 4px solid var(--part-accent, var(--rule));
   border-radius: 0.25rem;
   font: 0.85rem var(--font-mono);
 }
@@ -114,6 +116,7 @@
 
 .connection-lists {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin-top: 1.5rem;
   border-top: 1px solid var(--rule);
@@ -147,6 +150,7 @@
   background: var(--paper-raised);
   font: 0.82rem var(--font-ui);
   text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
@@ -167,6 +171,7 @@
 
 .connection-entry__evidence {
   flex-basis: 100%;
+  min-width: 0;
 }
 
 .connection-entry__filtered {

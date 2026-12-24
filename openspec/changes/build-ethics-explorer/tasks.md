@@ -47,8 +47,8 @@
 
 ## 9. Editorial visual system and responsive shell (Kata run 8: `pi` + OpenAI)
 
-- [ ] 9.1 Implement the paper/ink tokens, five Part color tokens with non-color cues, bundled sans-serif and mono fonts, serif source typography, and distinct selected-node styling; verify computed-style tests and review desktop screenshots. [requirement:7]
-- [ ] 9.2 Implement the desktop split view and phone Graph/Text tabs, wrapping header controls, container-relative graph sizing, no horizontal overflow at 360px, and deep-link pane synchronization; verify Playwright tests at 1280×800, 390×844, and 360px widths and review phone screenshots. [requirement:7]
+- [x] 9.1 Implement the paper/ink tokens, five Part color tokens with non-color cues, bundled sans-serif and mono fonts, serif source typography, and distinct selected-node styling; verify computed-style tests and review desktop screenshots. [requirement:7]
+- [x] 9.2 Implement the desktop split view and phone Graph/Text tabs, wrapping header controls, container-relative graph sizing, no horizontal overflow at 360px, and deep-link pane synchronization; verify Playwright tests at 1280×800, 390×844, and 360px widths and review phone screenshots. [requirement:7]
 
 ## 10. Accessible interaction and resilient states (Kata run 9: `pi` + OpenAI)
 

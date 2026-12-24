@@ -56,9 +56,11 @@ function connectViewport(element: HTMLDivElement, layer: HTMLDivElement) {
   };
 
   const observer = new ResizeObserver(() => {
+    const next = measure();
+    // A hidden tab has no size. Keep the last visible viewport as the zoom reference.
+    if (!next.width || !next.height || (next.width === size.width && next.height === size.height)) return;
     const previous = size;
-    size = measure();
-    if (size.width === previous.width && size.height === previous.height) return;
+    size = next;
     updateZoomRange();
     if (mode === "fit") fit();
     else if (mode === "reset") reset();
@@ -204,7 +206,7 @@ export default function GraphCanvas({ layout, focusId, depth, onFocusChange, onD
           ))}
         </div>
       </div>
-      <p className="graph-gesture-hint">Drag the background to pan. Use the wheel or controls to zoom.</p>
+      <p className="graph-gesture-hint">Drag the background to pan. Pinch, use the wheel, or use the controls to zoom.</p>
     </div>
   );
 }

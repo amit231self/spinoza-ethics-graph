@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import DetailPanel from "./components/DetailPanel";
 import GraphCanvas from "./components/GraphCanvas";
 import PathStrip from "./components/PathStrip";
@@ -12,6 +12,23 @@ import type { ActiveTrail, Corpus, ExplorerView, PartId } from "./lib/types";
 import { parseView, serializeView } from "./lib/urlState";
 
 const PATH_LIMIT = 8;
+// Match the split layout in base.css and graph.css.
+const SPLIT_VIEW = "(min-width: 1024px)";
+const PANE_TABS = [
+  { id: "graph", label: "Graph", panelId: "graph-panel" },
+  { id: "text", label: "Text", panelId: "reading-panel" },
+] as const;
+type Pane = (typeof PANE_TABS)[number]["id"];
+
+function subscribeToSplitView(onChange: () => void) {
+  const query = window.matchMedia(SPLIT_VIEW);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function isSplitView() {
+  return window.matchMedia(SPLIT_VIEW).matches;
+}
 
 type LoadState = { status: "loading" | "error" } | { status: "ready"; corpus: Corpus };
 type HistoryMode = "pushState" | "replaceState";
@@ -32,6 +49,9 @@ function Explorer({ corpus }: { corpus: Corpus }) {
     return { ...initial, path: [{ sequence: 0, nodeId: initial.view.focusId }] };
   });
   const [showNotice, setShowNotice] = useState(false);
+  const [mobilePane, setMobilePane] = useState<Pane>("graph");
+  const splitView = useSyncExternalStore(subscribeToSplitView, isSplitView);
+  const tabButtons = useRef<Partial<Record<Pane, HTMLButtonElement | null>>>({});
   const { focusId, depth, hiddenParts, activeTrail } = view;
   const active = resolveTrail(trails, activeTrail);
   const layout = useMemo(
@@ -96,14 +116,58 @@ function Explorer({ corpus }: { corpus: Corpus }) {
     if (next) visitTrail(next);
   }
 
+  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, pane: Pane) {
+    let next: Pane;
+    switch (event.key) {
+      case "ArrowLeft":
+      case "ArrowRight":
+        next = pane === "graph" ? "text" : "graph";
+        break;
+      case "Home": next = "graph"; break;
+      case "End": next = "text"; break;
+      default: return;
+    }
+    event.preventDefault();
+    setMobilePane(next);
+    tabButtons.current[next]?.focus();
+  }
+
   return (
     <>
-      <section className="graph-pane" aria-label="Proof graph">
+      {!splitView && (
+        <div className="pane-tabs" role="tablist" aria-label="Explorer panes">
+          {PANE_TABS.map(({ id, label, panelId }) => (
+            <button
+              key={id}
+              ref={(button) => { tabButtons.current[id] = button; }}
+              id={`${id}-tab`}
+              type="button"
+              role="tab"
+              aria-selected={mobilePane === id}
+              aria-controls={panelId}
+              tabIndex={mobilePane === id ? 0 : -1}
+              onClick={() => setMobilePane(id)}
+              onKeyDown={(event) => onTabKeyDown(event, id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <section
+        id="graph-panel"
+        className="graph-pane"
+        role={splitView ? undefined : "tabpanel"}
+        aria-label={splitView ? "Proof graph" : undefined}
+        aria-labelledby={splitView ? undefined : "graph-tab"}
+        tabIndex={splitView ? undefined : 0}
+        hidden={!splitView && mobilePane !== "graph"}
+      >
         <div className="discovery-controls">
-          <div className="graph-controls" role="group" aria-label="Part filters">
+          <div className="graph-controls part-filters" role="group" aria-label="Part filters">
             <span className="graph-toolbar__label">Show Parts</span>
             {corpus.parts.map(({ id, roman }) => (
-              <button key={id} type="button" aria-label={`Part ${roman}`} aria-pressed={!hiddenParts.has(id)} onClick={() => togglePart(id)}>
+              <button key={id} type="button" data-part={id} aria-label={`Part ${roman}`} aria-pressed={!hiddenParts.has(id)} onClick={() => togglePart(id)}>
                 {roman}
               </button>
             ))}
@@ -137,7 +201,15 @@ function Explorer({ corpus }: { corpus: Corpus }) {
           onDepthChange={(depth) => updateView({ ...view, depth })}
         />
       </section>
-      <DetailPanel item={item} part={part} byId={graph.byId} connections={connections} onFocusChange={focusNode} />
+      <DetailPanel
+        item={item}
+        part={part}
+        byId={graph.byId}
+        connections={connections}
+        onFocusChange={focusNode}
+        tabId={splitView ? undefined : "text-tab"}
+        hidden={!splitView && mobilePane !== "text"}
+      />
     </>
   );
 }

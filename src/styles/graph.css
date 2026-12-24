@@ -18,6 +18,11 @@
   gap: 0.5rem 1rem;
 }
 
+.graph-toolbar > *,
+.part-filters {
+  min-width: 0;
+}
+
 .trail-bar {
   flex: none;
   margin-bottom: 0.75rem;
@@ -191,7 +196,6 @@
   top: calc(100% + 0.25rem);
   right: 0;
   width: min(26rem, max(100%, 19rem));
-  max-width: calc(100vw - 2rem);
   border: 1px solid var(--rule);
   border-radius: 0.35rem;
   background: var(--paper-raised);
@@ -295,6 +299,15 @@
   background: var(--ink);
 }
 
+.part-filters button[data-part] {
+  border-left: 4px solid var(--part-accent);
+}
+
+.part-filters button[aria-pressed="false"] {
+  border-block-style: dashed;
+  border-right-style: dashed;
+}
+
 .path-strip button:focus-visible,
 .graph-controls button:focus-visible,
 .search-box__field input:focus-visible,
@@ -329,7 +342,7 @@
 
 .graph-viewport {
   position: relative;
-  height: clamp(22rem, 67vh, 52rem);
+  height: clamp(19rem, 46dvh, 38rem);
   overflow: clip;
   border: 1px solid var(--rule);
   border-radius: 0.375rem;
@@ -338,6 +351,37 @@
   background-size: 16px 16px;
   touch-action: none;
   cursor: grab;
+}
+
+@media (max-width: 550px) {
+  .search-box {
+    flex-basis: 100%;
+  }
+
+  .search-box__popup {
+    width: 100%;
+  }
+
+  .part-filters .graph-toolbar__label {
+    flex-basis: 100%;
+  }
+
+  .trail-bar__choices button {
+    line-height: 1.25;
+  }
+
+  .graph-toolbar {
+    gap: 0.5rem;
+  }
+
+  .graph-toolbar .graph-controls {
+    gap: 0.25rem;
+  }
+
+  .graph-toolbar button {
+    padding-inline: 0.4rem;
+    font-size: 0.75rem;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -356,6 +400,8 @@
   }
 
   .graph-viewport {
+    flex: 1;
+    height: auto;
     min-height: 0;
   }
 }
@@ -400,30 +446,26 @@
 }
 
 .graph-node {
-  --part-accent: var(--ink-muted);
   padding: 6px 9px;
   border: 1px solid var(--ink-muted);
-  border-left: 4px solid var(--part-accent);
+  border-left: 4px solid var(--part-accent, var(--ink-muted));
   color: var(--ink);
   background: var(--paper-raised);
   text-align: left;
   cursor: pointer;
 }
 
-.graph-node[data-part="I"] { --part-accent: var(--part-1); }
-.graph-node[data-part="II"] { --part-accent: var(--part-2); }
-.graph-node[data-part="III"] { --part-accent: var(--part-3); }
-.graph-node[data-part="IV"] { --part-accent: var(--part-4); }
-.graph-node[data-part="V"] { --part-accent: var(--part-5); }
+.graph-node:hover,
+.graph-node[data-selected="true"] {
+  border-color: var(--ink);
+  border-left-color: var(--part-accent, var(--ink-muted));
+}
 
 .graph-node:hover {
-  border-color: var(--ink);
   background: var(--paper);
 }
 
 .graph-node[data-selected="true"] {
-  border-color: var(--ink);
-  border-left-color: var(--part-accent);
   color: var(--paper-raised);
   background: var(--ink);
 }

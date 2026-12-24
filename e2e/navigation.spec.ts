@@ -7,10 +7,21 @@ const trailStatus = (page: Page) => page.getByRole("region", { name: "Guided tra
 const historyLength = (page: Page) => page.evaluate(() => history.length);
 
 async function expectFocus(page: Page, id: string) {
-  await expect(page.locator(`[data-role="focus"][data-node-id="${id}"]`)).toBeVisible();
-  await expect(page.getByRole("region", { name: "Reading panel" }).locator(".reading-pane__ref"))
-    .toHaveText(id.replace("-", " "));
+  const graphNode = page.locator(`[data-role="focus"][data-node-id="${id}"]`);
+  await expect(graphNode).toBeVisible();
   expect(new URL(page.url()).searchParams.get("node")).toBe(id);
+
+  const readingRegion = page.getByRole("region", { name: "Reading panel" });
+  const splitView = await readingRegion.isVisible();
+  const readingPanel = splitView ? readingRegion : page.getByRole("tabpanel", { name: "Text", exact: true });
+  if (!splitView) await page.getByRole("tab", { name: "Text", exact: true }).click();
+  await expect(readingPanel).toBeVisible();
+  await expect(readingPanel.locator(".reading-pane__ref")).toHaveText(id.replace("-", " "));
+
+  if (!splitView) {
+    await page.getByRole("tab", { name: "Graph", exact: true }).click();
+    await expect(graphNode).toBeVisible();
+  }
 }
 
 async function searchFor(page: Page, id: string) {

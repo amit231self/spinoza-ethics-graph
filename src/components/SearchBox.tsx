@@ -27,8 +27,10 @@ export default function SearchBox({ index, hiddenParts, focusId, onSelect }: Sea
       if (event.key !== "/" || event.defaultPrevented || event.isComposing ||
         event.ctrlKey || event.metaKey || event.altKey ||
         (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select, [role='textbox']")))) return;
+      const field = input.current;
+      if (!field?.getClientRects().length) return;
       event.preventDefault();
-      input.current?.focus();
+      field.focus();
       setOpen(true);
     }
     window.addEventListener("keydown", shortcut);
