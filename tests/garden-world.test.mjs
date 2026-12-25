@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
+import { runInNewContext } from "node:vm";
 
 const dir = new URL("../design/ui-previews/", import.meta.url);
 const read = (name) => readFileSync(new URL(name, dir), "utf8");
@@ -26,6 +27,25 @@ test("gallery promotes the world preview and keeps the Reader", () => {
     assert.ok(gallery.includes(link), link);
   }
   assert.doesNotMatch(gallery, /(?:src|href)="\.\/garden\.html\?lang=he"/);
+});
+
+test("world preview has matching English and Hebrew copy keys", () => {
+  const source = read("garden-world.js");
+  const copy = source.slice(source.indexOf("const COPY = {"), source.indexOf("const ICONS = {"));
+  const [en, he] = copy.split("\n    he: {").map((block) => [...block.matchAll(/^ {6}"([^"]+)":/gm)].map((m) => m[1]).sort());
+  assert.ok(en.length > 100);
+  assert.deepEqual(he, en);
+});
+
+test("world preview ships four trails with matching stops from the corpus", () => {
+  const context = { window: {} };
+  runInNewContext(read("data/preview-data.js"), context);
+  const { corpus, trails, heTrails } = context.window.PREVIEW_DATA;
+  const ids = new Set(corpus.nodes.map((node) => node.id));
+  const outline = (list) => Array.from(list, (trail) => `${trail.id}:${Array.from(trail.stops, (stop) => stop.nodeId).join(",")}`);
+  assert.equal(trails.length, 4);
+  assert.deepEqual(outline(heTrails), outline(trails));
+  for (const trail of trails) for (const stop of trail.stops) assert.ok(ids.has(stop.nodeId), stop.nodeId);
 });
 
 test("world preview avoids forbidden Hebrew terms", () => {

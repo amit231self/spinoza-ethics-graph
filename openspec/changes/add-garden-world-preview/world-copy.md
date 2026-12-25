@@ -10,21 +10,23 @@ Archaic or misleading forms MUST NOT appear in Hebrew preview copy, reference la
 | --- | --- | --- |
 | Garden of Reasons | גן הסיבות | World title |
 | A world of proofs | עולם של הוכחות | World subtitle |
-| World board | לוח העולם | The full-viewport diorama |
-| Standing stone | אבן עומדת | A tile in the world; plural אבנים עומדות |
-| Stone / tile | אבן / אריח | Use אבן in world copy and אריח for the clickable card |
-| Root side | צד השורש | Prerequisite side of the hub |
-| Canopy side | צד הצמרת | Dependent side of the hub |
-| Proof stem | גבעול הוכחה | Glowing vine path for a proof link |
+| Alpine climbing board | לוח הטיפוס בהר | The full-viewport mountain board |
+| Cairn / waypoint stone | אבן סימון | A compact terrain marker for an item |
+| Waypoint | נקודת ציון | A clickable item marker on the mountain |
+| Lower waypoint | נקודת ציון נמוכה | Prerequisite waypoint below the camp |
+| Higher waypoint | נקודת ציון גבוהה | Dependent waypoint above the camp |
+| Root side | צד השורש | Prerequisite side of the camp |
+| Canopy side | צד הצמרת | Dependent side of the camp |
+| Proof rope | חבל הוכחה | Glowing climbing rope for a proof link |
 | Sequence stones | אבני רצף | Stepping-stone path for a sequence link |
 | Camera | מצלמה | Camera controls group |
-| Garden tilt | זווית גן | Default three-dimensional camera |
-| Overhead | מלמעלה | Near top-down camera |
-| Fit world | התאם עולם | Fit every stone into the stage |
-| Reset view | אפס תצוגה | Center the focus stone at default zoom |
+| Climb view | תצוגת טיפוס | Default climbing vista |
+| Ridge map | מפת הרכס | Near top-down map view |
+| Fit world | התאם עולם | Fit every waypoint into the stage |
+| Reset view | אפס תצוגה | Center the camp waypoint at default zoom |
 | Reading folio | חלונית הקריאה | The paper reading panel; visible label is `טקסט` on phone tabs |
 | Trail stepping stones | אבני הדרך של המסלול | Ordered trail stops |
-| You are here | אתם כאן | Gold token on the focus stone |
+| You are here | אתם כאן | Gold token on the camp waypoint |
 
 The English and Hebrew names of item types, Parts, sections, trail titles, trail prompts, and connection groups are the exact strings in `add-hebrew-localization/hebrew-copy.md` and `design/ui-previews/data/preview-data.js` (`heTrails`). Do not re-translate them.
 
@@ -37,7 +39,7 @@ The English and Hebrew names of item types, Parts, sections, trail titles, trail
 | `brand.title` | Ethica | אתיקה |
 | `world.badge` | The Spinoza Ethica learning game | משחק הלימוד של אתיקת שפינוזה |
 | `world.title` | Garden of Reasons | גן הסיבות |
-| `world.motto` | Follow a proof. Walk the garden. | עקבו אחר ההוכחה. צעדו בגן. |
+| `world.motto` | Follow a proof. Climb the mountain. | עקבו אחר ההוכחה. טפסו על ההר. |
 | `language.group` | Language | שפה |
 | `language.english` | English | English |
 | `language.hebrew` | עברית | עברית |
@@ -51,29 +53,29 @@ The English and Hebrew names of item types, Parts, sections, trail titles, trail
 
 | Key | English | Hebrew |
 | --- | --- | --- |
-| `world.stage.aria` | Garden game board | לוח המשחק בגן |
+| `world.stage.aria` | Mountain climbing board | לוח הטיפוס בהר |
 | `world.legend.types` | Item types | סוגי פריטים |
-| `world.legend.links` | Path types | סוגי שבילים |
-| `world.legend.proof` | Proof stem | גבעול הוכחה |
+| `world.legend.links` | Route types | סוגי מסלולים |
+| `world.legend.proof` | Proof rope | חבל הוכחה |
 | `world.legend.sequence` | Sequence stones | אבני רצף |
 | `world.youAreHere` | You are here | אתם כאן |
 | `world.inFocus` | In focus | במוקד |
 | `world.previous` | Previous | הקודם |
-| `world.role.focus` | focused stone | האבן במוקד |
-| `world.role.up` | prerequisite stone | אבן מוקדמת |
-| `world.role.down` | dependent stone | אבן שתלויה בה |
-| `world.role.previous` | previous stone | האבן הקודמת |
-| `world.empty.up` | No prerequisites on this side | אין פריטים מוקדמים בצד הזה |
-| `world.empty.down` | No dependents on this side yet | אין עדיין פריטים שתלויים בצד הזה |
+| `world.role.focus` | camp waypoint | נקודת הציון במוקד |
+| `world.role.up` | lower waypoint | נקודת ציון נמוכה |
+| `world.role.down` | higher waypoint | נקודת ציון גבוהה |
+| `world.role.previous` | previous waypoint | נקודת הציון הקודמת |
+| `world.empty.up` | No lower waypoints on this side | אין נקודות ציון נמוכות בצד הזה |
+| `world.empty.down` | No higher waypoints on this side yet | אין עדיין נקודות ציון גבוהות בצד הזה |
 | `world.camera.group` | Camera | מצלמה |
-| `world.camera.tilted` | Garden tilt | זווית גן |
-| `world.camera.overhead` | Overhead | מלמעלה |
-| `world.camera.toggle.aria` | Switch camera tilt | החלפת זווית המצלמה |
+| `world.camera.tilted` | Climb view | תצוגת טיפוס |
+| `world.camera.overhead` | Ridge map | מפת הרכס |
+| `world.camera.toggle.aria` | Switch camera view | החלפת תצוגת המצלמה |
 | `world.camera.zoomIn` | Zoom in | זום פנימה |
 | `world.camera.zoomOut` | Zoom out | זום החוצה |
 | `world.camera.fit` | Fit world | התאם עולם |
 | `world.camera.reset` | Reset view | אפס תצוגה |
-| `world.camera.hint` | Drag the world to pan. Hover a stone to trace its paths. Use the controls to tilt or zoom. | גררו את העולם להזזה. רחפו מעל אבן כדי לעקוב אחר השבילים שלה. השתמשו בפקדים להטיה או לזום. |
+| `world.camera.hint` | Drag the mountain to pan. Hover a cairn to trace its route. Use the controls to switch views or zoom. | גררו את ההר להזזה. רחפו מעל אבן סימון כדי לעקוב אחר המסלול שלה. השתמשו בפקדים להחלפת תצוגה או לזום. |
 | `world.motion.note` | The garden rests when reduced motion is on. | הגן נח כשהתנועה מופחתת. |
 
 ## 4. Filters, depth, and item types
@@ -99,20 +101,20 @@ Part filter buttons show `I`–`V` in English and `א׳`–`ה׳` in Hebrew, wit
 
 | Key | English | Hebrew |
 | --- | --- | --- |
-| `start.kicker` | Garden entrance | כניסה לגן |
+| `start.kicker` | Trailhead | ראש השביל |
 | `start.cta` | Start the trail | התחל במסלול |
 | `start.cta.aria` | Start {title} | התחל את {title} |
 | `start.other` | Other trails | מסלולים אחרים |
 | `start.other.hide` | Hide other trails | הסתר מסלולים אחרים |
-| `start.hint` | Pick a trail to begin, or choose any standing stone. | בחרו מסלול כדי להתחיל, או בחרו אבן עומדת כלשהי. |
+| `start.hint` | Pick a trail to begin, or choose any waypoint on the mountain. | בחרו מסלול כדי להתחיל, או בחרו נקודת ציון כלשהי על ההר. |
 | `guide.trigger` | How to move | איך זזים כאן? |
 | `guide.title` | How to move | איך זזים כאן? |
-| `guide.step1` | Start at the Garden entrance: pick a guided trail, or choose any standing stone in the world. | מתחילים בכניסה לגן: בחרו מסלול מודרך, או בחרו אבן עומדת כלשהי בעולם. |
-| `guide.step2` | Choose a stone to make it the hub. Its prerequisites stand on the root side and its dependents on the canopy side, and the reading folio opens the source. | בחרו אבן כדי להפוך אותה למוקד. הפריטים המוקדמים שלה עומדים בצד השורש והפריטים שתלויים בה בצד הצמרת, וחלונית הקריאה פותחת את הנוסח. |
-| `guide.step3` | Hover or focus a stone to light its paths. A glowing stem is a proof; stepping stones are a sequence. | רחפו מעל אבן או קדמו אליה כדי להאיר את השבילים שלה. גבעול זוהר הוא הוכחה; אבני דרך הן רצף. |
-| `guide.step4` | Drag the world to pan, use the camera controls to zoom or tilt it, and choose Fit world to bring every stone back into view. | גררו את העולם להזזה, השתמשו בפקדי המצלמה לזום או להטיה, ובחרו התאם עולם כדי להחזיר את כל האבנים לתצוגה. |
-| `guide.step5` | Move with Back, Level up, and Forward. Level up goes to a prerequisite the current stone rests on, and Recent path shows where you have been. | ניווטו עם חזרה, עלה רמה וקדימה. עלה רמה עולה לפריט מוקדם שהאבן הנוכחית נשענת עליו, והנתיב האחרון מציג את המסלול שעברתם. |
-| `guide.step6` | On a phone, choosing a stone opens the Text tab; choose World to return to the garden. | בטלפון, בחירת אבן פותחת את לשונית הטקסט; בחרו עולם כדי לחזור לגן. |
+| `guide.step1` | Start at the trailhead: pick a guided trail, or choose any waypoint on the mountain. | מתחילים בראש השביל: בחרו מסלול מודרך, או בחרו נקודת ציון כלשהי על ההר. |
+| `guide.step2` | Choose a waypoint to make it your camp. Lower waypoints rest below it and higher waypoints climb above it, while the reading folio opens the source. | בחרו נקודת ציון כדי להפוך אותה למחנה שלכם. נקודות ציון נמוכות נחות מתחתיה וגבוהות מטפסות מעליה, וחלונית הקריאה פותחת את הנוסח. |
+| `guide.step3` | Hover or focus a waypoint to light its route. A glowing rope is a proof; stepping stones mark a sequence. | רחפו מעל נקודת ציון או קדמו אליה כדי להאיר את המסלול שלה. חבל זוהר הוא הוכחה; אבני דרך מסמנות רצף. |
+| `guide.step4` | Drag the mountain to pan, use the camera controls to switch views or zoom, and choose Fit world to bring every waypoint back into view. | גררו את ההר להזזה, השתמשו בפקדי המצלמה להחלפת תצוגה או לזום, ובחרו התאם עולם כדי להחזיר את כל נקודות הציון לתצוגה. |
+| `guide.step5` | Move with Back, Level up, and Forward. Level up jumps to a waypoint the current one rests on, and Recent path shows where you have been. | ניווטו עם חזרה, עלה רמה וקדימה. עלה רמה עובר לנקודת ציון שהנוכחית נשענת עליה, והנתיב האחרון מציג את המסלול שעברתם. |
+| `guide.step6` | On a phone, choosing a waypoint opens the Text tab; choose World to return to the mountain. | בטלפון, בחירת נקודת ציון פותחת את לשונית הטקסט; בחרו עולם כדי לחזור להר. |
 | `trail.progress` | Step {n} of {total} | שלב {n} מתוך {total} |
 | `trail.complete` | Trail complete. | המסלול הושלם. |
 | `trail.previous` | Previous | הקודם |
@@ -196,7 +198,7 @@ Part filter buttons show `I`–`V` in English and `א׳`–`ה׳` in Hebrew, wit
 
 Update `design/ui-previews/index.html` so the Garden cards, gallery notes, and live preview frame promote `garden-world.html`:
 
-- Hero: "A calm reader, and a world to walk through."
-- Hero paragraph: the Reader is the quiet Field Journal; Garden is now a full-viewport 3D board-game world at golden hour, built from the same corpus and trails.
-- Garden card: "Garden of Reasons — World", described as a 3D board-game world with standing stones, glowing proof stems, stepping stones, a floating garden island, and a You are here token.
+- Hero: "A calm reader, and a mountain to climb."
+- Hero paragraph: the Reader is the quiet Field Journal; Garden is now a realistic alpine climbing world, built from the same corpus and trails, where proofs are climbing ropes and items are waypoints on the mountain.
+- Garden card: "Garden of Reasons — Alpine Climb", described as a realistic mountain world with snow peaks, pine forest, a switchback route, cairn waypoints, climbing-rope proofs, stepping-stone sequences, and a You are here token.
 - Gallery notes: the Garden live frame is `garden-world.html`; the earlier flat `garden.html` remains available only as an earlier sketch.

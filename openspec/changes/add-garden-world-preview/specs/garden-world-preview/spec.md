@@ -6,7 +6,7 @@ Defines the design-preview-only 3D board-game world for the Garden of Reasons: t
 
 ### Requirement: Immersive 3D garden world board
 
-The promoted `design/ui-previews/garden-world.html` preview SHALL render the Garden of Reasons as a full-viewport golden-hour 3D board-game diorama built from the real corpus. It MUST show sky, sun, clouds, peaks, and a floating garden island with cliff, water, trees, and standing-stone tiles for the focused neighborhood, linked by traceable proof stems and sequence stones, with working tilt, pan, zoom, Fit, and Reset camera controls.
+The promoted `design/ui-previews/garden-world.html` preview SHALL render the Garden of Reasons as a full-viewport cinematic 3D board-game world built from the real corpus. It MUST place the focused neighborhood on a living landscape with sky, atmosphere, terrain, and environmental layers, linked by traceable proof and sequence routes, with working selection, depth, Part filters, and tilt, pan, zoom, Fit, and Reset camera controls.
 
 #### Scenario: Gallery promotes the world preview
 - **WHEN** the preview gallery at `design/ui-previews/index.html` loads
@@ -14,31 +14,31 @@ The promoted `design/ui-previews/garden-world.html` preview SHALL render the Gar
 
 #### Scenario: Full-viewport world loads from real data
 - **WHEN** a reviewer opens `garden-world.html` directly from disk at 1440×950
-- **THEN** the page loads with no console or page errors, requests no `http` or `https` asset, shows the focused `I-P2` neighborhood from `window.PREVIEW_DATA`, and the `[data-world-stage]` is at least 700px tall and 850px wide with sky, sun, clouds, peaks, island, cliff, water, flora, paths, tiles, ambient, and HUD layers present
+- **THEN** the page loads with no console or page errors, requests no `http` or `https` asset, shows the focused `I-P2` neighborhood from `window.PREVIEW_DATA`, and the `[data-world-stage]` is at least 700px tall and 850px wide with backdrop, atmosphere, paths, tiles, ambient, and HUD layers present
 
-#### Scenario: Focused neighborhood stands on the island
+#### Scenario: Focused neighborhood stands on the terrain
 - **WHEN** the English world preview loads at 1440×950 with default focus `I-P2`
-- **THEN** `I-P2` is the focused standing stone and prerequisites `I-D3` and `I-P1` sit on the left root side while dependents `I-P3`, `I-P6`, `I-P11`, and `I-P12` sit on the right canopy side; every stone is a `button.world-tile` with a type dot, visible localized reference, visible type label, Part stripe, and isolated English statement; no two stones overlap and all sit inside the stage
+- **THEN** `I-P2` is the focused waypoint and prerequisites `I-D3` and `I-P1` sit on the left root side while dependents `I-P3`, `I-P6`, `I-P11`, and `I-P12` sit on the right canopy side; every waypoint is a `button.world-tile` with a type dot, visible localized reference, visible type label, Part stripe, and accessible name; no two waypoints overlap and all sit inside the stage
 
-#### Scenario: Proof stems and sequence stones trace one path at a time
+#### Scenario: Proof routes and sequence stones trace one path at a time
 - **WHEN** the world preview renders links for the `I-P2` neighborhood
-- **THEN** `.world-edge` groups carry `data-edge-from`, `data-edge-to`, and `data-edge-kind`; proof links use a solid stem from prerequisite to dependent with an arrow at the dependent end, sequence links include stepping-stone elements and an arrow at the dependent end, and hovering or focusing a stone marks its incident edges `data-trace="active"` while unrelated edges become `data-trace="dim"`
+- **THEN** `.world-edge` groups carry `data-edge-from`, `data-edge-to`, and `data-edge-kind`; proof links use a solid rope or stem from prerequisite to dependent with an arrow at the dependent end, sequence links include stepping-stone elements and an arrow at the dependent end, and hovering or focusing a waypoint marks its incident edges `data-trace="active"` while unrelated edges become `data-trace="dim"`
 
 #### Scenario: Camera controls change the view
 - **WHEN** the reader uses the camera controls and drags the stage background
-- **THEN** `[data-action="toggle-tilt"]` switches the root between `data-camera="tilted"` and `data-camera="overhead"` while keeping `I-P2` focused and all stones clickable; dragging pans the world; Zoom in, Zoom out, Fit world, and Reset view update the view so Fit keeps every stone inside the stage and Reset centers the focus stone at default zoom
+- **THEN** `[data-action="toggle-tilt"]` switches the root between `data-camera="tilted"` and `data-camera="overhead"` while keeping `I-P2` focused and all waypoints clickable; dragging pans the world; Zoom in, Zoom out, Fit world, and Reset view update the view so Fit keeps every waypoint inside the stage and Reset centers the focus waypoint at default zoom
 
 #### Scenario: Selection, depth, and Part filters rebuild the board
-- **WHEN** the reader selects another stone, switches depth from one to two, hides a Part, and chooses Show all Parts
-- **THEN** the selected stone becomes the focused hub with its own neighborhood and edges; depth two shows at least as many stones as depth one without overlap; hiding Part I removes Part I stones from the board, and Show all Parts restores them without losing focus or camera tilt
+- **WHEN** the reader selects another waypoint, switches depth from one to two, hides a Part, and chooses Show all Parts
+- **THEN** the selected waypoint becomes the focused camp with its own neighborhood and edges; depth two shows at least as many waypoints as depth one without overlap; hiding Part I removes Part I waypoints from the board, and Show all Parts restores them without losing focus or camera tilt
 
 #### Scenario: Phone opens a readable world
 - **WHEN** the world preview loads at 390×844
-- **THEN** the page has no horizontal overflow, the World pane fills the viewport below the header and tabs, the focused stone is visible and readable at a focus-centered zoom rather than a tiny whole-board fit, neighboring stones peek in at the sides, and tapping a stone selects it
+- **THEN** the page has no horizontal overflow, the World pane fills the viewport below the header and tabs, the focused waypoint is visible and readable at a focus-centered zoom rather than a tiny whole-board fit, neighboring waypoints peek in at the sides, and tapping a waypoint selects it
 
 #### Scenario: World assets stay local and self-contained
-- **WHEN** the world preview and its stylesheet and script are inspected
-- **THEN** fonts load only from `./fonts/`, data loads only from `./data/preview-data.js`, no third-party script, stylesheet, image, or font URL is requested, and the world does not modify production `src/` or corpus data
+- **WHEN** the world preview, stylesheet, script, and local assets are inspected
+- **THEN** fonts load only from `./fonts/`, data loads only from `./data/preview-data.js`, the mountain plate loads only from `./assets/`, no third-party script, stylesheet, image, or font URL is requested, and the world does not modify production `src/` or corpus data
 
 ### Requirement: World reading folio and game-board movement
 
@@ -107,3 +107,39 @@ The world preview SHALL be bilingual in English and modern Hebrew with a live sw
 #### Scenario: Phone density and Hebrew width stay light and contained
 - **WHEN** the preview loads at 390×844 and 360×800 in English and Hebrew
 - **THEN** the phone ambient particle count is lower than the desktop count, the motion note and controls remain reachable, and the page has no horizontal overflow or clipped controls at either width
+
+### Requirement: Realistic alpine climbing world
+
+The `garden-world.html` preview SHALL become a realistic alpine climbing world, replacing the floating island of text-box tiles. It MUST use the local mountain plate `assets/alpine-ascent.jpg` with mist, light, and weather layers; compact terrain waypoints showing reference, type, and state without statement paragraphs; lower prerequisites and higher dependents along a switchback route; climbing-rope proofs and stepping-stone sequences; and climb-view and ridge-map cameras.
+
+#### Scenario: Alpine plate replaces the floating island
+- **WHEN** the world preview loads at 1440×950 after the rework
+- **THEN** a visible `[data-world-backdrop]` uses the local `./assets/alpine-ascent.jpg` plate (natural width at least 1600) behind the world, `[data-world-mountain]` atmosphere/weather layers sit above it, the old floating lawn and cliff elements are gone, the stage is still at least 700px tall and 850px wide, and no `http` or `https` request is made
+
+#### Scenario: The neighborhood climbs the mountain
+- **WHEN** the English preview loads on `I-P2` at 1440×950
+- **THEN** the camp waypoint `I-P2` sits near the center of the stage, prerequisites `I-D3` and `I-P1` sit lower than the camp and on its left root side, dependents `I-P3`, `I-P6`, `I-P11`, and `I-P12` sit higher than the camp and on its right canopy side by at least 18px in the vertical direction, the focus stays inside the central area of the stage, and no waypoints overlap
+
+#### Scenario: Waypoints replace statement text boxes
+- **WHEN** the board renders `I-P2` and its neighborhood
+- **THEN** every item is a compact terrain marker `button.world-tile` containing a cairn or standing-stone visual, a visible ref, a visible type label, a type dot, and a state/token marker, but no statement paragraph and no large paper card face; non-focus waypoints are at most 170px wide, no waypoint shows the Elwes statement text visually, and the accessible name still names the item, type, and role
+
+#### Scenario: Climbing ropes and stepping-stone trails replace stems
+- **WHEN** the board renders proof and sequence links over the mountain plate
+- **THEN** proof edges use a double-stroked glowing rope path (`world-edge__rope`) with an anchor or carabiner arrow at the dependent end, sequence edges use stepping stones along a dashed trail with an arrow at the dependent end, direction still flows lower prerequisite to higher dependent, and hover/focus tracing marks incident edges `data-trace="active"` and the rest `data-trace="dim"`
+
+#### Scenario: Climb view and ridge map work over the mountain
+- **WHEN** the reader toggles the camera, drags the stage, zooms, fits, and resets
+- **THEN** `data-camera="tilted"` is the climbing vista and `data-camera="overhead"` is a more top-down ridge map, the toggle keeps `I-P2` focused and every waypoint clickable, Fit keeps every waypoint inside the stage in both views, Reset centers the camp, and the focus waypoint's world position visibly changes between the two camera views
+
+#### Scenario: Phone climb view stays readable
+- **WHEN** the preview loads at 390×844
+- **THEN** the mountain plate crops to the central peaks, the stage fills the viewport below the header and tabs without horizontal overflow, the compact camp waypoint is centered and readable, neighboring waypoints peek in at the sides, and tapping a waypoint still opens Text
+
+#### Scenario: Reworked world keeps every previous scenario green
+- **WHEN** the full Garden world preview suite runs after the rework
+- **THEN** gallery promotion, camera pan/zoom/fit/reset, selection, depth, Part filters, reading folio, citations, connections, history, trails, You are here token, phone tabs, live language switch, Hebrew RTL mirroring, localized copy, local fonts, and reduced-motion/pause behavior all still pass, with tests updated to the mountain hooks and copy
+
+#### Scenario: Gallery and credits reflect the alpine direction
+- **WHEN** the preview gallery, README, and `THIRD_PARTY_NOTICES.md` are inspected
+- **THEN** the Garden cards and live frame describe an alpine climbing world with cairn waypoints and climbing-rope proofs, `THIRD_PARTY_NOTICES.md` credits the CC0 Iceline Trail photograph by Alex Shutin, and the README describes the mountain preview rather than the former floating island

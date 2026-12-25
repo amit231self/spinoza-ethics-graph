@@ -84,6 +84,79 @@
       "reading.aria": "Reading folio",
       "reading.source.notice": "Source text is shown in English (Elwes translation, 1883).",
       "section.statement": "Statement",
+      "section.proof": "Proof",
+      "section.another-proof": "Another proof",
+      "section.corollary": "Corollary",
+      "section.note": "Note",
+      "section.explanation": "Explanation",
+      "section.scholium": "Scholium",
+      "section.footnotes": "Footnotes",
+      "connections.dependsOn": "Depends on",
+      "connections.leadsTo": "Leads to",
+      "connections.mentioned": "Mentioned in notes",
+      "connections.dependsOn.empty": "No proof dependencies.",
+      "connections.leadsTo.empty": "No dependents yet.",
+      "connections.mentioned.empty": "No note mentions.",
+      "connection.kind.proof": "Proof reference",
+      "connection.kind.sequence": "Sequence reference",
+      "connection.kind.mention": "Note mention",
+      "connection.filtered": "Filtered",
+      "connection.mention.incoming": "Cites this item",
+      "connection.mention.outgoing": "Cited by this item",
+      "evidence.proof": "Proof",
+      "evidence.sequence": "Sequence",
+      "evidence.note": "Note",
+      "evidence.explanation": "Explanation",
+      "evidence.scholium": "Scholium",
+      "evidence.footnote": "Footnote",
+      "evidence.statement": "Statement",
+      "evidence.another-proof": "Another proof",
+      "evidence.corollary": "Corollary",
+      "world.youAreHere": "You are here",
+      "start.kicker": "Garden entrance",
+      "start.cta": "Start the trail",
+      "start.cta.aria": "Start {title}",
+      "start.other": "Other trails",
+      "start.other.hide": "Hide other trails",
+      "start.hint": "Pick a trail to begin, or choose any standing stone.",
+      "guide.trigger": "How to move",
+      "guide.title": "How to move",
+      "guide.step1": "Start at the Garden entrance: pick a guided trail, or choose any standing stone in the world.",
+      "guide.step2": "Choose a stone to make it the hub. Its prerequisites stand on the root side and its dependents on the canopy side, and the reading folio opens the source.",
+      "guide.step3": "Hover or focus a stone to light its paths. A glowing stem is a proof; stepping stones are a sequence.",
+      "guide.step4": "Drag the world to pan, use the camera controls to zoom or tilt it, and choose Fit world to bring every stone back into view.",
+      "guide.step5": "Move with Back, Level up, and Forward. Level up goes to a prerequisite the current stone rests on, and Recent path shows where you have been.",
+      "guide.step6": "On a phone, choosing a stone opens the Text tab; choose World to return to the garden.",
+      "trail.progress": "Step {n} of {total}",
+      "trail.complete": "Trail complete.",
+      "trail.previous": "Previous",
+      "trail.next": "Next",
+      "trail.explore": "Explore freely",
+      "garden.path.aria": "Trail stepping stones",
+      "garden.stone.current": "Current stop",
+      "garden.stone.done": "Visited",
+      "garden.stone.upcoming": "Upcoming",
+      "nav.group": "Passage navigation",
+      "nav.back": "Back",
+      "nav.back.aria": "Go back in history",
+      "nav.forward": "Forward",
+      "nav.forward.aria": "Go forward in history",
+      "nav.levelUp": "Level up",
+      "nav.levelUp.empty": "No direct prerequisites",
+      "nav.levelUp.single": "Go up to {ref}",
+      "nav.levelUp.many": "Choose a prerequisite",
+      "nav.levelUp.close": "Close prerequisite list",
+      "nav.levelUp.menu": "Choose a prerequisite",
+      "nav.levelUp.menuTitle": "Go up to a prerequisite",
+      "nav.kind.proof": "Proof",
+      "nav.kind.sequence": "Sequence",
+      "path.label": "Recent path",
+      "path.via.start": "Start",
+      "path.via.proof": "via proof",
+      "path.via.sequence": "via sequence",
+      "path.via.note": "via note",
+      "path.via.step": "via step",
+      "path.via.jump": "via jump",
     },
     he: {
       "doc.title": "גן הסיבות — עולם של הוכחות",
@@ -134,7 +207,87 @@
       "reading.aria": "חלונית הקריאה",
       "reading.source.notice": "נוסח המקור מוצג באנגלית (תרגום אלווס, 1883).",
       "section.statement": "ניסוח",
+      "section.proof": "הוכחה",
+      "section.another-proof": "הוכחה נוספת",
+      "section.corollary": "מסקנה",
+      "section.note": "הערה",
+      "section.explanation": "הסבר",
+      "section.scholium": "סקוליום",
+      "section.footnotes": "הערות שוליים",
+      "connections.dependsOn": "נשענת על",
+      "connections.leadsTo": "מובילה אל",
+      "connections.mentioned": "מוזכרת בהערות",
+      "connections.dependsOn.empty": "אין תלויות הוכחה.",
+      "connections.leadsTo.empty": "אין עדיין פריטים שתלויים בזה.",
+      "connections.mentioned.empty": "אין אזכורים בהערות.",
+      "connection.kind.proof": "הפניה בהוכחה",
+      "connection.kind.sequence": "הפניה ברצף",
+      "connection.kind.mention": "אזכור בהערה",
+      "connection.filtered": "מסונן",
+      "connection.mention.incoming": "מפנה לפריט הזה",
+      "connection.mention.outgoing": "הפריט הזה מפנה אליו",
+      "evidence.proof": "הוכחה",
+      "evidence.sequence": "רצף",
+      "evidence.note": "הערה",
+      "evidence.explanation": "הסבר",
+      "evidence.scholium": "סקוליום",
+      "evidence.footnote": "הערת שוליים",
+      "evidence.statement": "ניסוח",
+      "evidence.another-proof": "הוכחה נוספת",
+      "evidence.corollary": "מסקנה",
+      "world.youAreHere": "אתם כאן",
+      "start.kicker": "כניסה לגן",
+      "start.cta": "התחל במסלול",
+      "start.cta.aria": "התחל את {title}",
+      "start.other": "מסלולים אחרים",
+      "start.other.hide": "הסתר מסלולים אחרים",
+      "start.hint": "בחרו מסלול כדי להתחיל, או בחרו אבן עומדת כלשהי.",
+      "guide.trigger": "איך זזים כאן?",
+      "guide.title": "איך זזים כאן?",
+      "guide.step1": "מתחילים בכניסה לגן: בחרו מסלול מודרך, או בחרו אבן עומדת כלשהי בעולם.",
+      "guide.step2": "בחרו אבן כדי להפוך אותה למוקד. הפריטים המוקדמים שלה עומדים בצד השורש והפריטים שתלויים בה בצד הצמרת, וחלונית הקריאה פותחת את הנוסח.",
+      "guide.step3": "רחפו מעל אבן או קדמו אליה כדי להאיר את השבילים שלה. גבעול זוהר הוא הוכחה; אבני דרך הן רצף.",
+      "guide.step4": "גררו את העולם להזזה, השתמשו בפקדי המצלמה לזום או להטיה, ובחרו התאם עולם כדי להחזיר את כל האבנים לתצוגה.",
+      "guide.step5": "ניווטו עם חזרה, עלה רמה וקדימה. עלה רמה עולה לפריט מוקדם שהאבן הנוכחית נשענת עליו, והנתיב האחרון מציג את המסלול שעברתם.",
+      "guide.step6": "בטלפון, בחירת אבן פותחת את לשונית הטקסט; בחרו עולם כדי לחזור לגן.",
+      "trail.progress": "שלב {n} מתוך {total}",
+      "trail.complete": "המסלול הושלם.",
+      "trail.previous": "הקודם",
+      "trail.next": "הבא",
+      "trail.explore": "חקור בחופשיות",
+      "garden.path.aria": "אבני הדרך של המסלול",
+      "garden.stone.current": "התחנה הנוכחית",
+      "garden.stone.done": "ביקרתם כאן",
+      "garden.stone.upcoming": "בהמשך",
+      "nav.group": "ניווט בין פריטים",
+      "nav.back": "חזרה",
+      "nav.back.aria": "חזרה בהיסטוריית הניווט",
+      "nav.forward": "קדימה",
+      "nav.forward.aria": "קדימה בהיסטוריית הניווט",
+      "nav.levelUp": "עלה רמה",
+      "nav.levelUp.empty": "אין פריטים מוקדמים ישירים",
+      "nav.levelUp.single": "עלה אל {ref}",
+      "nav.levelUp.many": "בחר פריט מוקדם",
+      "nav.levelUp.close": "סגור את רשימת הפריטים המוקדמים",
+      "nav.levelUp.menu": "בחר פריט מוקדם",
+      "nav.levelUp.menuTitle": "עלה לפריט מוקדם",
+      "nav.kind.proof": "הוכחה",
+      "nav.kind.sequence": "רצף",
+      "path.label": "הנתיב האחרון",
+      "path.via.start": "התחלה",
+      "path.via.proof": "דרך הוכחה",
+      "path.via.sequence": "דרך רצף",
+      "path.via.note": "דרך הערה",
+      "path.via.step": "דרך שלב במסלול",
+      "path.via.jump": "דרך דילוג",
     },
+  };
+
+  const ICONS = {
+    leaf: `<svg class="gw-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+    back: `<svg class="gw-svg icon-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>`,
+    forward: `<svg class="gw-svg icon-flip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+    up: `<svg class="gw-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>`,
   };
 
   // ---------- Data indexes ----------
@@ -153,12 +306,30 @@
     INCOMING.get(edge.target).push(edge);
   }
 
+  const MENTIONS_IN = new Map();
+  const MENTIONS_OUT = new Map();
+  for (const mention of CORPUS.mentions || []) {
+    if (!BY_ID.has(mention.from) || !BY_ID.has(mention.to) || mention.from === mention.to) continue;
+    if (!MENTIONS_OUT.has(mention.from)) MENTIONS_OUT.set(mention.from, []);
+    if (!MENTIONS_IN.has(mention.to)) MENTIONS_IN.set(mention.to, []);
+    MENTIONS_OUT.get(mention.from).push(mention);
+    MENTIONS_IN.get(mention.to).push(mention);
+  }
+
   // ---------- State ----------
   const params = new URLSearchParams(window.location.search);
+  const initialFocus = BY_ID.has(params.get("node")) ? params.get("node") : "I-P2";
   const state = {
     lang: params.get("lang") === "he" ? "he" : "en",
-    focusId: BY_ID.has(params.get("node")) ? params.get("node") : "I-P2",
+    focusId: initialFocus,
     previousId: null,
+    history: [{ focusId: initialFocus, trail: null }],
+    historyIndex: 0,
+    path: [{ nodeId: initialFocus, via: "start" }],
+    activeTrail: null, // { id, step, completed }
+    otherTrailsOpen: false,
+    guideOpen: false,
+    menuOpen: false,
     depth: 1,
     hiddenParts: new Set(),
     camera: "tilted",
@@ -178,7 +349,8 @@
   const t = (key, vars = {}) => (COPY[state.lang][key] ?? COPY.en[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "");
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const isPhone = () => window.innerWidth < 700;
-  const sizeClass = () => (isPhone() ? "phone" : window.innerWidth < 1024 ? "compact" : "desktop");
+  const isNarrow = () => window.innerWidth < 1024; // one pane at a time, as in the CSS
+  const sizeClass = () => (isPhone() ? "phone" : isNarrow() ? "compact" : "desktop");
   const dirSign = () => (state.lang === "he" ? -1 : 1);
   const textDir = () => (state.lang === "he" ? "rtl" : "ltr");
   const fixed = (n) => Number(n).toFixed(1);
@@ -223,6 +395,48 @@
     };
   }
   const hash = (text) => [...text].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 7);
+
+  function shortText(text, limit = 58) {
+    const flat = String(text || "").replace(/\s+/g, " ").trim();
+    if (flat.length <= limit) return flat;
+    const cut = flat.slice(0, limit - 1);
+    const boundary = cut.lastIndexOf(" ");
+    return `${(boundary >= 28 ? cut.slice(0, boundary) : cut).trimEnd()}…`;
+  }
+  const evidenceLabel = (kind) => COPY[state.lang]["evidence." + String(kind).toLowerCase()] || kind;
+  const trails = () => (state.lang === "he" ? window.PREVIEW_DATA.heTrails : window.PREVIEW_DATA.trails);
+  function relationBetween(fromId, toId) {
+    if (fromId === toId) return "jump";
+    const touching = [...(INCOMING.get(fromId) || []), ...(OUTGOING.get(fromId) || [])]
+      .filter((edge) => edge.source === toId || edge.target === toId);
+    if (touching.some((edge) => edge.kind === "proof")) return "proof";
+    if (touching.some((edge) => edge.kind === "sequence")) return "sequence";
+    const mentioned = [...(MENTIONS_IN.get(fromId) || []), ...(MENTIONS_OUT.get(fromId) || [])]
+      .some((m) => m.from === toId || m.to === toId);
+    return mentioned ? "note" : "jump";
+  }
+  function levelChoices(focusId) {
+    const map = new Map();
+    for (const edge of INCOMING.get(focusId) || []) {
+      const item = BY_ID.get(edge.source);
+      const existing = map.get(item.id);
+      if (!existing || (existing.kind !== "proof" && edge.kind === "proof")) map.set(item.id, { item, kind: edge.kind });
+    }
+    return [...map.values()].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "proof" ? -1 : 1) || compareNodes(a.item, b.item));
+  }
+  function mentionsFor(focusId) {
+    const list = [];
+    const seen = new Set();
+    for (const [index, pick, direction] of [[MENTIONS_OUT, "to", "outgoing"], [MENTIONS_IN, "from", "incoming"]]) {
+      for (const mention of index.get(focusId) || []) {
+        const key = `${mention[pick]}:${direction}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        list.push({ item: BY_ID.get(mention[pick]), kind: "mention", direction, evidence: [...new Set(mention.evidence || [])] });
+      }
+    }
+    return list.sort((a, b) => compareNodes(a.item, b.item));
+  }
 
   // ---------- Neighbourhood and layout ----------
   function neighbourhood() {
@@ -499,7 +713,9 @@
     const chip = selected ? t("world.inFocus") : previous ? t("world.previous") : "";
     const roleLabel = t(`world.role.${previous ? "previous" : role}`);
     const type = t("type." + item.type);
-    return `<button type="button" class="world-tile" dir="${textDir()}" style="${style}" data-node-id="${esc(item.id)}" data-instance-key="${esc(slot.key)}" data-role="${role}" data-type="${item.type}" data-part="${item.part}" data-selected="${selected}"${previous ? ' data-previous="true"' : ""} aria-current="${selected}" aria-label="${esc(`${formatHeading(item)}, ${type}, ${roleLabel}`)}">
+    const here = selected ? t("world.youAreHere") : "";
+    return `<button type="button" class="world-tile" dir="${textDir()}" style="${style}" data-node-id="${esc(item.id)}" data-instance-key="${esc(slot.key)}" data-role="${role}" data-type="${item.type}" data-part="${item.part}" data-selected="${selected}"${previous ? ' data-previous="true"' : ""} aria-current="${selected}" aria-label="${esc(`${formatHeading(item)}, ${type}, ${roleLabel}${here ? `, ${here}` : ""}`)}">
+      ${here ? `<span class="you-are-here">${ICONS.leaf}<span>${esc(here)}</span></span>` : ""}
       <span class="world-tile__face">
         ${chip ? `<span class="world-tile__chip">${esc(chip)}</span>` : ""}
         <span class="world-tile__top"><span class="world-tile__ref"><i class="type-dot" data-type="${item.type}"></i>${esc(formatRef(item))}</span><span class="world-tile__type">${esc(type)}</span></span>
@@ -508,15 +724,149 @@
     </button>`;
   }
 
+  function segmentsHTML(segments) {
+    return (segments || []).map((seg) => {
+      if (typeof seg === "string") return esc(seg);
+      const target = BY_ID.get(seg.target);
+      if (!target) return esc(seg.text);
+      return `<button type="button" class="cite" data-cite-target="${esc(target.id)}" aria-label="${esc(`${seg.text} — ${formatHeading(target)}`)}">${esc(seg.text)}</button>`;
+    }).join("");
+  }
+  function sourceHTML(item) {
+    const sections = [...(item.sections || [])];
+    if (!sections.some((section) => section.kind === "statement")) sections.unshift({ kind: "statement", segments: [item.statement] });
+    const html = sections.map((section) => {
+      const label = COPY[state.lang]["section." + section.kind] || section.label || section.kind;
+      return `<section class="source-section" data-section-kind="${esc(section.kind)}"><h3>${esc(label)}</h3><p class="source-body" lang="en" dir="ltr">${segmentsHTML(section.segments)}</p></section>`;
+    });
+    if (item.footnotes && item.footnotes.length) {
+      const notes = item.footnotes.map((note) => `<p class="source-body footnote" lang="en" dir="ltr"><sup>[${esc(note.marker)}]</sup> ${segmentsHTML(note.segments)}</p>`).join("");
+      html.push(`<section class="source-section" data-section-kind="footnotes"><h3>${esc(t("section.footnotes"))}</h3>${notes}</section>`);
+    }
+    return html.join("");
+  }
+  function connectionEntryHTML({ item, kind, direction, evidence }) {
+    const kindLabel = kind === "mention"
+      ? `${t("connection.kind.mention")} · ${t("connection.mention." + direction)}`
+      : t("connection.kind." + kind);
+    return `<li><button type="button" class="conn-entry" data-node-id="${esc(item.id)}">
+      <span class="conn-ref"><i class="type-dot" data-type="${item.type}"></i>${esc(formatRef(item))}</span>
+      <span class="conn-label">${esc(printedLabel(item))}</span>
+      ${state.hiddenParts.has(item.part) ? `<span class="conn-filtered">${esc(t("connection.filtered"))}</span>` : ""}
+      <span class="conn-kind">${esc(kindLabel)}</span>
+      ${evidence.length ? `<span class="conn-evidence">${esc(evidence.map(evidenceLabel).join(", "))}</span>` : ""}
+    </button></li>`;
+  }
+  function connectionsHTML(id) {
+    const linked = (adjacency, pick) => (adjacency.get(id) || [])
+      .map((edge) => ({ item: BY_ID.get(edge[pick]), kind: edge.kind, evidence: edge.evidence || [] }))
+      .sort((a, b) => compareNodes(a.item, b.item) || a.kind.localeCompare(b.kind));
+    return [["dependsOn", linked(INCOMING, "source")], ["leadsTo", linked(OUTGOING, "target")], ["mentioned", mentionsFor(id)]].map(([key, entries]) => {
+      const title = t("connections." + key);
+      const body = entries.length ? `<ul class="conn-list">${entries.map(connectionEntryHTML).join("")}</ul>` : `<p class="conn-empty">${esc(t(`connections.${key}.empty`))}</p>`;
+      return `<section class="conn-group" data-group="${key}" aria-label="${esc(title)}"><h3>${esc(title)} <span class="conn-count">(${entries.length})</span></h3>${body}</section>`;
+    }).join("");
+  }
+
   function folioHTML() {
     const item = BY_ID.get(state.focusId);
     return `<header class="gw-folio__head">
         <p class="gw-folio__meta"><span class="gw-folio__ref" data-part="${item.part}"><i class="type-dot" data-type="${item.type}"></i>${esc(formatRef(item))}</span><span class="gw-folio__type"><i class="type-dot" data-type="${item.type}"></i>${esc(t("type." + item.type))}</span></p>
-        <h2>${esc(formatHeading(item))}</h2>
+        <h2 tabindex="-1">${esc(formatHeading(item))}</h2>
         <p class="gw-folio__part">${esc((state.lang === "he" ? PART_HE : PART_EN)[item.part])}</p>
       </header>
       <p class="source-notice">${esc(t("reading.source.notice"))}</p>
-      <section class="source-section"><h3>${esc(t("section.statement"))}</h3><p class="source-body" lang="en" dir="ltr">${esc(item.statement)}</p></section>`;
+      ${sourceHTML(item)}
+      <div class="reading-connections">${connectionsHTML(item.id)}</div>`;
+  }
+
+  // ---------- Orientation, history controls and recent path ----------
+  function guideTriggerHTML() {
+    return `<button type="button" class="gw-btn" data-action="toggle-guide" data-popover-trigger aria-expanded="${state.guideOpen}">${esc(t("guide.trigger"))}</button>`;
+  }
+  function popoverHTML() {
+    if (state.guideOpen) {
+      return `<section class="gw-popover gw-guide" data-popover aria-label="${esc(t("guide.title"))}"><h2>${esc(t("guide.title"))}</h2><ol>${[1, 2, 3, 4, 5, 6].map((n) => `<li>${esc(t("guide.step" + n))}</li>`).join("")}</ol></section>`;
+    }
+    if (state.otherTrailsOpen && !state.activeTrail) {
+      return `<ul class="gw-popover gw-others" data-popover aria-label="${esc(t("start.other"))}">${trails().slice(1).map((trail) => `<li><button type="button" data-action="start-trail" data-trail-id="${esc(trail.id)}" aria-label="${esc(t("start.cta.aria", { title: trail.title }))}"><strong>${esc(trail.title)}</strong><span>${esc(trail.purpose)}</span></button></li>`).join("")}</ul>`;
+    }
+    return "";
+  }
+  function entranceHTML() {
+    const featured = trails()[0];
+    return `<div class="gw-card gw-entrance" title="${esc(t("start.hint"))}">
+      <p class="gw-card__head"><span class="gw-card__kicker">${ICONS.leaf}<span>${esc(t("start.kicker"))}</span></span><strong>${esc(featured.title)}</strong></p>
+      <p class="gw-card__purpose">${esc(featured.purpose)}</p>
+      <div class="gw-card__actions">
+        <button type="button" class="gw-btn gw-btn--primary" data-action="start-trail" data-trail-id="${esc(featured.id)}">${esc(t("start.cta"))}</button>
+        <button type="button" class="gw-btn" data-action="toggle-other-trails" data-popover-trigger aria-expanded="${state.otherTrailsOpen}">${esc(t(state.otherTrailsOpen ? "start.other.hide" : "start.other"))}</button>
+        ${guideTriggerHTML()}
+      </div>
+    </div>`;
+  }
+  function trailHTML() {
+    const { id, step, completed } = state.activeTrail;
+    const trail = trails().find((entry) => entry.id === id);
+    const index = step - 1;
+    const stones = trail.stops.map((stop, i) => {
+      const stoneState = completed || i < index ? "done" : i === index ? "current" : "upcoming";
+      return `<li class="gw-stone" data-state="${stoneState}"${stoneState === "current" ? ' aria-current="step"' : ""}><span>${i + 1}</span><span class="gw-sr">${esc(t("garden.stone." + stoneState))}</span></li>`;
+    }).join("");
+    return `<div class="gw-card gw-trail">
+      <p class="gw-card__head"><strong>${esc(trail.title)}</strong><span class="gw-trail__progress">${esc(t("trail.progress", { n: step, total: trail.stops.length }))}</span></p>
+      <p class="gw-trail__prompt" aria-live="polite">${esc(completed ? t("trail.complete") : trail.stops[index].prompt)}</p>
+      <ol class="gw-stones" aria-label="${esc(t("garden.path.aria"))}">${stones}</ol>
+      <div class="gw-card__actions">
+        <button type="button" class="gw-btn" data-action="trail-prev" ${index === 0 ? "disabled" : ""}>${esc(t("trail.previous"))}</button>
+        ${completed
+          ? `<button type="button" class="gw-btn gw-btn--primary" data-action="explore-free">${esc(t("trail.explore"))}</button>`
+          : `<button type="button" class="gw-btn gw-btn--primary" data-action="trail-next">${esc(t("trail.next"))}</button>`}
+        ${guideTriggerHTML()}
+      </div>
+    </div>`;
+  }
+  function navHTML() {
+    const choices = levelChoices(state.focusId);
+    const many = choices.length > 1;
+    const title = !choices.length ? t("nav.levelUp.empty")
+      : !many ? t("nav.levelUp.single", { ref: formatRef(choices[0].item) })
+      : t(state.menuOpen ? "nav.levelUp.close" : "nav.levelUp.many");
+    const menu = state.menuOpen && many
+      ? `<div class="node-nav__menu" data-popover role="menu" aria-label="${esc(t("nav.levelUp.menu"))}">
+          <p class="node-nav__menu-title" role="presentation">${esc(t("nav.levelUp.menuTitle"))}</p>
+          ${choices.map(({ item, kind }) => `<button type="button" role="menuitem" class="node-nav__item" data-action="level-choice" data-node-id="${esc(item.id)}"><span class="node-nav__item-ref"><i class="type-dot" data-type="${item.type}"></i>${esc(formatRef(item))}</span><span class="node-nav__item-title" lang="en" dir="ltr">${esc(shortText(item.statement, 72))}</span><span class="node-nav__item-kind">${esc(t("nav.kind." + kind))}</span></button>`).join("")}
+        </div>`
+      : "";
+    return `<div class="gw-nav" role="group" aria-label="${esc(t("nav.group"))}">
+      <button type="button" data-action="back" aria-label="${esc(t("nav.back.aria"))}" ${state.historyIndex > 0 ? "" : "disabled"}>${ICONS.back}<span>${esc(t("nav.back"))}</span></button>
+      <button type="button" data-action="level-up" data-popover-trigger ${choices.length ? "" : "disabled"} ${many ? `aria-haspopup="menu" aria-expanded="${state.menuOpen}"` : ""} title="${esc(title)}">${ICONS.up}<span>${esc(t("nav.levelUp"))}</span></button>
+      <button type="button" data-action="forward" aria-label="${esc(t("nav.forward.aria"))}" ${state.historyIndex < state.history.length - 1 ? "" : "disabled"}><span>${esc(t("nav.forward"))}</span>${ICONS.forward}</button>
+      ${menu}
+    </div>`;
+  }
+  function pathHTML() {
+    const current = state.path.map((stop) => stop.nodeId).lastIndexOf(state.focusId);
+    return `<nav class="gw-path" aria-label="${esc(t("path.label"))}">
+      <span class="gw-path__label" aria-hidden="true">${esc(t("path.label"))}</span>
+      <ol>${state.path.map((stop, index) => {
+        const item = BY_ID.get(stop.nodeId);
+        const via = t("path.via." + stop.via);
+        return `<li><button type="button" class="path-chip" data-node-id="${esc(item.id)}" data-via="${stop.via}" aria-current="${index === current}" aria-label="${esc(`${formatRef(item)}, ${via}`)}" title="${esc(item.statement)}">
+          <span class="path-chip__via">${esc(via)}</span>
+          <span class="path-chip__ref"><i class="type-dot" data-type="${item.type}"></i>${esc(formatRef(item))}</span>
+          <span class="path-chip__title" lang="en" dir="ltr">${esc(shortText(item.statement, 34))}</span>
+        </button></li>`;
+      }).join("")}</ol>
+    </nav>`;
+  }
+  function renderHud() {
+    $("[data-orientation]").innerHTML = (state.activeTrail ? trailHTML() : entranceHTML()) + popoverHTML();
+    $("[data-nav]").innerHTML = navHTML();
+    $("[data-path]").innerHTML = pathHTML();
+    // Newest stop is last; keep it in view.
+    const list = $(".gw-path ol");
+    list.scrollLeft = dirSign() * list.scrollWidth;
   }
 
   // ---------- Shell ----------
@@ -567,10 +917,15 @@
         </div>
         <div class="gw-ambient" data-world-ambient aria-hidden="true">${ambientHTML()}</div>
         <div class="gw-hud" data-world-hud>
+          <div class="gw-top" data-hud-top>
           <div class="gw-legend" data-world-legend>
             <div role="group" aria-label="${esc(t("world.legend.types"))}">${TYPE_ORDER.map((type) => `<span><i class="type-dot" data-type="${type}"></i>${esc(t("type." + type))}</span>`).join("")}</div>
             <div role="group" aria-label="${esc(t("world.legend.links"))}"><span><i class="gw-sample-stem" aria-hidden="true"></i>${esc(t("world.legend.proof"))}</span><span><i class="gw-sample-stones" aria-hidden="true"></i>${esc(t("world.legend.sequence"))}</span></div>
           </div>
+          <div class="gw-orient" data-orientation></div>
+          </div>
+          <div class="gw-bottom" data-hud-bottom>
+          <div class="gw-navrow"><div data-nav></div><div data-path></div></div>
           <div class="gw-bar" data-camera-bar title="${esc(t("world.camera.hint"))}">
             <div class="gw-group" role="group" aria-label="${esc(t("filters.aria"))}">
               <span class="gw-group__label">${esc(t("filters.label"))}</span>
@@ -589,6 +944,7 @@
               ${control("reset", "◎", t("world.camera.reset"))}
             </div>
           </div>
+          </div>
         </div>
       </section>
       <aside class="gw-folio" id="reading-panel" data-reading-panel tabindex="-1" aria-label="${esc(t("reading.aria"))}"></aside>
@@ -606,9 +962,10 @@
     const w = stage.clientWidth;
     const h = stage.clientHeight;
     if (!w || !h) return;
-    const legend = $(".gw-legend");
-    const top = legend.offsetTop + legend.offsetHeight + 8;
-    const bottom = h - $(".gw-bar").offsetTop + 8;
+    // Popovers are absolutely positioned, so they never change these heights.
+    const hudTop = $("[data-hud-top]");
+    const top = hudTop.offsetTop + hudTop.offsetHeight + 8;
+    const bottom = h - $("[data-hud-bottom]").offsetTop + 8;
     const box = state.layout.fit;
     const bw = box.right - box.left;
     const bh = box.bottom - box.top;
@@ -665,6 +1022,8 @@
     tiles.setAttribute("style", place);
     tiles.innerHTML = layout.slots.map((slot) => tileHTML(slot, art)).join("");
     $("#reading-panel").innerHTML = folioHTML();
+    // Before the view is set: Fit world depends on the HUD height.
+    renderHud();
     updateTrace();
   }
   function syncControls() {
@@ -681,20 +1040,119 @@
     renderWorld();
     defaultView();
   }
-  function select(id, byPointer) {
-    if (!BY_ID.has(id) || id === state.focusId) return;
-    state.previousId = state.focusId;
-    state.focusId = id;
-    rebuild();
+
+  // ---------- Navigation ----------
+  const sameTrail = (a, b) => (!a && !b) || (!!a && !!b && a.id === b.id && a.step === b.step && a.completed === b.completed);
+  const panelOpen = () => state.menuOpen || state.guideOpen || state.otherTrailsOpen;
+  function closePanels() {
+    state.menuOpen = false;
+    state.guideOpen = false;
+    state.otherTrailsOpen = false;
+  }
+  function focusHub(byPointer) {
     state.silentFocus = byPointer;
     $('.world-tile[data-role="focus"]').focus({ preventScroll: true });
     state.silentFocus = false;
   }
+  const focusHeading = () => $("#reading-panel h2").focus({ preventScroll: true });
+  function showText() {
+    state.mobilePane = "text";
+    syncControls();
+    $("#reading-panel").scrollTop = 0;
+    focusHeading();
+  }
+  // `origin` says where the move was made, so focus can stay close to it.
+  function finishMove({ openText, origin, control, byPointer }) {
+    // The board is already rebuilt, so a stage that is about to hide keeps a measured view.
+    if (openText && isNarrow()) { showText(); return; }
+    $("#reading-panel").scrollTop = 0;
+    if (isNarrow() && state.mobilePane === "text") { focusHeading(); return; }
+    if (origin === "folio") { focusHeading(); return; }
+    const target = origin === "hud" && control ? $(control) : null;
+    if (target && !target.disabled) target.focus({ preventScroll: true });
+    else focusHub(byPointer);
+  }
+  function showFocus(id, trail) {
+    if (id !== state.focusId) state.previousId = state.focusId;
+    state.focusId = id;
+    state.activeTrail = trail ? { ...trail } : null;
+    closePanels();
+    rebuild();
+  }
+  function navigate(id, { via, trail = null, origin = "tile", control = null, keepPane = false, byPointer = false } = {}) {
+    if (!BY_ID.has(id)) return;
+    if (id === state.focusId && (!trail || sameTrail(trail, state.activeTrail))) {
+      if (panelOpen()) { closePanels(); renderHud(); }
+      if (!keepPane && isNarrow()) showText();
+      return;
+    }
+    const arrivedBy = via || relationBetween(state.focusId, id);
+    // Unlike browser history, a new move keeps the later stops: it is inserted after the
+    // current one, so Forward still reaches the stop visited before going Back.
+    const next = state.history[state.historyIndex + 1];
+    if (!next || next.focusId !== id || !sameTrail(next.trail, trail)) {
+      state.history.splice(state.historyIndex + 1, 0, { focusId: id, trail: trail ? { ...trail } : null });
+    }
+    state.historyIndex += 1;
+    if (state.path[state.path.length - 1].nodeId !== id) state.path = [...state.path, { nodeId: id, via: arrivedBy }].slice(-8);
+    showFocus(id, trail);
+    finishMove({ openText: !keepPane, origin, control, byPointer });
+  }
+  function goHistory(delta, byPointer) {
+    const entry = state.history[state.historyIndex + delta];
+    if (!entry) return;
+    state.historyIndex += delta;
+    showFocus(entry.focusId, entry.trail);
+    finishMove({ openText: true, origin: "hud", control: `[data-action="${delta < 0 ? "back" : "forward"}"]`, byPointer });
+  }
+
+  // ---------- Trails and panels ----------
+  function goToStop(id, step, control, byPointer) {
+    const trail = trails().find((entry) => entry.id === id);
+    if (!trail || !trail.stops[step - 1]) return;
+    navigate(trail.stops[step - 1].nodeId, { via: "step", trail: { id, step, completed: false }, origin: "hud", control, keepPane: true, byPointer });
+  }
+  // Completing or leaving a trail changes the current stop rather than adding one.
+  function setTrail(trail, control) {
+    state.activeTrail = trail;
+    state.history[state.historyIndex] = { focusId: state.focusId, trail: trail ? { ...trail } : null };
+    closePanels();
+    renderHud();
+    $(control).focus({ preventScroll: true });
+  }
+  function nextStop(byPointer) {
+    const { id, step } = state.activeTrail;
+    if (step >= trails().find((entry) => entry.id === id).stops.length) setTrail({ id, step, completed: true }, '[data-action="explore-free"]');
+    else goToStop(id, step + 1, '[data-action="trail-next"]', byPointer);
+  }
+  function togglePanel(name, trigger) {
+    const open = !state[name];
+    closePanels();
+    state[name] = open;
+    renderHud();
+    $(open && name === "menuOpen" ? '[data-action="level-choice"]' : trigger).focus({ preventScroll: true });
+  }
+  function levelUp(byPointer) {
+    const choices = levelChoices(state.focusId);
+    if (choices.length === 1) navigate(choices[0].item.id, { origin: "hud", control: '[data-action="level-up"]', byPointer });
+    else if (choices.length) togglePanel("menuOpen", '[data-action="level-up"]');
+  }
 
   // ---------- Events ----------
   app.addEventListener("click", (event) => {
+    const byPointer = event.detail > 0;
+    if (panelOpen() && !event.target.closest("[data-popover], [data-popover-trigger]")) {
+      closePanels();
+      renderHud();
+    }
     const tile = event.target.closest(".world-tile");
-    if (tile) { select(tile.dataset.nodeId, event.detail > 0); return; }
+    if (tile) { navigate(tile.dataset.nodeId, { byPointer }); return; }
+    const cite = event.target.closest(".cite");
+    if (cite) { navigate(cite.dataset.citeTarget, { origin: "folio" }); return; }
+    const entry = event.target.closest(".conn-entry");
+    if (entry) { navigate(entry.dataset.nodeId, { origin: "folio" }); return; }
+    const chip = event.target.closest(".path-chip");
+    if (chip) { navigate(chip.dataset.nodeId, { origin: "hud", control: '.path-chip[aria-current="true"]', byPointer }); return; }
     const tab = event.target.closest("[data-pane]");
     if (tab) {
       state.mobilePane = tab.dataset.pane;
@@ -704,8 +1162,18 @@
     }
     const control = event.target.closest("[data-action]");
     if (!control) return;
-    const { action, part, depth } = control.dataset;
-    if (action === "skip") {
+    const { action, part, depth, trailId, nodeId } = control.dataset;
+    if (action === "back") goHistory(-1, byPointer);
+    else if (action === "forward") goHistory(1, byPointer);
+    else if (action === "level-up") levelUp(byPointer);
+    else if (action === "level-choice") navigate(nodeId, { origin: "hud", control: '[data-action="level-up"]', byPointer });
+    else if (action === "start-trail") goToStop(trailId, 1, '[data-action="trail-next"]', byPointer);
+    else if (action === "trail-next") nextStop(byPointer);
+    else if (action === "trail-prev") goToStop(state.activeTrail.id, state.activeTrail.step - 1, '[data-action="trail-prev"]', byPointer);
+    else if (action === "explore-free") setTrail(null, '[data-action="start-trail"]');
+    else if (action === "toggle-guide") togglePanel("guideOpen", '[data-action="toggle-guide"]');
+    else if (action === "toggle-other-trails") togglePanel("otherTrailsOpen", '[data-action="toggle-other-trails"]');
+    else if (action === "skip") {
       event.preventDefault();
       state.mobilePane = "text";
       syncControls();
@@ -726,6 +1194,24 @@
     else if (action === "zoom-out") zoomCentre(1 / 1.22);
     else if (action === "fit") fitView();
     else if (action === "reset") resetView();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && panelOpen()) {
+      event.preventDefault();
+      const action = state.menuOpen ? "level-up" : state.guideOpen ? "toggle-guide" : "toggle-other-trails";
+      closePanels();
+      renderHud();
+      $(`[data-action="${action}"]`).focus({ preventScroll: true });
+      return;
+    }
+    if (!state.menuOpen || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    const items = [...app.querySelectorAll('[data-action="level-choice"]')];
+    const index = items.indexOf(document.activeElement);
+    if (index === -1) return;
+    event.preventDefault();
+    const to = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    items[to].focus();
   });
 
   const tileOf = (node) => (node && node.closest ? node.closest(".world-tile") : null);
@@ -770,7 +1256,8 @@
       return { distance: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     };
     stage.addEventListener("pointerdown", (event) => {
-      if (event.button !== 0 || event.target.closest("button, a, .gw-legend, .gw-bar")) return;
+      // HUD containers ignore the pointer, so anything inside the HUD is a panel.
+      if (event.button !== 0 || event.target.closest("button, a, [data-world-hud]")) return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       stage.setPointerCapture(event.pointerId);
       stage.classList.add("gw-stage--dragging");
@@ -799,6 +1286,7 @@
     stage.addEventListener("pointerup", end);
     stage.addEventListener("pointercancel", end);
     stage.addEventListener("wheel", (event) => {
+      if (event.target.closest("[data-world-hud]")) return; // let panels scroll
       event.preventDefault();
       const rect = stage.getBoundingClientRect();
       zoomAt(event.clientX - rect.left, event.clientY - rect.top, Math.exp(-event.deltaY * 0.0015));

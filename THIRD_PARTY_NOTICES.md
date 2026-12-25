@@ -21,3 +21,11 @@ Runtime JavaScript packages and fonts are distributed through npm under their ow
 - Lucide icons — ISC
 
 The Lucide icons used in the interface are covered by their package license. No third-party fonts or scripts are loaded from a remote origin at runtime.
+
+## Design preview photograph
+
+The alpine backdrop in `design/ui-previews/assets/alpine-ascent.jpg` is a resized and color-graded copy of **"Iceline Trail, British Columbia, Canada"** by **Alex Shutin (fiveamstories)**, released under the **CC0 1.0 Universal Public Domain Dedication** and retrieved from Wikimedia Commons:
+
+- <https://commons.wikimedia.org/wiki/File:Iceline_Trail,_British_Columbia,_Canada_(Unsplash).jpg>
+
+It is used only in the standalone design preview under `design/ui-previews/`, not loaded by the production site. No other third-party images are used.

@@ -80,7 +80,12 @@ The curated metadata lives in [`src/data/trails.json`](src/data/trails.json) as 
 
 [`design/ui-previews/index.html`](design/ui-previews/index.html) is a gallery of design prototypes that open directly from disk, with no build step. They are not part of the production site.
 
-`garden-world.html` shows the Garden of Reasons as a 3D board on a floating island, using the real corpus. Choose a stone to make it the hub, hover or focus one to trace its paths, and use the camera bar for Part filters, depth, tilt, zoom, **Fit world**, and **Reset view**. Add `?lang=he` for Hebrew or `?node=I-P11` to start elsewhere. The reading panel shows only the statement; trails, citations, history, and a live language switch are not built yet.
+`garden-world.html` shows the Garden of Reasons as a 3D board on a floating island, using the real corpus. Choose a stone to make it the hub, hover or focus one to trace its paths, and use the camera bar for Part filters, depth, tilt, zoom, **Fit world**, and **Reset view**. Add `?lang=he` for Hebrew or `?node=I-P11` to start elsewhere. A live language switch is not built yet.
+
+- The reading folio shows the focused item's Elwes text with clickable citations, then **Depends on**, **Leads to**, and **Mentioned in notes**. The focus stone wears a **You are here** token.
+- **Back**, **Level up**, and **Forward** move through your stops, and **Recent path** shows up to eight of them. Unlike browser history, a new move after **Back** is inserted after the current stop and keeps the later ones, so **Forward** can still reach them.
+- The **Garden entrance** card starts the featured trail, lists **Other trails**, and opens **How to move**. A trail shows numbered stepping stones with its prompt, **Previous**, and **Next**; after the last stop choose **Explore freely**. Choosing an item any other way leaves the trail.
+- Below 1024px, **World** and **Text** are separate tabs. Choosing a stone, recent stop, prerequisite, citation, or connection, or using **Back** or **Forward**, opens **Text**; trail controls stay in **World**.
 
 ## Commands
 

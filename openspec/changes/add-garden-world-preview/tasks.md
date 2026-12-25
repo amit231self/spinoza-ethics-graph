@@ -21,6 +21,13 @@
 - [ ] 3.3 Implement ambient world life (desktop and lighter phone counts) with `data-motion` running/paused/static, hidden-tab and Text-pane pause, reduced-motion static state with the motion note, and no animation dependence; verify paused/static/running states, font/particle density, and 360/390 overflow in English and Hebrew.
 - [ ] 3.4 Add `tests/garden-world.test.mjs` static checks (files, local assets, gallery promotion, forbidden Hebrew terms) and keep `e2e/garden-world.spec.ts` covering every scenario; run `npm test` and `npm run test:e2e` against the check container to confirm existing suites stay green.
 
-## 4. Preview review follow-up
+## 4. Realistic alpine climbing world
 
-- [ ] 4.1 Review desktop and phone screenshots in English and Hebrew, confirm the preview genuinely reads as a 3D board-game world, and present it for approval before rewriting the production `add-garden-learning-game` specification.
+- [ ] 4.1 Replace the floating-island scenery with the local CC0 alpine plate `./assets/alpine-ascent.jpg` inside `[data-world-backdrop]`, add `[data-world-mountain]` atmosphere layers (warm golden-hour grade, mist bands, alpenglow, light, weather), and remove the floating lawn/cliff elements; update the gallery hero, Garden cards, notes, README preview paragraph, and third-party credit to the alpine climbing direction.
+- [ ] 4.2 Replace statement text-box tiles with compact cairn/standing-stone waypoints carrying a type gem, Part ribbon, ref plaque, type label, and You are here token, with no statement paragraph or card face on the board; keep rich accessible names with the statement title and update the English copy from `world-copy.md` (Trailhead, Climb view, Ridge map, Proof rope, waypoint roles, guide steps).
+- [ ] 4.3 Implement the climbing geometry (lower prerequisites, higher dependents, RTL horizontal mirror) and climbing-rope proof routes with stepping-stone sequences over the mountain; keep edge direction/tracing, focus, selection, depth, Part filters, pan, zoom, Fit, and Reset working.
+- [ ] 4.4 Implement Climb view and Ridge map camera projection over the photo plus phone portrait cropping and focus-centered startup; update `e2e/garden-world.spec.ts` and `tests/garden-world.test.mjs` to the mountain hooks, compact waypoints, vertical climb order, rope routes, local plate, and preserved reading/trail/language/motion coverage; run the full suite green.
+
+## 5. Preview review follow-up
+
+- [ ] 5.1 Review desktop and phone screenshots in English and Hebrew, confirm the preview genuinely reads as a realistic alpine climbing world with compact waypoints rather than text boxes, and present it for approval before rewriting the production `add-garden-learning-game` specification.
