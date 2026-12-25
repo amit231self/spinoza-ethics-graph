@@ -57,7 +57,7 @@ Hebrew: בגן, עקבו אחר הגבעולים להוכחות ואחר אבנ�
 
 ## 4. Garden motion and background rules
 
-- The animated world is decorative: `aria-hidden="true"`, `pointer-events: none`, and confined to the graph pane viewport behind the tile and edge layers.
+- Both Reader and Garden have a decorative layer: `aria-hidden="true"`, `pointer-events: none`, confined to the graph pane viewport behind the tile and edge layers. Reader keeps it quiet and sparse (faint contours, soft branches, few particles, no tokens or stepping stones); Garden expands it with plants, water, richer ambient life, and game-board styling.
 - Proof and sequence links remain distinguishable without motion: solid/labelled stems vs dotted/stepped stones and a visible legend.
 - Ambient motion is slow and non-flashing: no rapid flashing, no strobing, and no motion beneath reading text.
 - Under `prefers-reduced-motion: reduce`, the world renders as a static illustration, movement tokens do not hop, and no ambient animation loop runs.

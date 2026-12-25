@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-25
+goal: Prove a full-viewport 3D board-game world for the Garden of Reasons
+  preview, with real proof data, trails, reading, and bilingual RTL support,
+  before changing the production explorer

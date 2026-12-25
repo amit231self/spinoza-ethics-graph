@@ -12,8 +12,8 @@
 
 ## 3. Living natural world and motion guardrails
 
-- [ ] 3.1 Build `NaturalWorld` behind the graph layer with static contour hills, meadow, stream, and plants plus a DPR-capped ambient Canvas layer; keep it `aria-hidden`, pointer-transparent, confined to the graph pane, and free of third-party requests; verify Playwright checks for layer stacking, pointer events, no external requests, and both locales.
-- [ ] 3.2 Implement motion lifecycle controls: reduce particle density on small viewports, pause on offscreen/hidden/phone Text tab, run no animation loop under `prefers-reduced-motion`, and expose a testable motion state; verify Playwright tests for static reduced-motion rendering, pause/resume states, phone-versus-desktop density caps, no continuous layout shift, and readable contrast in both locales.
+- [ ] 3.1 Build `NaturalWorld` behind the graph layer in two intensities: a quiet Reader Field Journal layer (faint contours, soft branches, few particles, no game tokens) and a fuller Garden layer (meadow, stream, plants, richer ambient life); keep both `aria-hidden`, pointer-transparent, confined to the graph pane, and free of third-party requests; verify Playwright checks for layer stacking, Reader-versus-Garden richness, pointer events, no external requests, and both locales.
+- [ ] 3.2 Implement motion lifecycle controls for both modes: reduce particle density on small viewports, pause on offscreen/hidden/phone Text tab, run no animation loop under `prefers-reduced-motion`, and expose a testable motion state; verify Playwright tests for static reduced-motion rendering, pause/resume states, phone-versus-desktop density caps, no continuous layout shift, and readable contrast in both locales.
 
 ## 4. Garden guidance, tokens, and modern Hebrew copy
 

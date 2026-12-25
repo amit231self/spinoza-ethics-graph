@@ -1,20 +1,20 @@
 ## Purpose
 
-Lets readers switch the entire explorer between English and Hebrew, share the active language in a link, and keep their place while the interface changes language.
+Lets readers switch the entire explorer between English and Hebrew, share the active language in a link, keep their place while the interface changes language, and read every control and study aid in modern Hebrew.
 
 ## ADDED Requirements
 
-### Requirement: Language switch and locale resolution
+### Requirement: Language switch, locale state, and preserved view
 
-A visible two-option language switch SHALL offer English and עברית in the header at every viewport width. Locale resolution MUST prefer a valid `lang=en|he` query parameter, then the saved `ethica.lang` preference, then a Hebrew browser language (`he` or `iw`), otherwise English. The canonical URL MUST always include `lang`, and switching language MUST replace the current history entry and save the preference.
+A visible header switch SHALL offer English and עברית at every width. Resolution MUST prefer valid `lang=en|he`, then saved `ethica.lang`, then a Hebrew browser locale (`he`/`iw`), otherwise English; canonical URLs MUST always include `lang`. Switching SHALL replace the current entry, save the preference, update `html lang`/`dir`, title, and description, and preserve focus, depth, trail, filters, path, query, tab, and viewport. Back/Forward MUST restore each entry's locale and view.
 
 #### Scenario: Switching from English to Hebrew
 - **WHEN** an English reader chooses עברית
-- **THEN** the interface switches to Hebrew without a reload, the URL contains `lang=he`, the document language is `he`, the direction is `rtl`, and `ethica.lang` stores `he`
+- **THEN** the interface switches to Hebrew without a reload, the URL contains `lang=he`, `html lang` is `he`, `dir` is `rtl`, and `ethica.lang` stores `he`
 
 #### Scenario: URL overrides the saved preference
-- **WHEN** the saved preference is English and the reader opens a link with `lang=he`
-- **THEN** Hebrew is shown, the preference is updated to Hebrew, and the canonical URL keeps `lang=he`
+- **WHEN** the saved preference is English and the reader opens `?lang=he`
+- **THEN** Hebrew is shown, the preference becomes Hebrew, and the canonical URL keeps `lang=he`
 
 #### Scenario: Invalid language falls through
 - **WHEN** the URL contains `lang=fr` and no valid preference is saved
@@ -22,51 +22,51 @@ A visible two-option language switch SHALL offer English and עברית in the h
 
 #### Scenario: Hebrew browser fallback
 - **WHEN** no language parameter or saved preference exists and the browser reports `he-IL` or legacy `iw`
-- **THEN** the explorer opens in Hebrew; when the browser reports any other language it opens in English
+- **THEN** the explorer opens in Hebrew; for other browser languages it opens in English
 
 #### Scenario: Shared link and reload restore Hebrew
 - **WHEN** the reader opens and reloads `?lang=he&node=II-P7&depth=2`
-- **THEN** Hebrew, `II-P7`, and depth two are restored and the canonical URL keeps every parameter
+- **THEN** Hebrew, right-to-left direction, `II-P7`, and depth two are restored and every parameter stays in the canonical URL
 
 #### Scenario: Switching back to English
 - **WHEN** the Hebrew reader chooses English
-- **THEN** the direction becomes `ltr`, English copy and metadata return, `lang=en` replaces `lang=he` in the URL, and the saved preference becomes English
+- **THEN** direction becomes `ltr`, English copy and metadata return, `lang=en` replaces `lang=he`, and the preference becomes English
 
 #### Scenario: Storage is unavailable
 - **WHEN** `localStorage` throws on read or write
-- **THEN** language switching still works for the current page and the URL still carries the chosen language
-
-### Requirement: In-place switching preserves reading state
-
-Changing language SHALL update the interface without reloading or losing the focused node, depth, active trail and step or completion, hidden Parts, search query, recent path entries, mobile pane, or graph viewport. Language switching MUST replace the current history entry; browser Back and Forward MUST restore the locale and state recorded in each entry. Switching language MUST NOT add a history entry or change the focused passage.
+- **THEN** switching still works for the current page and the URL still carries the chosen language
 
 #### Scenario: Study state survives a language switch
-- **WHEN** a reader has focus `II-P7`, depth two, trail `mind-and-body` at step two, Part IV hidden, several path stops, and a search query, then chooses עברית
-- **THEN** the focus, depth, trail step, hidden Parts, path stops, search query, and current tab stay unchanged and the history length does not grow
+- **WHEN** a reader at `II-P7` has depth two, an active trail step, hidden Part IV, path stops, and a search query, then switches language
+- **THEN** focus, depth, trail step, hidden Parts, path, query, and current mobile tab stay unchanged and the history length does not grow
 
 #### Scenario: Search query and results survive switching
 - **WHEN** the reader types `God` in English mode and switches to Hebrew
-- **THEN** the query remains `God`, results remain open with Hebrew reference and type labels, and their English snippets stay left-to-right; switching back restores English labels
+- **THEN** the query stays `God`, results stay open with Hebrew reference and type labels, English snippets stay left-to-right, and switching back restores English labels
 
 #### Scenario: Back and Forward restore the language of each entry
-- **WHEN** the reader visits `I-P11` and then `I-P7` in English, switches to Hebrew on `I-P7`, visits `I-P6`, and presses Back twice
-- **THEN** `I-P6` to `I-P7` stays Hebrew, and going Back to `I-P11` restores English and left-to-right layout
-
-#### Scenario: Mobile pane survives switching
-- **WHEN** a phone reader is on the Text tab or Graph tab and switches language
-- **THEN** the same tab stays selected and the passage remains focused
+- **WHEN** the reader visits `I-P11` and `I-P7` in English, switches to Hebrew on `I-P7`, visits `I-P6`, and presses Back twice
+- **THEN** the first Back returns to a Hebrew `I-P7` and the second Back returns to the English `I-P11` entry
 
 ### Requirement: Complete localized interface and study aids
 
-English and Hebrew SHALL each provide complete copy for all application chrome and study aids: header, skip link, tabs, filters, search, graph controls, legend, hints, node badges, empty states, navigation controls and menus, path chips, trail titles, purposes, prompts and step controls, reading-panel labels, section headings, connection lists, loading, error, retry, notices, title, and description. Hebrew mode MUST NOT show untranslated English chrome.
+English and Hebrew SHALL each provide complete copy for all chrome and study aids: header, switch, tabs, filters, search, graph controls, legends, badges, empty states, navigation, path chips, connection lists, loading/error, notices, title, and description. The four trails MUST use the approved Hebrew titles, purposes, prompts, progress, controls, and path labels in `hebrew-copy.md`. Hebrew mode MUST NOT show English chrome beyond source text, snippet titles, and native language names.
 
 #### Scenario: Hebrew chrome is complete
 - **WHEN** Hebrew mode loads at `I-P11`
-- **THEN** controls and labels such as tabs, filters, search, depth, zoom, legend, in-focus badge, recent path, Back, Level up, and Forward show Hebrew copy, and no English chrome labels remain visible
+- **THEN** tabs, filters, search, depth, zoom, legend, in-focus badge, recent path, Back, Level up, Forward, and reading-panel labels show Hebrew copy with no English chrome labels left visible
 
-#### Scenario: Study aids are Hebrew
-- **WHEN** a Hebrew reader starts the first guided trail, advances, goes back, and completes it
-- **THEN** the trail title, purpose, prompts, step counter, Previous, Next, completion message, and Explore freely are Hebrew
+#### Scenario: Hebrew trails match the copy deck
+- **WHEN** a Hebrew reader starts each of the four trails and visits every stop
+- **THEN** each title, purpose, and prompt matches `hebrew-copy.md`, prompts render right-to-left, progress reads `שלב N מתוך M`, and completion reads `המסלול הושלם.`
+
+#### Scenario: Hebrew trail controls and path relations
+- **WHEN** the Hebrew reader uses Next, Previous, completes the trail, and chooses Explore freely
+- **THEN** the controls read `הבא`, `הקודם`, and `חקור בחופשיות`, and path chips show `התחלה`, `דרך הוכחה`, `דרך רצף`, `דרך הערה`, `דרך שלב במסלול`, or `דרך דילוג` with Hebrew references
+
+#### Scenario: Empty, plural, and notice copy are Hebrew
+- **WHEN** items have no proof prerequisites, dependents, note mentions, or hidden filtered connections, or the URL names an unknown item
+- **THEN** the corresponding Hebrew empty, singular/plural, or notice copy appears with a localized fallback reference
 
 #### Scenario: Document metadata changes with locale
 - **WHEN** the reader switches language
@@ -74,7 +74,7 @@ English and Hebrew SHALL each provide complete copy for all application chrome a
 
 #### Scenario: Language switch fits on a phone
 - **WHEN** the viewport is 360 pixels wide
-- **THEN** both language options are visible, operable by keyboard, and cause no horizontal page overflow
+- **THEN** both language options are visible, keyboard operable, and cause no horizontal page overflow
 
 #### Scenario: Loading and error copy are Hebrew
 - **WHEN** Hebrew mode is loading or the dataset request fails

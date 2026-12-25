@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ethica UI preview — Garden of Reasons learning game">
+  <title>Ethica — Garden of Reasons preview</title>
+  <link rel="stylesheet" href="./preview.css">
+  <style>
+    .graph-empty{margin:0;position:absolute;display:grid;place-items:center;text-align:center;padding:.6rem;border:1px dashed rgba(77,111,78,.4);border-radius:.7rem;color:#47614b;font:500 .78rem/1.3 var(--font-serif);background:rgba(250,246,236,.5);pointer-events:none}
+    html[lang="he"] .graph-empty{font-family:var(--font-he-serif)}
+    html[dir="rtl"] .graph-empty{direction:rtl}
+  </style>
+</head>
+<body data-default-mode="garden">
+  <div id="app"></div>
+  <script src="./data/preview-data.js"></script>
+  <script src="./preview.js"></script>
+</body>
+</html>

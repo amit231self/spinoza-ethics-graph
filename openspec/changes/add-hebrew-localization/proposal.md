@@ -27,8 +27,7 @@ Ethica currently serves only English readers. Hebrew readers should be able to u
 
 ### Modified Capabilities
 
-- `graph-exploration`: Focus neighborhood graph — allow RTL mirroring of prerequisite and dependent columns while preserving proof direction.
-- `navigation`: URL-backed state, history, and path strip — add locale to URL state and restore language across reloads and history traversal.
+None. Localization-specific URL state, history, and RTL graph behavior are defined by the new `localization` and `hebrew-presentation` capabilities without changing the reader-mode contracts.
 
 ## Impact
 

@@ -54,26 +54,30 @@ In Garden mode the focused neighborhood SHALL become a deterministic natural boa
 
 ### Requirement: Living natural world and motion controls
 
-Garden mode SHALL render a decorative natural world behind the board with layered contour hills, plants, water, and slow ambient life such as pollen, leaves, or fireflies. The world MUST be hidden from assistive technology, confined behind the graph, pointer-transparent, low enough contrast for readable tiles, free of third-party requests, lower density on phones, paused when off-screen or in a hidden tab, and static under `prefers-reduced-motion`.
+Reader mode SHALL add a subtle living layer behind its board: faint contour hills, soft curved branches, and slow drifting pollen or leaves. Garden mode SHALL expand it into a fuller natural world with plants, water, and ambient life. The layer MUST be aria-hidden, pointer-transparent, behind the graph, free of third-party requests, lighter on phones, paused off-screen or in hidden tabs, and static under `prefers-reduced-motion`.
 
-#### Scenario: Decorative world stays behind the board
-- **WHEN** Garden mode loads in either language
-- **THEN** a decorative natural layer is present behind tiles and links inside the graph viewport, is `aria-hidden` with pointer events disabled, does not extend into or move behind the reading panel, and makes no third-party request
+#### Scenario: Reader carries a quiet natural layer
+- **WHEN** the default Reader view loads in either language
+- **THEN** faint contour hills, softly curved branches, and a small number of slow particles sit behind the tiles and links, while Garden tokens, stepping stones, and entrance styling are absent
+
+#### Scenario: Garden expands the natural world
+- **WHEN** the reader switches from Reader to Garden
+- **THEN** the landscape gains fuller plants, water, and ambient life behind the board, remains `aria-hidden` with pointer events disabled, stays inside the graph viewport, and makes no third-party request
 
 #### Scenario: Reduced motion makes the world still
-- **WHEN** the browser emulates `prefers-reduced-motion: reduce`
-- **THEN** the Garden world renders as a static illustration, no ambient animation loop or tile-hop transition runs, and proof/sequence meaning and all controls remain unchanged
+- **WHEN** the browser emulates `prefers-reduced-motion: reduce` in Reader or Garden
+- **THEN** the natural layer renders as a static illustration, no ambient animation loop or tile-hop transition runs, and proof/sequence meaning and all controls remain unchanged
 
 #### Scenario: Ambient motion pauses when unseen
 - **WHEN** the graph pane is off-screen, the phone reader is on the Text tab, or the document becomes hidden
-- **THEN** ambient animation pauses and resumes only when the graph is visible again
+- **THEN** ambient animation pauses in both modes and resumes only when the graph is visible again
 
 #### Scenario: Phone density stays light
-- **WHEN** Garden renders at 390×844
-- **THEN** ambient element density is lower than desktop and interactions remain responsive without horizontal overflow or layout shift
+- **WHEN** Reader or Garden renders at 390×844
+- **THEN** ambient element density is lower than desktop, Garden stays within its phone cap, and interactions remain responsive without horizontal overflow or layout shift
 
 #### Scenario: Text and tile contrast survive the scenery
-- **WHEN** Garden mode renders tiles, legends, and controls in English or Hebrew
+- **WHEN** Reader or Garden renders tiles, legends, and controls in English or Hebrew
 - **THEN** all text and interactive labels keep accessible contrast against their surfaces, and the natural scenery never sits between text and its background
 
 ### Requirement: Garden guidance, movement tokens, and modern Hebrew copy

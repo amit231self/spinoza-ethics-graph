@@ -5,9 +5,10 @@ The reader view explains the proof graph clearly, but a first-time learner still
 ## What Changes
 
 - Add a **Reader / Garden** mode switch. Reader stays the default; Garden is opened with `mode=garden`, remembered in the browser, and shareable.
-- Add the **Garden of Reasons** proof board: deterministic natural geometry with the focus as a central stone or seed hub, prerequisites growing as roots or trunk, and dependents as canopy branches, mirrored for Hebrew RTL.
+- Keep **Reader as the calm Field Journal default** while adding soft natural geometry and a quiet living layer behind its proof board: gently curved branches, faint contour hills, and sparse slow pollen or leaves.
+- Add the **Garden of Reasons** proof board as the optional fuller game mode: deterministic natural geometry with the focus as a central stone or seed hub, prerequisites growing as roots or trunk, and dependents as canopy branches, mirrored for Hebrew RTL.
 - Turn proof and sequence links into natural, distinguishable paths (vines/stems vs stepping stones), keep edge tracing, and keep every tile an accessible button with its localized reference, Part stripe, and type marker.
-- Add a decorative **living natural world** behind the board: contour hills, plants, water, and slow ambient motion (pollen, leaves, fireflies). It is aria-hidden, pointer-transparent, capped on phones, pauses off-screen and in hidden tabs, and becomes a static illustration under `prefers-reduced-motion`.
+- Expand the **living natural world** in Garden mode with plants, water, and slow ambient motion (pollen, leaves, fireflies). In both modes it is aria-hidden, pointer-transparent, capped on phones, pauses off-screen and in hidden tabs, and becomes a static illustration under `prefers-reduced-motion`.
 - Express guidance and movement as game-board elements: a **You are here** token on the focus tile, **Start here** as a garden entrance tile, guided trails as numbered stepping stones, and Back / Level up / Forward as board tokens with unchanged labels and behavior.
 - Add English and modern Hebrew game copy following the existing Hebrew glossary and forbidden-term policy; RTL mirrors the board and stepping-stone order.
 - Keep the reader panel calm and free of ambient motion; switching back to Reader restores the current editorial view with all state intact.
