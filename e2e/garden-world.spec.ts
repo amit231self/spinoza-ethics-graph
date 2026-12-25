@@ -451,6 +451,132 @@ test("labels the entrance, navigation and folio in Hebrew", async ({ page }) => 
   await expect(page.locator('#reading-panel [data-group="dependsOn"] h3')).toContainText("נשענת על");
 });
 
+test("loads a shared Hebrew URL with the I-P11 climb mirrored for RTL", async ({ page }) => {
+  await openWorld(page, "?lang=he&node=I-P11");
+  await expect(page.locator("html")).toHaveAttribute("lang", "he");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(heading(page)).toHaveText("חלק א׳ · טענה 11");
+  const focus = await box(page, '.world-tile[data-node-id="I-P11"]');
+  const lower = await box(page, '.world-tile[data-node-id="I-P7"]');
+  const higher = await box(page, '.world-tile[data-node-id="I-P12"]');
+  expect(lower.x).toBeGreaterThan(focus.x);
+  expect(lower.y).toBeGreaterThan(focus.y);
+  expect(higher.x).toBeLessThan(focus.x);
+  expect(higher.y).toBeLessThan(focus.y);
+
+  const proof = page.locator('.world-edge[data-edge-from="I-P7"][data-edge-to="I-P11"][data-edge-kind="proof"]');
+  await expect(proof.locator(".world-edge__rope[marker-end]")).toHaveCount(1);
+  const dependent = page.locator('.world-edge[data-edge-from="I-P11"][data-edge-to="I-P12"]');
+  await expect(dependent).toHaveCount(1);
+  await expect(dependent.locator("[marker-end]")).toHaveCount(1);
+
+  await page.getByRole("button", { name: "התחל במסלול" }).click();
+  const stones = page.locator(".gw-stone");
+  await expect(stones).toHaveCount(5);
+  const stoneX = await stones.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().x));
+  for (let i = 1; i < stoneX.length; i++) expect(stoneX[i]).toBeLessThan(stoneX[i - 1]);
+  await action(page, "trail-next").click();
+  await expect(tile(page, "I-P2")).toHaveAttribute("data-role", "focus");
+  const chipX = await page.locator(".path-chip").evaluateAll((items) => items.map((item) => item.getBoundingClientRect().x));
+  expect(chipX.length).toBeGreaterThanOrEqual(2);
+  expect(chipX[0]).toBeGreaterThan(chipX[chipX.length - 1]);
+
+  await action(page, "level-up").click();
+  const menu = page.locator(".node-nav__menu");
+  await expect(menu).toBeVisible();
+  const nav = (await page.locator(".gw-nav").boundingBox())!;
+  const menuBox = (await menu.boundingBox())!;
+  expect(Math.abs((menuBox.x + menuBox.width) - (nav.x + nav.width))).toBeLessThan(2);
+  const titles = menu.locator(".node-nav__item-title");
+  expect(await titles.count()).toBeGreaterThan(1);
+  for (const title of await titles.all()) {
+    await expect(title).toHaveAttribute("lang", "en");
+    await expect(title).toHaveAttribute("dir", "ltr");
+    await expect(title).toHaveCSS("direction", "ltr");
+  }
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(action(page, "level-up")).toBeFocused();
+});
+
+test("renders modern Hebrew copy, local fonts, and LTR Elwes source", async ({ page }) => {
+  const remote: string[] = [];
+  page.on("request", (request) => { if (/^https?:/.test(request.url())) remote.push(request.url()); });
+  await openWorld(page, "?lang=he&node=I-P11");
+  await expect(hub(page).locator(".world-tile__ref")).toHaveText("א׳ · טענה 11");
+  await expect(hub(page).locator(".world-tile__type")).toHaveText("טענה");
+  const legend = page.locator("[data-world-legend]");
+  for (const label of ["טענה", "הגדרה", "אקסיומה", "פוסטולט", "למה", "הגדרת רגש", "חבל הוכחה", "אבני רצף"]) {
+    await expect(legend).toContainText(label);
+  }
+  await expect(page.locator(".gw-entrance")).toContainText("ראש השביל");
+  await expect(page.locator('[data-action="toggle-tilt"]')).toContainText("תצוגת טיפוס");
+  await expect(page.locator('[data-camera-bar]')).toContainText("התאם עולם");
+  await expect(page.locator('[data-camera-bar]')).toContainText("אפס תצוגה");
+  await expect(action(page, "zoom-in")).toHaveAttribute("aria-label", "זום פנימה");
+  await expect(action(page, "toggle-guide")).toContainText("איך זזים כאן?");
+
+  for (const body of await page.locator("#reading-panel .source-body").all()) {
+    await expect(body).toHaveAttribute("lang", "en");
+    await expect(body).toHaveAttribute("dir", "ltr");
+    await expect(body).toHaveCSS("direction", "ltr");
+  }
+  for (const headingEl of await page.locator("#reading-panel .source-section h3").all()) {
+    await expect(headingEl).toHaveCSS("direction", "rtl");
+  }
+  await expect(page.locator("#reading-panel .source-notice")).toContainText("אלווס");
+  const snippet = page.locator(".path-chip__title").first();
+  await expect(snippet).toHaveAttribute("lang", "en");
+  await expect(snippet).toHaveAttribute("dir", "ltr");
+  await expect(snippet).toHaveCSS("direction", "ltr");
+
+  const fonts = await page.evaluate(() => ({
+    body: getComputedStyle(document.body).fontFamily,
+    heading: getComputedStyle(document.querySelector("#reading-panel h2")!).fontFamily,
+    control: getComputedStyle(document.querySelector('[data-action="fit"]')!).fontFamily,
+    loaded: [...document.fonts].filter((face) => face.status === "loaded").map((face) => face.family.replace(/"/g, "")),
+  }));
+  expect(fonts.body).toContain("Heebo Variable");
+  expect(fonts.control).toContain("Heebo Variable");
+  expect(fonts.heading).toContain("Frank Ruhl Libre Variable");
+  expect(fonts.loaded).toEqual(expect.arrayContaining(["Heebo Variable", "Frank Ruhl Libre Variable"]));
+
+  for (const [id, ref] of [
+    ["I-D3", "א׳ · הגדרה 3"],
+    ["I-A4", "א׳ · אקסיומה 4"],
+    ["II-A6", "ב׳ · אקסיומה 1 (תנועה ומנוחה)"],
+    ["II-A8", "ב׳ · אקסיומה 1 (אופנים של גוף אחד)"],
+    ["III-E-GENERAL", "ג׳ · הגדרה כללית של הרגשות"],
+  ] as const) {
+    await openWorld(page, `?lang=he&node=${id}`);
+    await expect(hub(page).locator(".world-tile__ref")).toHaveText(ref);
+  }
+  expect(remote).toEqual([]);
+});
+
+test("keeps focus I-P6 across a live language switch", async ({ page }) => {
+  await openWorld(page);
+  await tile(page, "I-P6").click();
+  await expect(hub(page)).toHaveAttribute("data-node-id", "I-P6");
+  await page.locator('[data-action="set-depth"][data-depth="2"]').click();
+  await page.locator('[data-action="toggle-part"][data-part="II"]').click();
+  await action(page, "toggle-tilt").click();
+  await page.locator('[data-action="set-lang"][data-lang="he"]').click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(hub(page)).toHaveAttribute("data-node-id", "I-P6");
+  await expect(hub(page).locator(".world-tile__ref")).toHaveText("א׳ · טענה 6");
+  await expect(page.locator('[data-action="set-depth"][data-depth="2"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator('[data-action="toggle-part"][data-part="II"]')).toHaveAttribute("aria-pressed", "false");
+  await expect(app(page)).toHaveAttribute("data-camera", "overhead");
+  expect(page.url()).toContain("lang=he");
+  expect(page.url()).toContain("node=I-P6");
+  await page.locator('[data-action="set-lang"][data-lang="en"]').click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(hub(page)).toHaveAttribute("data-node-id", "I-P6");
+  await expect(hub(page).locator(".world-tile__ref")).toHaveText("I P6");
+  await expect(app(page)).toHaveAttribute("data-camera", "overhead");
+});
+
 test.describe("phone", () => {
   test.use({ hasTouch: true });
 
