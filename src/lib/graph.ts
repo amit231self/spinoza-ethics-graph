@@ -1,10 +1,11 @@
-import type { Corpus, CorpusEdge, CorpusNode, Depth, EdgeKind, PartId } from "./types.ts";
+import type { Corpus, CorpusEdge, CorpusNode, Depth, EdgeKind, PartId, PathVia } from "./types.ts";
 import type { Bounds } from "./viewport.ts";
 
 const PART_ORDER = ["I", "II", "III", "IV", "V"];
 const NODE_WIDTH = 192;
 const NODE_HEIGHT = 76;
-const COLUMN_STEP = 224;
+// Cards are 192px wide, leaving a 128px channel between columns for edges.
+const COLUMN_STEP = 320;
 const ROW_STEP = 98;
 
 type Side = "up" | "down";
@@ -114,6 +115,25 @@ export function getConnections(graph: GraphIndex, focusId: string, hiddenParts?:
       ...(graph.outgoingMentions.get(focusId) ?? []).map(({ to, evidence }) => mention(to, "outgoing", evidence)),
     ].sort(order),
   };
+}
+
+export function relationBetween(
+  graph: GraphIndex, fromId: string, toId: string,
+): Exclude<PathVia, "start" | "step"> {
+  if (fromId === toId) return "jump";
+  const touching = [
+    ...(graph.outgoing.get(fromId) ?? []),
+    ...(graph.incoming.get(fromId) ?? []),
+  ].filter(({ source, target }) => source === toId || target === toId);
+  if (touching.some(({ kind }) => kind === "proof")) return "proof";
+  if (touching.some(({ kind }) => kind === "sequence")) return "sequence";
+  const mention = [
+    ...(graph.outgoingMentions.get(fromId) ?? []),
+    ...(graph.incomingMentions.get(fromId) ?? []),
+  ].some(({ from, to }) =>
+    (from === fromId && to === toId) || (from === toId && to === fromId),
+  );
+  return mention ? "note" : "jump";
 }
 
 export function countHiddenConnections({ dependsOn, leadsTo }: ReturnType<typeof getConnections>) {

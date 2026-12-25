@@ -1,6 +1,6 @@
 import { select } from "d3-selection";
 import { zoom, zoomIdentity, zoomTransform } from "d3-zoom";
-import { useId, useLayoutEffect, useRef } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { edgePath, type GraphNodeInstance, type Neighborhood } from "../lib/graph";
 import type { Depth } from "../lib/types";
 import { fitView, resetView, revealBounds, type Bounds, type ViewTransform } from "../lib/viewport";
@@ -10,6 +10,7 @@ import "../styles/graph.css";
 interface GraphCanvasProps {
   layout: Neighborhood;
   focusId: string;
+  previousId?: string;
   depth: Depth;
   onFocusChange: (id: string) => void;
   onDepthChange: (depth: Depth) => void;
@@ -105,7 +106,9 @@ function connectViewport(element: HTMLDivElement, layer: HTMLDivElement) {
   };
 }
 
-export default function GraphCanvas({ layout, focusId, depth, onFocusChange, onDepthChange }: GraphCanvasProps) {
+export default function GraphCanvas({
+  layout, focusId, previousId, depth, onFocusChange, onDepthChange,
+}: GraphCanvasProps) {
   const markerId = useId();
   const viewport = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
@@ -113,6 +116,12 @@ export default function GraphCanvas({ layout, focusId, depth, onFocusChange, onD
   const lastFocus = useRef<string | null>(null);
   const restoreFocus = useRef(false);
   const controls = useRef<ReturnType<typeof connectViewport> | null>(null);
+  const [hoverKey, setHoverKey] = useState<string | null>(null);
+  const focusKey = `focus:${focusId}`;
+  // The focused card already has its edges highlighted; a separate hover only helps for other cards.
+  const activeKey = hoverKey && hoverKey !== focusKey && layout.nodes.some(({ key }) => key === hoverKey)
+    ? hoverKey
+    : null;
 
   useLayoutEffect(() => {
     const controller = connectViewport(viewport.current!, layer.current!);
@@ -175,20 +184,28 @@ export default function GraphCanvas({ layout, focusId, depth, onFocusChange, onD
                 <path d="M 0 0 L 8 4 L 0 8 Z" />
               </marker>
             </defs>
-            {layout.edges.map((edge) => (
-              <path
-                key={edge.key}
-                data-edge-key={edge.key}
-                data-edge-kind={edge.kind}
-                data-edge-from={edge.from.item.id}
-                data-edge-to={edge.to.item.id}
-                data-from-instance={edge.from.key}
-                data-to-instance={edge.to.key}
-                d={edgePath(edge)}
-                strokeDasharray={edge.kind === "sequence" ? "5 4" : undefined}
-                markerEnd={`url(#${markerId})`}
-              />
-            ))}
+            {layout.edges.map((edge) => {
+              const touchesFocus = edge.from.key === focusKey || edge.to.key === focusKey;
+              const touchesActive = activeKey !== null && (edge.from.key === activeKey || edge.to.key === activeKey);
+              const highlighted = activeKey === null ? touchesFocus : touchesActive;
+              const dimmed = activeKey !== null && !touchesActive;
+              return (
+                <path
+                  key={edge.key}
+                  data-edge-key={edge.key}
+                  data-edge-kind={edge.kind}
+                  data-edge-from={edge.from.item.id}
+                  data-edge-to={edge.to.item.id}
+                  data-from-instance={edge.from.key}
+                  data-to-instance={edge.to.key}
+                  data-edge-highlighted={highlighted ? "true" : undefined}
+                  data-edge-dimmed={dimmed ? "true" : undefined}
+                  d={edgePath(edge)}
+                  strokeDasharray={edge.kind === "sequence" ? "5 4" : undefined}
+                  markerEnd={`url(#${markerId})`}
+                />
+              );
+            })}
           </svg>
           {layout.emptySides.map(({ role, x, y, width, height }) => (
             <p key={role} className="graph-empty" style={{ left: x, top: y, width, height }}>
@@ -200,13 +217,15 @@ export default function GraphCanvas({ layout, focusId, depth, onFocusChange, onD
               key={node.key}
               node={node}
               buttonRef={node.role === "focus" ? focusedButton : undefined}
+              previous={node.item.id === previousId}
               onActivate={activate}
               onKeyboardFocus={(instance) => controls.current?.reveal(instance)}
+              onHover={setHoverKey}
             />
           ))}
         </div>
       </div>
-      <p className="graph-gesture-hint">Drag the background to pan. Pinch, use the wheel, or use the controls to zoom.</p>
+      <p className="graph-gesture-hint">Drag the background to pan. Hover a card to trace its links. Pinch, use the wheel, or use the controls to zoom.</p>
     </div>
   );
 }

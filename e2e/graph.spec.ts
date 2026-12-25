@@ -93,6 +93,57 @@ test.describe("Focus neighborhood graph", () => {
     await expect(page).not.toHaveURL(/depth=/);
   });
 
+  test("quiets unrelated edges and traces only the hovered card's links", async ({ page }) => {
+    await page.goto("/?node=I-P11&depth=2");
+    await expect(node(page, "I-P11", "focus")).toBeVisible();
+    const highlighted = page.locator('.graph-edges > path[data-edge-highlighted="true"]');
+    const quiet = page.locator('.graph-edges > path:not([data-edge-highlighted="true"]):not([data-edge-dimmed="true"])');
+    await expect(highlighted.first()).toHaveCSS("opacity", "1");
+    await expect(quiet.first()).toHaveCSS("opacity", "0.5");
+    const focusEdgeCount = await highlighted.count();
+    expect(focusEdgeCount).toBeGreaterThan(0);
+    expect(await quiet.count()).toBeGreaterThan(0);
+    await control(page, "Fit graph").click();
+    await expectAllNodesFit(page);
+
+    const key = await page.locator('button[data-depth="2"]').evaluateAll((cards) => {
+      const paths = [...document.querySelectorAll(".graph-edges > path")];
+      for (const card of cards) {
+        const instance = card.getAttribute("data-instance-key");
+        if (paths.some((path) =>
+          path.getAttribute("data-from-instance") === instance || path.getAttribute("data-to-instance") === instance,
+        )) return instance;
+      }
+      return null;
+    });
+    expect(key).not.toBeNull();
+    await page.locator(`[data-instance-key="${key}"]`).hover();
+    await expect(highlighted.first()).toHaveCSS("opacity", "1");
+    const edges = await page.locator(".graph-edges > path").evaluateAll((paths, instance) => paths.map((path) => ({
+      touches: path.getAttribute("data-from-instance") === instance || path.getAttribute("data-to-instance") === instance,
+      highlighted: path.getAttribute("data-edge-highlighted") === "true",
+      dimmed: path.getAttribute("data-edge-dimmed") === "true",
+      opacity: getComputedStyle(path).opacity,
+    })), key);
+    expect(edges.some(({ touches }) => touches)).toBe(true);
+    for (const edge of edges) {
+      if (edge.touches) {
+        expect(edge.highlighted).toBe(true);
+        expect(edge.dimmed).toBe(false);
+        expect(edge.opacity).toBe("1");
+      } else {
+        expect(edge.highlighted).toBe(false);
+        expect(edge.dimmed).toBe(true);
+        expect(edge.opacity).toBe("0.14");
+      }
+    }
+
+    const canvas = (await viewport(page).boundingBox())!;
+    await page.mouse.move(canvas.x + 8, canvas.y + 8);
+    await expect(page.locator('.graph-edges > path[data-edge-dimmed="true"]')).toHaveCount(0);
+    await expect(highlighted).toHaveCount(focusEdgeCount);
+  });
+
   test("renders solid proof arrows, dashed sequence arrows and a visible legend", async ({ page }) => {
     await page.goto("/");
     const proof = edge(page, "I-P7", "I-P11", "proof");

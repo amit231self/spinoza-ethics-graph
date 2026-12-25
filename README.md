@@ -2,13 +2,13 @@
 
 A guided, connected reader of Benedict de Spinoza's *Ethics*. Read each item in full alongside the proof graph and follow citations through the text.
 
-**Live site:** [spinoza-ethics-graph.amit-c21.workers.dev](https://spinoza-ethics-graph.amit-c21.workers.dev)
+**Live site:** [ethics-spinoza.231self.com](https://ethics-spinoza.231self.com) — also available at [spinoza-ethics-graph.amit-c21.workers.dev](https://spinoza-ethics-graph.amit-c21.workers.dev)
 
 The project is a static Vite + React + TypeScript site. It has no backend, database, analytics, or runtime third-party requests. The corpus is built offline from the public-domain R. H. M. Elwes translation (Project Gutenberg eBook #3800).
 
 ## Status
 
-The explorer covers all five Parts: 370 labelled items, including all 259 propositions, 1,146 proof and sequence edges, 253 note mentions, and 1,312 resolved inline citations with zero unresolved. It passed 46 Node tests and 73 Playwright browser tests, and is deployed on Cloudflare Workers Static Assets.
+The explorer covers all five Parts: 370 labelled items, including all 259 propositions, 1,146 proof and sequence edges, 253 note mentions, and 1,312 resolved inline citations with zero unresolved. It passed 47 Node tests and 75 Playwright browser tests, and is deployed on Cloudflare Workers Static Assets. Each feature slice was delivered through Kata and recorded in the OpenSpec archive.
 
 The work was delivered in nine reviewed Kata feature slices through the OpenSpec change [`build-ethics-explorer`](openspec/changes/archive/2026-12-24-build-ethics-explorer). The approved specification and design now live under [`openspec/specs`](openspec/specs).
 
@@ -37,7 +37,8 @@ At widths of 1024px and above, the proof graph and reading panel sit side by sid
 
 - The graph opens on Part I Proposition XI (`I-P11`) at **Depth 1**, showing direct prerequisites on the left and direct dependents on the right. Choose **Depth 2** to include items reached in two steps.
 - Arrows point from prerequisite to dependent. **Proof** edges are solid; **Sequence** edges are dashed and link consecutive propositions in a Part. Note and footnote mentions do not add neighbors.
-- Click or tap a node, or tab to it and press Enter or Space. The graph recenters on that item, and the reading panel opens its source text. The current node has a dark fill and an **In focus** label.
+- Columns are spaced to give edges room. Edges connected to the focused node stay strong; unrelated edges rest lighter. Hover or keyboard-focus any card to brighten only its links and dim the rest.
+- Click or tap a node, or tab to it and press Enter or Space. The graph recenters on that item, and the reading panel opens its source text. The current node has a dark fill and an **In focus** label. The stop you came from is marked **Previous** with a dashed border when it is still in view.
 - Part accents are ochre (I), teal (II), vermilion (III), indigo (IV), and olive (V). Graph cards show reference codes, and Part filters show Roman numerals, so neither relies on color alone.
 - Drag the background to pan. Scroll or pinch over the graph, or use **Zoom in** and **Zoom out**. **Fit graph** brings all nodes into view; **Reset view** centers the focused item at the default zoom.
 
@@ -46,7 +47,8 @@ At widths of 1024px and above, the proof graph and reading panel sit side by sid
 - Copy the current URL to share your focused passage, depth, Part filters, and any active trail step. For example, `?node=II-P7&depth=2` opens Part II Proposition VII with two-step neighbors. Reloading restores the same view. Canonical links always include the node and omit default settings such as Depth 1.
 - If no node is supplied, the explorer opens on `I-P11` by default. An unknown node shows a non-blocking notice and corrects the URL to `I-P11`.
 - Choosing a different passage adds one browser history entry. Back and Forward restore the full view for each stop, including trail progress. Depth and Part filter changes update the current entry rather than adding one.
-- **Recent path** shows up to eight stops in visit order, newest last. Repeated stops only appear when separated by other visits. Activate an older stop to open it as a new visit. Back and Forward do not add path stops, and the strip starts fresh from the restored focus on reload.
+- Use the **← Back** and **Forward →** buttons beside Recent path, or the browser's own Back and Forward, to replay stops. The buttons disable when there is nowhere to go in that direction.
+- **Recent path** shows up to eight stops in visit order, newest last. Each chip shows the reference, a short title, and how you arrived (`Start`, `via proof`, `via sequence`, `via note`, `via step`, or `via jump`). Activate an older stop to open it as a new visit. Back and Forward do not add path stops, and the strip starts fresh from the restored focus on reload.
 
 ## Search and Part filters
 
@@ -158,7 +160,7 @@ Read the passage, then add an entry to `scripts/citation-overrides.json`:
 
 ## Deployment
 
-The live site is served by Cloudflare Workers Static Assets at <https://spinoza-ethics-graph.amit-c21.workers.dev>. `wrangler.jsonc` points at `./dist`.
+The live site is served by Cloudflare Workers Static Assets at <https://ethics-spinoza.231self.com>. The canonical domain is a Cloudflare Worker Custom Domain on `231self.com`, managed in the Cloudflare dashboard; `wrangler.jsonc` points at `./dist`. The `workers.dev` URL remains available as an alternate address.
 
 Every push to `main` deploys automatically after all local and browser tests pass. The workflow step uses:
 
@@ -174,6 +176,8 @@ npm run deploy
 ```
 
 For a non-interactive manual deploy with the same CI token, export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in your shell first. No credentials belong in this repository. Rollback is `npx wrangler rollback` or redeploying the previous accepted revision.
+
+The CI token deploys code and assets but does not manage DNS or custom-domain routes. Attach or change the custom domain in Cloudflare under **Workers & Pages → spinoza-ethics-graph → Domains** (or grant the token zone route permissions and declare the route in `wrangler.jsonc`).
 
 ## Project structure
 

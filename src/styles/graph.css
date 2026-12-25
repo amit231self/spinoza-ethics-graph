@@ -115,24 +115,56 @@
   }
 }
 
-.path-strip,
-.path-strip ol {
+.path-navigation {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.path-strip {
   flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  min-width: 0;
   margin-bottom: 0.75rem;
 }
 
+.history-controls {
+  flex: none;
+}
+
+.history-controls button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.history-controls button:disabled:hover {
+  border-color: var(--rule);
+}
+
+.path-strip {
+  display: flex;
+  flex: 1 1 24rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.path-strip .graph-toolbar__label {
+  flex: none;
+  white-space: nowrap;
+}
+
 .path-strip ol {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.4rem;
   min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: 0 0 0.2rem;
+  overflow-x: auto;
   list-style: none;
+}
+
+.path-strip li {
+  flex: none;
 }
 
 .navigation-notice,
@@ -287,6 +319,49 @@
   font: 650 0.8rem var(--font-ui);
 }
 
+.path-strip button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "via via"
+    "ref title";
+  align-items: center;
+  justify-items: start;
+  gap: 0.15rem 0.45rem;
+  min-width: 0;
+  max-width: 19rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.55rem;
+  text-align: left;
+}
+
+.path-stop__via {
+  grid-area: via;
+  color: var(--ink-muted);
+  font: 700 0.6rem / 1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.path-stop__ref {
+  grid-area: ref;
+  font: 700 0.75rem / 1.15 var(--font-mono);
+}
+
+.path-stop__title {
+  grid-area: title;
+  max-width: 12.5rem;
+  overflow: hidden;
+  font: 0.82rem / 1.15 var(--font-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path-strip button[aria-current="true"] .path-stop__via {
+  color: var(--paper-raised);
+  opacity: 0.72;
+}
+
 .path-strip button:hover,
 .graph-controls button:hover {
   border-color: var(--ink-muted);
@@ -384,6 +459,21 @@
   }
 }
 
+@media (max-width: 550px) {
+  .path-strip {
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .path-strip ol {
+    flex-basis: 100%;
+  }
+
+  .path-strip button {
+    max-width: min(19rem, 100%);
+  }
+}
+
 @media (min-width: 1024px) {
   .focus-graph {
     display: flex;
@@ -432,6 +522,18 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
+  opacity: 0.5;
+  transition: opacity 0.12s ease, stroke-width 0.12s ease;
+}
+
+.graph-edges > path[data-edge-highlighted="true"] {
+  opacity: 1;
+  stroke-width: 2;
+}
+
+.graph-edges > path[data-edge-dimmed="true"] {
+  opacity: 0.14;
+  stroke-width: 1.4;
 }
 
 .graph-edges marker path {
@@ -470,6 +572,12 @@
   background: var(--ink);
 }
 
+.graph-node[data-previous="true"] {
+  border-style: dashed;
+  border-left-style: solid;
+  box-shadow: 0 0 0 2px var(--rule);
+}
+
 .graph-node:focus {
   z-index: 1;
   /* Keep the ring on the card when zoom brings it against a clipped edge. */
@@ -489,10 +597,19 @@
   font: 700 12px / 1.2 var(--font-mono);
 }
 
-.graph-node__current {
-  font: 650 10px / 1 var(--font-ui);
+.graph-node__current,
+.graph-node__previous {
+  font: 700 10px / 1 var(--font-ui);
   letter-spacing: 0.05em;
   text-transform: uppercase;
+}
+
+.graph-node__current {
+  font-weight: 650;
+}
+
+.graph-node__previous {
+  color: var(--ink-muted);
 }
 
 .graph-node__preview {

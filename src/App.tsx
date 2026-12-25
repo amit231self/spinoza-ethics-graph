@@ -7,10 +7,10 @@ import SearchBox from "./components/SearchBox";
 import TrailBar from "./components/TrailBar";
 import trailData from "./data/trails.json";
 import { isExplorerCorpus, type ExplorerCorpus } from "./lib/corpus";
-import { countHiddenConnections, getConnections, indexGraph, layoutNeighborhood } from "./lib/graph";
+import { countHiddenConnections, getConnections, indexGraph, layoutNeighborhood, relationBetween } from "./lib/graph";
 import { indexSearch } from "./lib/search";
 import { moveTrail, resolveTrail, validateTrail } from "./lib/trails";
-import type { ActiveTrail, ExplorerView, PartId } from "./lib/types";
+import type { ActiveTrail, ExplorerView, PartId, PathStop, PathVia } from "./lib/types";
 import { parseView, serializeView } from "./lib/urlState";
 
 const PATH_LIMIT = 8;
@@ -34,11 +34,36 @@ function isSplitView() {
 
 type LoadState = { status: "loading" | "error" } | { status: "ready"; corpus: ExplorerCorpus };
 type HistoryMode = "pushState" | "replaceState";
+type NavigationState = { view: ExplorerView; unknownReference: string | null; path: PathStop[] };
+type BrowserHistoryState = { ethicaIndex?: number; ethicaMax?: number } | null;
 
-function writeView(view: ExplorerView, method: HistoryMode) {
+function browserState(): BrowserHistoryState {
+  return (window.history.state ?? null) as BrowserHistoryState;
+}
+
+function readHistoryIndex() {
+  const value = Number(browserState()?.ethicaIndex ?? 0);
+  return Number.isInteger(value) && value >= 0 ? value : 0;
+}
+
+function readHistoryMax() {
+  const value = Number(browserState()?.ethicaMax ?? 0);
+  return Number.isInteger(value) && value >= 0 ? value : 0;
+}
+
+function writeView(
+  view: ExplorerView,
+  method: HistoryMode,
+  index = readHistoryIndex(),
+  max = Math.max(index, readHistoryMax()),
+) {
   const url = serializeView(new URL(window.location.href), view);
-  if (url.href === window.location.href) return false;
-  window.history[method](window.history.state, "", url);
+  const state = { ...(browserState() ?? {}), ethicaIndex: index, ethicaMax: max };
+  if (url.href === window.location.href) {
+    window.history.replaceState(state, "", url);
+    return false;
+  }
+  window.history[method](state, "", url);
   return true;
 }
 
@@ -51,9 +76,11 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
   const graph = useMemo(() => indexGraph(corpus), [corpus]);
   const searchIndex = useMemo(() => indexSearch(corpus), [corpus]);
   const trails = useMemo(() => trailData.filter((trail) => !validateTrail(trail, corpus).length), [corpus]);
-  const [{ view, unknownReference, path }, setNavigation] = useState(() => {
+  const [historyIndex, setHistoryIndex] = useState(readHistoryIndex);
+  const historyMax = useRef(Math.max(historyIndex, readHistoryMax()));
+  const [{ view, unknownReference, path }, setNavigation] = useState<NavigationState>(() => {
     const initial = parseView(new URL(window.location.href), corpus, trails);
-    return { ...initial, path: [{ sequence: 0, nodeId: initial.view.focusId }] };
+    return { ...initial, path: [{ sequence: 0, nodeId: initial.view.focusId, via: "start" }] };
   });
   const [showNotice, setShowNotice] = useState(false);
   const tabButtons = useRef<Partial<Record<Pane, HTMLButtonElement | null>>>({});
@@ -69,8 +96,11 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
 
   useEffect(() => {
     const readAndCanonicalize = () => {
+      const index = readHistoryIndex();
+      historyMax.current = Math.max(historyMax.current, readHistoryMax(), index);
+      setHistoryIndex(index);
       const parsed = parseView(new URL(window.location.href), corpus, trails);
-      writeView(parsed.view, "replaceState");
+      writeView(parsed.view, "replaceState", index, historyMax.current);
       return parsed;
     };
     const restore = () => {
@@ -84,15 +114,29 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
     return () => window.removeEventListener("popstate", restore);
   }, [corpus, trails]);
 
-  function updateView(next: ExplorerView, method: HistoryMode = "replaceState") {
-    if (!writeView(next, method)) return;
+  function updateView(next: ExplorerView, method: HistoryMode = "replaceState", via?: PathVia) {
+    const pushing = method === "pushState";
+    const index = pushing ? historyIndex + 1 : historyIndex;
+    const max = pushing ? Math.max(historyMax.current, index) : historyMax.current;
+    if (!writeView(next, method, index, max)) return;
+    if (pushing) {
+      historyMax.current = max;
+      setHistoryIndex(index);
+    }
     setNavigation(({ path }) => {
       const last = path[path.length - 1];
       return {
         view: next,
         unknownReference: null,
-        path: method === "pushState" && last.nodeId !== next.focusId
-          ? [...path, { sequence: last.sequence + 1, nodeId: next.focusId }].slice(-PATH_LIMIT)
+        path: pushing && last.nodeId !== next.focusId
+          ? [
+              ...path,
+              {
+                sequence: last.sequence + 1,
+                nodeId: next.focusId,
+                via: via ?? relationBetween(graph, last.nodeId, next.focusId),
+              },
+            ].slice(-PATH_LIMIT)
           : path,
       };
     });
@@ -110,9 +154,11 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
     updateView({ ...view, hiddenParts: next });
   }
 
-  function visitTrail(state: ActiveTrail) {
+  function visitTrail(state: ActiveTrail, via: PathVia = "step") {
     const destination = resolveTrail(trails, state);
-    if (destination) updateView({ ...view, focusId: destination.stop.nodeId, activeTrail: state }, "pushState");
+    if (destination) {
+      updateView({ ...view, focusId: destination.stop.nodeId, activeTrail: state }, "pushState", via);
+    }
   }
 
   function move(direction: -1 | 1) {
@@ -120,6 +166,12 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
     const next = moveTrail(active.trail, activeTrail, direction);
     if (next) visitTrail(next);
   }
+
+  const previousId = path.length > 1 && path[path.length - 1].nodeId === focusId
+    ? path[path.length - 2].nodeId
+    : undefined;
+  const canGoBack = historyIndex > 0;
+  const canGoForward = historyIndex < historyMax.current;
 
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, pane: Pane) {
     let next: Pane;
@@ -189,7 +241,16 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
           onMove={move}
           onExplore={() => updateView({ ...view, activeTrail: null }, "pushState")}
         />
-        <PathStrip stops={path} focusId={focusId} onSelect={focusNode} />
+        <PathStrip
+          stops={path}
+          focusId={focusId}
+          nodesById={graph.byId}
+          canGoBack={canGoBack}
+          canGoForward={canGoForward}
+          onSelect={focusNode}
+          onBack={() => window.history.back()}
+          onForward={() => window.history.forward()}
+        />
         <p className="navigation-notice" role="status">
           {showNotice && unknownReference !== null
             ? `Unknown reference ${unknownReference ? `“${unknownReference}”` : "(empty)"}. Showing ${focusId} instead.`
@@ -201,6 +262,7 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
         <GraphCanvas
           layout={layout}
           focusId={focusId}
+          previousId={previousId}
           depth={depth}
           onFocusChange={focusNode}
           onDepthChange={(depth) => updateView({ ...view, depth })}

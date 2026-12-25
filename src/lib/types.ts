@@ -1,7 +1,14 @@
 export type PartId = "I" | "II" | "III" | "IV" | "V";
 export type Depth = 1 | 2;
 export type EdgeKind = "proof" | "sequence";
+export type PathVia = "start" | "proof" | "sequence" | "note" | "step" | "jump";
 export type Segment = string | { text: string; target: string };
+
+export interface PathStop {
+  sequence: number;
+  nodeId: string;
+  via: PathVia;
+}
 
 export interface TrailStop {
   nodeId: string;

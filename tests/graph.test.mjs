@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { buildDataset } from "../scripts/corpus-parser.mjs";
-import { countHiddenConnections, edgePath, getConnections, indexGraph, layoutNeighborhood } from "../src/lib/graph.ts";
+import { countHiddenConnections, edgePath, getConnections, indexGraph, layoutNeighborhood, relationBetween } from "../src/lib/graph.ts";
 import { fitView, resetView, revealBounds } from "../src/lib/viewport.ts";
 
 const item = (id, part = "I", sortOrder = 0) => ({ id, part, sortOrder });
@@ -54,6 +54,20 @@ test("bounded BFS keeps shortest paths and deterministic columns sorted by Part 
     assert.equal(first.y + last.y + first.height, 0);
     assert.ok(rows.every(({ x }) => x === first.x));
   }
+  const focus = direct.nodes.find(({ role }) => role === "focus");
+  const up = direct.nodes.find(({ role }) => role === "up");
+  const down = direct.nodes.find(({ role }) => role === "down");
+  assert.ok(focus.x - (up.x + up.width) >= 120, "upstream gap should give edges room");
+  assert.ok(down.x - (focus.x + focus.width) >= 120, "downstream gap should give edges room");
+});
+
+test("path relations prefer proof, then sequence, then mentions, else jump", () => {
+  const graph = indexGraph(fixture);
+  assert.equal(relationBetween(graph, "A", "F"), "proof");
+  assert.equal(relationBetween(graph, "F", "A"), "proof");
+  assert.equal(relationBetween(graph, "F", "C"), "sequence");
+  assert.equal(relationBetween(graph, "M", "F"), "note");
+  assert.equal(relationBetween(graph, "B", "F"), "jump");
 });
 
 test("cycles preserve role-qualified copies and distinct directed and parallel edges", () => {

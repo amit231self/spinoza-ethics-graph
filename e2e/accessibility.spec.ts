@@ -112,8 +112,8 @@ test.describe("Accessible interaction and resilient states", () => {
       await expectVisibleFocus(button(page, "Previous"));
       await page.keyboard.press("Enter");
       await expectVisibleFocus(button(page, "Next"));
-      await page.keyboard.press("Tab");
-      await expectVisibleFocus(page.getByRole("navigation", { name: "Recent path" }).getByRole("button", { name: "I-P11", exact: true }));
+      const firstPathStop = page.getByRole("navigation", { name: "Recent path" }).locator('button[data-path-node-id="I-P11"]').first();
+      await tabTo(page, firstPathStop, "Tab", 3);
       await page.keyboard.press("Enter");
       await expect(graphFocus(page, "I-P11")).toBeVisible();
       await tabTo(page, button(page, "Depth 1"), "Tab", 8);
