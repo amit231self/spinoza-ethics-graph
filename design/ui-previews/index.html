@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ethica — UI/UX previews (Field Journal + Garden Board Game)</title>
+  <title>Ethica — UI/UX previews (Field Journal + Garden of Reasons)</title>
   <link rel="stylesheet" href="./preview.css">
   <style>
     .gallery{min-height:100vh;background:linear-gradient(180deg,#f6f0e3 0%,#efe7d5 100%);color:var(--ink)}
@@ -19,11 +19,20 @@
     .g-eyebrow{font:700 .68rem/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:#2d5b45;margin:0 0 .45rem}
     .g-hero h2{margin:0 0 .55rem;font:600 clamp(2rem,4.2vw,3.2rem)/1.03 var(--font-serif);letter-spacing:-.015em}
     .g-hero p{margin:0;color:var(--ink-muted);font:400 1rem/1.5 var(--font-serif);max-width:48rem}
-    .g-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:1.5rem}
+    .g-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin-bottom:1.5rem}
     .g-card{position:relative;display:flex;flex-direction:column;gap:.45rem;padding:1rem 1rem 1.05rem;border:1px solid var(--rule);border-radius:.65rem;background:var(--paper-raised);box-shadow:0 8px 24px rgba(44,34,20,.06);text-decoration:none;overflow:hidden;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
     .g-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(44,34,20,.12);border-color:var(--ink-muted)}
     .g-card::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:4px;background:var(--card-accent,var(--part-1))}
     .g-card--garden{--card-accent:#5f7834;background:linear-gradient(150deg,#fbf8eb 0%,#f0eedb 55%,#e4eedb 100%)}
+    .g-feature{position:relative;display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.1rem;padding:1.35rem 1.5rem 1.3rem;border-radius:.85rem;color:#f3ead7;text-decoration:none;overflow:hidden;
+      background:radial-gradient(80% 120% at 82% 10%,rgba(226,178,94,.22),transparent 55%),linear-gradient(140deg,#173b33 0%,#0c2621 55%,#071b18 100%);border:1px solid rgba(226,196,133,.45);
+      box-shadow:0 18px 44px rgba(8,26,22,.28),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .16s ease,box-shadow .16s ease}
+    .g-feature:hover{transform:translateY(-2px);box-shadow:0 24px 50px rgba(8,26,22,.36),inset 0 1px 0 rgba(255,255,255,.1)}
+    .g-feature::after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;border:1px solid rgba(226,196,133,.22);box-shadow:0 0 0 28px rgba(226,196,133,.05),0 0 0 60px rgba(226,196,133,.035);pointer-events:none}
+    .g-feature__eyebrow{font:700 .64rem/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:#e2c485}
+    .g-feature strong{max-width:34rem;font:600 clamp(1.5rem,3vw,2.15rem)/1.04 var(--font-serif);color:#faf2df}
+    .g-feature p{max-width:47rem;margin:0;color:#b9c4b5;font:400 .9rem/1.5 var(--font-serif)}
+    .g-feature__go{align-self:flex-start;margin-top:.35rem;padding:.5rem .95rem;border-radius:999px;background:linear-gradient(180deg,#f4dca2,#cf9e51);color:#23180a;font:700 .72rem/1 var(--font-ui);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(0,0,0,.3)}
     .g-card__kicker{font:700 .62rem/1 var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-muted)}
     .g-card strong{font:650 1.28rem/1.12 var(--font-serif)}
     .g-card p{margin:0;color:var(--ink-muted);font:400 .84rem/1.4 var(--font-serif);flex:1}
@@ -48,16 +57,19 @@
     .g-frame iframe{display:block;width:100%;height:min(76vh,820px);min-height:560px;border:0;background:var(--paper)}
     .g-foot{margin-top:1.6rem;color:var(--ink-muted);font:400 .82rem/1.5 var(--font-serif)}
     .g-foot code{font:600 .76rem/1 var(--font-mono);background:rgba(31,27,22,.07);padding:.16rem .35rem;border-radius:.25rem;direction:ltr;display:inline-block}
-    @media (max-width:1040px){.g-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.g-notes{grid-template-columns:1fr}}
+    @media (max-width:1180px){.g-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media (max-width:900px){.g-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.g-notes{grid-template-columns:1fr}}
     @media (max-width:620px){.g-grid{grid-template-columns:1fr}.g-wrap{padding:1.2rem .85rem 2.5rem}.g-top{padding:.75rem .85rem}.g-frame iframe{min-height:520px}}
   </style>
 </head>
 <body>
   <div class="gallery">
     <header class="g-top">
-      <div class="g-brand"><span>Ethica · UI/UX previews</span><h1>Field Journal + Garden Board Game</h1></div>
+      <div class="g-brand"><span>Ethica · UI/UX previews</span><h1>Field Journal + Garden of Reasons</h1></div>
       <nav aria-label="Preview shortcuts">
         <a href="./reader.html">Reader</a>
+        <a href="./garden-game-popup.html">Pop-up quest · EN</a>
+        <a href="./garden-game-premium.html">Tabletop draft · EN</a>
         <a href="./garden-game.html">Garden game</a>
         <a href="./reader.html?lang=he">Reader · עברית</a>
         <a href="./garden-game.html?lang=he">Game · עברית</a>
@@ -67,8 +79,15 @@
       <section class="g-hero">
         <p class="g-eyebrow">Previews · for approval before implementation</p>
         <h2>A calm reader, and a game to play.</h2>
-        <p>The Reader is the quiet Field Journal: paper tones, a proof graph, and one clear place to start. Garden is now a real browser board game: a 19-hex terrain map with proof roads, dice, action points, a hand of reason cards, Study &amp; exchange, a live activity log, and an objective deck built from the four real Ethica trails.</p>
+        <p>The Reader is the quiet Field Journal: paper tones, a proof graph, and one clear place to start. Garden is the playable browser board game: 19 hexes, proof roads, dice, cards, exchange and a live objective trail. The new English-only pop-up draft stages that game as a hardcover quest book: open the cover and 19 paper hexes fold up into 3D pop-up landscapes. The earlier previsualization drafts stay below for reference.</p>
       </section>
+
+      <a class="g-feature" href="./garden-game-popup.html">
+        <span class="g-feature__eyebrow">New · English-only pop-up draft</span>
+        <strong>Garden of Reasons — The Pop-up Quest</strong>
+        <p>A hardcover quest book on a dark desk. Click the ribbon and the cover swings open, the page becomes a paper board, and 19 hex tiles pop up into standing cardstock landscapes: snowy peaks, pine forests, river bridges, olive meadows and star observatories. Player pieces stand on the board, trails are quests, and the real Elwes text still opens in a reading folio. Same rules, same four trails; Hebrew stays on the bilingual game for now.</p>
+        <span class="g-feature__go">Open the pop-up book →</span>
+      </a>
 
       <section class="g-grid" aria-label="Open a preview">
         <a class="g-card" href="./reader.html">
@@ -99,6 +118,13 @@
           <div class="g-card__chips"><span>עברית</span><span>RTL</span><span>גן הסיבות</span></div>
           <span class="g-card__go"><span>Play · עברית</span><span>→</span></span>
         </a>
+        <a class="g-card g-card--garden" href="./garden-game-premium.html">
+          <span class="g-card__kicker">Earlier draft · EN art</span>
+          <strong>Garden of Reasons — Illuminated Tabletop</strong>
+          <p>The previous emerald-and-gold tabletop pass: layered SVG terrain inside raised gold rims, tarot-style card emblems and sculpted pieces. Kept for comparison while the pop-up direction is reviewed.</p>
+          <div class="g-card__chips"><span>EN</span><span>Art draft</span><span>Reference</span></div>
+          <span class="g-card__go"><span>Open the tabletop draft</span><span>→</span></span>
+        </a>
       </section>
 
       <section class="g-notes" aria-label="What to check">
@@ -115,6 +141,8 @@
           <ul>
             <li><strong>Reader</strong> is the calm study tool. It is not the game.</li>
             <li><strong>Garden game</strong> is its own page, <code>garden-game.html</code>: two-player hot-seat on the real trails, with hex terrain, dice, actions, cards, exchange, log, objective deck and a win overlay. The earlier scenic <code>garden.html</code> and <code>garden-world.html</code> sketches are history only.</li>
+            <li><strong>Pop-up quest</strong> is <code>garden-game-popup.html</code>: the current English-only direction. The closed cover opens into a 3D pop-up book whose hexes and landscapes stand up from the page. Add <code>?open=1</code> to skip the cover.</li>
+            <li><strong>Tabletop draft</strong> is <code>garden-game-premium.html</code>: the earlier emerald and gold redesign, kept as a reference. Hebrew remains on the bilingual <code>garden-game.html</code> for now.</li>
             <li><strong>Every hex opens the source.</strong> The reading drawer shows the real Elwes text, citations and connections without leaving the game.</li>
           </ul>
         </div>
@@ -134,6 +162,14 @@
       </div>
       <section class="g-live" aria-label="Live interactive previews">
         <article class="g-frame">
+          <div class="g-frame__bar"><div><strong>Garden of Reasons · pop-up quest</strong><span>Open the book · pop-up paper board · English only</span></div><a href="./garden-game-popup.html" target="_blank" rel="noopener">Open full page ↗</a></div>
+          <iframe src="./garden-game-popup.html" title="Ethica Garden pop-up quest preview" loading="lazy"></iframe>
+        </article>
+        <article class="g-frame">
+          <div class="g-frame__bar"><div><strong>Garden of Reasons · tabletop draft</strong><span>Illuminated tabletop · earlier English-only art draft</span></div><a href="./garden-game-premium.html" target="_blank" rel="noopener">Open full page ↗</a></div>
+          <iframe src="./garden-game-premium.html" title="Ethica Garden art draft preview" loading="lazy"></iframe>
+        </article>
+        <article class="g-frame">
           <div class="g-frame__bar"><div><strong>Reader</strong><span>Field Journal · study tool</span></div><a href="./reader.html" target="_blank" rel="noopener">Open full page ↗</a></div>
           <iframe src="./reader.html" title="Ethica Reader preview" loading="lazy"></iframe>
         </article>
@@ -143,7 +179,7 @@
         </article>
       </section>
 
-      <p class="g-foot">Preview files: <code>design/ui-previews/index.html</code>, <code>reader.html</code>, <code>garden-game.html</code>. URL flags for review: <code>?lang=he</code> on any page, and <code>?trail=emotions</code> on the game. These pages are a design prototype using the real corpus and trails; they are not the production app.</p>
+      <p class="g-foot">Preview files: <code>design/ui-previews/index.html</code>, <code>reader.html</code>, <code>garden-game-popup.html</code>, <code>garden-game-premium.html</code>, <code>garden-game.html</code>. URL flags for review: <code>?open=1</code> opens the pop-up book straight to the board without the cover animation, <code>?lang=he</code> switches the Reader and bilingual game to Hebrew, and <code>?trail=emotions</code> picks a trail in the games. These pages are a design prototype using the real corpus and trails; they are not the production app.</p>
     </main>
   </div>
 </body>

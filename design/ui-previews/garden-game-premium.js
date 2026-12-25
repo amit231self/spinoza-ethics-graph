@@ -1,0 +1,929 @@
+/* Garden of Reasons — premium English art draft.
+   Same playable rules as the bilingual preview, a new visual direction. Design prototype only. */
+(() => {
+  "use strict";
+  const CORPUS = window.PREVIEW_DATA.corpus;
+  const BY_ID = new Map(CORPUS.nodes.map((n) => [n.id, n]));
+  const ART = window.GARDEN_ART;
+  const ICONS = ART.icons;
+  const COPY = window.GARDEN_COPY_EN;
+  const PART_ORDER = ["I", "II", "III", "IV", "V"];
+  const PART_EN = {
+    I: "Concerning God",
+    II: "On the Nature and Origin of the Mind",
+    III: "On the Origin and Nature of the Emotions",
+    IV: "Of Human Bondage, or the Strength of the Emotions",
+    V: "Of the Power of the Understanding, or of Human Freedom",
+  };
+  const TERRAIN_BY_PART = { I: "summit", II: "river", III: "meadow", IV: "forest", V: "observatory" };
+  const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+  const ROMAN_NUM = ["0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
+
+  const CARD_DEFS = {
+    "sufficient-reason": { type: "axiom", cost: 1, effect: "ap", log: "log.cardGainAP" },
+    "clear-distinction": { type: "definition", cost: 1, effect: "draw", log: "log.cardDraw" },
+    "common-notion": { type: "axiom", cost: 1, effect: "insight", log: "log.cardGainInsight" },
+    "intuitive-glance": { type: "proposition", cost: 2, effect: "blessedness", log: "log.cardGainBlessedness" },
+    "joyful-step": { type: "emotion", cost: 0, effect: "joy", log: "log.cardGainJoy" },
+  };
+  const START_DECK = [
+    "clear-distinction", "sufficient-reason", "common-notion",
+    "sufficient-reason", "clear-distinction", "joyful-step",
+    "intuitive-glance", "sufficient-reason", "common-notion", "clear-distinction", "intuitive-glance", "joyful-step",
+  ];
+  const START_HAND_SIZE = 3;
+  const HAND_LIMIT = 5;
+  const PLAYER_KEYS = ["players.inquirer", "players.friend"];
+  const PLAYER_COLORS = ["#e2b25e", "#57bdb2"];
+  const PLAYER_BG = ["#c98e36", "#2f958f"];
+
+  // ---------- Corpus indexes ----------
+  const INCOMING = new Map();
+  const OUTGOING = new Map();
+  const seenEdges = new Set();
+  for (const edge of CORPUS.edges) {
+    if ((edge.kind !== "proof" && edge.kind !== "sequence") || edge.source === edge.target) continue;
+    if (!BY_ID.has(edge.source) || !BY_ID.has(edge.target)) continue;
+    const key = `${edge.source}>${edge.target}:${edge.kind}`;
+    if (seenEdges.has(key)) continue;
+    seenEdges.add(key);
+    if (!OUTGOING.has(edge.source)) OUTGOING.set(edge.source, []);
+    if (!INCOMING.has(edge.target)) INCOMING.set(edge.target, []);
+    OUTGOING.get(edge.source).push(edge);
+    INCOMING.get(edge.target).push(edge);
+  }
+  const MENTIONS_IN = new Map();
+  const MENTIONS_OUT = new Map();
+  for (const mention of CORPUS.mentions || []) {
+    if (!BY_ID.has(mention.from) || !BY_ID.has(mention.to) || mention.from === mention.to) continue;
+    if (!MENTIONS_OUT.has(mention.from)) MENTIONS_OUT.set(mention.from, []);
+    if (!MENTIONS_IN.has(mention.to)) MENTIONS_IN.set(mention.to, []);
+    MENTIONS_OUT.get(mention.from).push(mention);
+    MENTIONS_IN.get(mention.to).push(mention);
+  }
+
+  // ---------- Helpers ----------
+  const app = document.getElementById("gg-app");
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const t = (key, vars = {}) => (COPY[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "");
+  function romanToInt(text) {
+    let total = 0;
+    const s = String(text).toUpperCase();
+    for (let i = 0; i < s.length; i++) {
+      const v = ROMAN[s[i]] || 0;
+      total += v < (ROMAN[s[i + 1]] || 0) ? -v : v;
+    }
+    return total;
+  }
+  function printedNumber(node) {
+    const m = /([IVXLCDM]+|\d+)\s*$/.exec(node.printedLabel || "");
+    if (!m) return null;
+    return /^\d+$/.test(m[1]) ? Number(m[1]) : romanToInt(m[1]);
+  }
+  function qualifier(node) {
+    const needed = (node.type === "axiom" && node.part === "II" && node.group && node.group !== "opening axioms")
+      || (node.type === "definition" && node.printedLabel === "Definition" && node.group);
+    return needed ? ` (${node.group})` : "";
+  }
+  function printedLabel(node) {
+    if (node.id === "III-E-GENERAL") return "General Definition of the Emotions";
+    return `${node.printedLabel}${qualifier(node)}`;
+  }
+  const formatRef = (node) => node.ref;
+  const formatHeading = (node) => `Part ${node.part} ${printedLabel(node)}`;
+  const compareNodes = (a, b) => PART_ORDER.indexOf(a.part) - PART_ORDER.indexOf(b.part) || a.sortOrder - b.sortOrder || a.id.localeCompare(b.id);
+  const playerName = (index) => t(PLAYER_KEYS[index]);
+  const cardName = (id) => t(`card.${id}.name`);
+  const cardDesc = (id) => t(`card.${id}.desc`);
+  const trailById = (id) => window.PREVIEW_DATA.trails.find((x) => x.id === id);
+  function evidenceLabel(kind) {
+    return COPY["evidence." + String(kind).toLowerCase()] || kind;
+  }
+
+  // ---------- State ----------
+  const params = new URLSearchParams(window.location.search);
+  const requestedTrail = params.get("trail");
+  const knownTrailIds = window.PREVIEW_DATA.trails.map((x) => x.id);
+  const initialTrail = knownTrailIds.includes(requestedTrail) ? requestedTrail : "geometrical-method";
+
+  const state = {
+    trailId: initialTrail,
+    active: 0,
+    round: 1,
+    rolled: false,
+    dice: [0, 0],
+    ap: 0,
+    insight: [2, 2],
+    clarity: [0, 0],
+    joy: [0, 0],
+    blessedness: [0, 0],
+    tokens: ["", ""],
+    hands: [[], []],
+    deck: [],
+    discard: [],
+    claimed: {},
+    traced: {},
+    targetIndex: 0,
+    over: false,
+    winner: null,
+    inspectedId: "",
+    readingOpen: false,
+    rulesOpen: false,
+    hint: "",
+    log: [],
+    uid: 0,
+    board: null,
+    focusAfter: null,
+    motion: "running",
+  };
+
+  // ---------- Hex board ----------
+  const HEX_S = 86;
+  const HEX_W = Math.sqrt(3) * HEX_S;
+  const HEX_H = 2 * HEX_S;
+  const VIEW_W = 760;
+  const VIEW_H = 700;
+  const STOP_PATH = [[-2, 1], [-1, 0], [0, 0], [1, -1], [2, -2], [2, -1]];
+  const ALL_CELLS = [];
+  for (let q = -2; q <= 2; q++) {
+    for (let r = -2; r <= 2; r++) {
+      if (Math.abs(q + r) <= 2) ALL_CELLS.push({ q, r });
+    }
+  }
+  const cellKey = (q, r) => `${q},${r}`;
+  function axialXY(q, r) {
+    return { x: VIEW_W / 2 + Math.sqrt(3) * HEX_S * (q + r / 2), y: VIEW_H / 2 + 1.5 * HEX_S * r };
+  }
+
+  function buildBoard(trailId) {
+    const trail = window.PREVIEW_DATA.trails.find((x) => x.id === trailId) || window.PREVIEW_DATA.trails[0];
+    const stops = trail.stops.map((s) => s.nodeId);
+    const stopCells = STOP_PATH.slice(0, stops.length);
+    const cellMap = new Map();
+    const used = new Set();
+    stops.forEach((id, index) => {
+      const [q, r] = stopCells[index];
+      cellMap.set(cellKey(q, r), { q, r, nodeId: id, stopIndex: index });
+      used.add(id);
+    });
+    const order = [];
+    const queue = [...stops];
+    const neighbourList = (id) => {
+      const list = [...(INCOMING.get(id) || []).map((e) => e.source), ...(OUTGOING.get(id) || []).map((e) => e.target)];
+      return [...new Set(list)].filter((nb) => BY_ID.has(nb) && !used.has(nb)).sort((a, b) => compareNodes(BY_ID.get(a), BY_ID.get(b)));
+    };
+    while (queue.length && used.size < 19) {
+      const id = queue.shift();
+      for (const nb of neighbourList(id)) {
+        if (used.has(nb)) continue;
+        used.add(nb);
+        order.push(nb);
+        queue.push(nb);
+        if (used.size >= 19) break;
+      }
+    }
+    if (used.size < 19) {
+      for (const node of [...CORPUS.nodes].sort(compareNodes)) {
+        if (used.size >= 19) break;
+        if (!used.has(node.id)) { used.add(node.id); order.push(node.id); }
+      }
+    }
+    const emptyCells = ALL_CELLS
+      .filter((c) => !cellMap.has(cellKey(c.q, c.r)))
+      .sort((a, b) => (Math.abs(a.q) + Math.abs(a.r) + Math.abs(a.q + a.r)) - (Math.abs(b.q) + Math.abs(b.r) + Math.abs(b.q + b.r)) || a.r - b.r || a.q - b.q);
+    emptyCells.forEach((cell, index) => {
+      if (!order[index]) return;
+      cellMap.set(cellKey(cell.q, cell.r), { q: cell.q, r: cell.r, nodeId: order[index], stopIndex: null });
+    });
+    // Fixed 19-tile terrain rhythm: each landscape appears three or four times, balanced across the map.
+    const terrainRhythm = ["summit", "forest", "river", "meadow", "observatory", "meadow", "summit", "river", "forest", "observatory", "forest", "meadow", "summit", "observatory", "river", "meadow", "forest", "observatory", "summit"];
+    const terrainSeen = {};
+    const hexes = [...cellMap.values()].map((cell, index) => {
+      const xy = axialXY(cell.q, cell.r);
+      const node = BY_ID.get(cell.nodeId);
+      const terrain = terrainRhythm[index % terrainRhythm.length];
+      terrainSeen[terrain] = (terrainSeen[terrain] || 0) + 1;
+      // Mirror every second copy of a landscape so repeated terrain still feels hand-placed.
+      const flip = terrainSeen[terrain] % 2 === 0;
+      return { ...cell, ...xy, node, terrain, flip };
+    });
+    const byId = new Map(hexes.map((h) => [h.nodeId, h]));
+    const edges = [];
+    const edgeSeen = new Set();
+    const hexNeighbour = (a, b) => Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs((a.q + a.r) - (b.q + b.r)) === 2;
+    for (const edge of CORPUS.edges) {
+      if ((edge.kind !== "proof" && edge.kind !== "sequence") || edge.source === edge.target) continue;
+      if (!byId.has(edge.source) || !byId.has(edge.target)) continue;
+      if (!hexNeighbour(byId.get(edge.source), byId.get(edge.target))) continue;
+      const key = `${edge.source}>${edge.target}:${edge.kind}`;
+      if (edgeSeen.has(key)) continue;
+      edgeSeen.add(key);
+      edges.push({ from: edge.source, to: edge.target, kind: edge.kind });
+    }
+    return { trail, stops, hexes, byId, edges };
+  }
+  function adjacent(a, b) {
+    if (!a || !b || a === b) return false;
+    return state.board.edges.some((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
+  }
+  const trail = () => trailById(state.trailId) || window.PREVIEW_DATA.trails[0];
+  function targetId() {
+    const board = state.board;
+    if (!board) return "";
+    return board.stops[state.targetIndex] || board.stops[board.stops.length - 1];
+  }
+
+  // ---------- Game setup ----------
+  function addLog(key, vars = {}) {
+    state.log.unshift({ key, vars });
+    if (state.log.length > 30) state.log.length = 30;
+  }
+  function logText(entry) {
+    const vars = {};
+    for (const [k, v] of Object.entries(entry.vars || {})) {
+      if (v && typeof v === "object") {
+        if ("player" in v) vars[k] = playerName(v.player);
+        else if ("node" in v) vars[k] = formatRef(BY_ID.get(v.node));
+        else if ("trail" in v) vars[k] = trailById(v.trail)?.title || v.trail;
+        else if ("card" in v) vars[k] = cardName(v.card);
+      } else vars[k] = v;
+    }
+    return t(entry.key, vars);
+  }
+  function shuffleDiscardIntoDeck() {
+    if (state.deck.length || !state.discard.length) return;
+    state.deck = state.discard.splice(0).reverse();
+  }
+  function drawCard(player, logKey, logVars) {
+    if (state.hands[player].length >= HAND_LIMIT) {
+      addLog("log.handFull");
+      if (logKey) addLog(logKey, logVars || { player: { player } });
+      return false;
+    }
+    shuffleDiscardIntoDeck();
+    if (!state.deck.length) return false;
+    const cardId = state.deck.shift();
+    state.hands[player].push({ uid: ++state.uid, cardId });
+    if (logKey) addLog(logKey, logVars || { player: { player } });
+    return true;
+  }
+  function newGame(trailId = state.trailId, options = {}) {
+    const nextTrail = knownTrailIds.includes(trailId) ? trailId : "geometrical-method";
+    state.trailId = nextTrail;
+    state.board = buildBoard(nextTrail);
+    state.active = 0;
+    state.round = 1;
+    state.rolled = false;
+    state.dice = [0, 0];
+    state.ap = 0;
+    state.insight = [2, 2];
+    state.clarity = [0, 0];
+    state.joy = [0, 0];
+    state.blessedness = [0, 0];
+    state.tokens = [state.board.stops[0], state.board.stops[0]];
+    state.deck = [...START_DECK];
+    state.hands = [[], []];
+    state.discard = [];
+    state.claimed = {};
+    state.traced = {};
+    state.targetIndex = 0;
+    state.over = false;
+    state.winner = null;
+    state.rulesOpen = false;
+    state.readingOpen = false;
+    state.uid = 0;
+    state.hint = "";
+    state.log = [];
+    for (let i = 0; i < START_HAND_SIZE; i++) state.hands[0].push({ uid: ++state.uid, cardId: state.deck.shift() });
+    for (let i = 0; i < START_HAND_SIZE; i++) state.hands[1].push({ uid: ++state.uid, cardId: state.deck.shift() });
+    state.inspectedId = state.tokens[0];
+    addLog("log.newGame", { trail: { trail: nextTrail } });
+    addLog("log.turn", { name: { player: 0 } });
+    if (!options.keepFocus) state.focusAfter = null;
+  }
+  function syncURL() {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("trail", state.trailId);
+      window.history.replaceState(null, "", url);
+    } catch {
+      /* file URLs may reject history updates in some browsers */
+    }
+  }
+
+  // ---------- Rendering: top bar ----------
+  function topbarHTML() {
+    const active = state.active;
+    const scoreChips = [0, 1].map((p) => `<span class="score-chip${p === active ? " is-active" : ""}" data-score="${p}" style="--pc:${PLAYER_COLORS[p]}"><i class="score-gem"></i><span>${esc(playerName(p))}</span><b>${state.blessedness[p]}</b></span>`).join("");
+    const roundNum = ROMAN_NUM[state.round] || String(state.round);
+    return `<header class="gg-top" data-topbar>
+      <div class="gg-brand">
+        <span class="gg-brand__mark">${ART.brandMark}</span>
+        <div class="gg-brand__text"><h1>${esc(t("brand.title"))}</h1><p>${esc(t("brand.kicker"))}</p></div>
+      </div>
+      <div class="gg-hud" aria-label="Turn status">
+        <span class="hud-round" data-round aria-label="${esc(t("round.label", { n: state.round }))}"><i>${esc(t("round.label", { n: "" }).trim())}</i><b>${roundNum}</b></span>
+        <span class="hud-sep"></span>
+        <span class="hud-turn" data-turn-label><span class="hud-turn__dot" style="--pc:${PLAYER_COLORS[active]}"></span>${esc(t("turn.active", { name: playerName(active) }))}</span>
+        <span class="hud-sep"></span>
+        <span class="hud-ap" data-ap aria-label="${esc(t("ap.label", { n: state.ap }))}"><b>${state.ap}</b><i>${esc(t("ap.label", { n: "" }).trim())}</i></span>
+      </div>
+      <div class="gg-top__right">
+        <div class="gg-resources" role="group" aria-label="${esc(t("resources.aria"))}">
+          <span class="res-chip res-chip--insight" title="${esc(t("resource.insight"))}">${ICONS.insight}<span class="gg-sr">${esc(t("resource.insight"))}</span><b data-resource="insight">${state.insight[active]}</b></span>
+          <span class="res-chip res-chip--clarity" title="${esc(t("resource.clarity"))}">${ICONS.clarity}<span class="gg-sr">${esc(t("resource.clarity"))}</span><b data-resource="clarity">${state.clarity[active]}</b></span>
+          <span class="res-chip res-chip--joy" title="${esc(t("resource.joy"))}">${ICONS.joy}<span class="gg-sr">${esc(t("resource.joy"))}</span><b data-resource="joy">${state.joy[active]}</b></span>
+        </div>
+        <div class="gg-scores" aria-label="${esc(t("score.label"))}">
+          <span class="gg-scores__label">${ICONS.sun}<span>${esc(t("score.label"))}</span></span>
+          ${scoreChips}
+        </div>
+        <button type="button" class="gg-btn gg-btn--ghost gg-btn--new" data-action="new-game" title="${esc(t("header.newGame"))}">${esc(t("header.newGame"))}</button>
+      </div>
+    </header>`;
+  }
+
+  // ---------- Rendering: left column ----------
+  function playersHTML() {
+    const cards = [0, 1].map((p) => `<div class="player-card${p === state.active ? " is-active" : ""}" data-player="${p}" data-active="${p === state.active}">
+      <span class="player-piece" style="--pc:${PLAYER_COLORS[p]}" aria-hidden="true">${ART.pawn(p)}</span>
+      <div class="player-main"><strong>${esc(playerName(p))}</strong><span>${esc(t("players.score", { n: state.blessedness[p] }))}</span></div>
+      <span class="player-status">${esc(t(p === state.active ? "players.active" : "players.waiting"))}</span>
+    </div>`).join("");
+    return `<section class="gg-panel gg-players" data-players aria-label="${esc(t("players.aria"))}">
+      <div class="gg-panel__head"><h2>${esc(t("players.title"))}</h2><span class="gg-panel__kicker">${esc(t("players.order"))}</span></div>
+      <div class="gg-players__list">${cards}</div>
+    </section>`;
+  }
+  function logHTML() {
+    const entries = state.log.length
+      ? state.log.map((entry, index) => `<li class="log-entry${index === 0 ? " is-latest" : ""}"><i class="log-pip" aria-hidden="true"></i><span>${esc(logText(entry))}</span></li>`).join("")
+      : `<li class="log-entry log-entry--empty"><span>${esc(t("log.empty"))}</span></li>`;
+    const stops = state.board ? state.board.stops.length : 5;
+    return `<section class="gg-panel gg-log" data-log-panel>
+      <div class="gg-panel__head"><h2>${esc(t("log.title"))}</h2><button type="button" class="gg-linkbtn" data-action="toggle-rules" aria-haspopup="dialog" aria-expanded="${state.rulesOpen}">${esc(t("rules.trigger"))}</button></div>
+      <ul class="gg-log__list" data-log>${entries}</ul>
+      <div class="gg-log__foot">${ICONS.flag}<span>${esc(t("trail.progress", { n: Math.min(state.targetIndex + 1, stops), total: stops }))}</span><i class="gg-log__foot-line"></i></div>
+    </section>`;
+  }
+
+  // ---------- Rendering: hex board ----------
+  function linkGeometry(edge) {
+    const a = state.board.byId.get(edge.from);
+    const b = state.board.byId.get(edge.to);
+    const ax = a.x, ay = a.y, bx = b.x, by = b.y;
+    const dx = bx - ax, dy = by - ay;
+    const dist = Math.hypot(dx, dy) || 1;
+    const trim = Math.min(40, dist * 0.26);
+    const bxOffset = edge.kind === "sequence" ? 4 : -4;
+    const nx = -dy / dist * bxOffset, ny = dx / dist * bxOffset;
+    const sx = ax + (dx / dist) * trim + nx, sy = ay + (dy / dist) * trim + ny;
+    const ex = bx - (dx / dist) * (trim + 10) + nx, ey = by - (dy / dist) * (trim + 10) + ny;
+    const mx = (sx + ex) / 2 - (dy / dist) * (edge.kind === "sequence" ? 10 : 6), my = (sy + ey) / 2 + (dx / dist) * 6;
+    return { d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}` };
+  }
+  function linksHTML() {
+    const markers = `<defs>
+      <marker id="gg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M0 0 9 5 0 10Z" fill="#f3d79c"/></marker>
+      <marker id="gg-arrow-seq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 9 5 0 10Z" fill="#9fd8d0"/></marker>
+      <filter id="gg-link-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>`;
+    const paths = state.board.edges.map((edge) => {
+      const g = linkGeometry(edge);
+      if (edge.kind === "sequence") {
+        return `<g class="hex-link hex-link--sequence" data-edge-from="${esc(edge.from)}" data-edge-to="${esc(edge.to)}" data-edge-kind="sequence">
+          <path d="${g.d}" fill="none" stroke="#06110f" stroke-opacity=".55" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="${g.d}" fill="none" stroke="#a6ddd5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray=".6 7.2" marker-end="url(#gg-arrow-seq)"/>
+        </g>`;
+      }
+      return `<g class="hex-link hex-link--proof" data-edge-from="${esc(edge.from)}" data-edge-to="${esc(edge.to)}" data-edge-kind="proof">
+        <path d="${g.d}" fill="none" stroke="#06110f" stroke-opacity=".62" stroke-width="7.6" stroke-linecap="round"/>
+        <path class="hex-link__glow" d="${g.d}" fill="none" stroke="#f3cf82" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" filter="url(#gg-link-glow)"/>
+        <path d="${g.d}" fill="none" stroke="#f3d79c" stroke-width="3.1" stroke-linecap="round" stroke-dasharray="1 6.4" marker-end="url(#gg-arrow)"/>
+      </g>`;
+    }).join("");
+    return `<svg class="gg-links" data-hex-links viewBox="0 0 ${VIEW_W} ${VIEW_H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${markers}${paths}</svg>`;
+  }
+  function hexArt(terrain) {
+    return `<svg class="hex-art" viewBox="0 0 180 208" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><use href="#t-${esc(terrain)}"/></svg>`;
+  }
+  function tokenSlot(index, hex, otherHex) {
+    const pos = state.board.byId.get(hex) || state.board.hexes[0];
+    const same = otherHex && otherHex === hex;
+    const offset = same ? (index === 0 ? -16 : 16) : 0;
+    const label = `${playerName(index)} — ${formatRef(BY_ID.get(hex))}`;
+    return `<span class="player-token${same ? " is-shared" : ""}${index === state.active ? " is-active" : ""}" data-player-token="${index}" data-player="${index}" data-node-id="${esc(hex)}" style="left:${((pos.x + offset) / VIEW_W * 100).toFixed(2)}%;top:${((pos.y + 6) / VIEW_H * 100).toFixed(2)}%;--pc:${PLAYER_COLORS[index]}" aria-label="${esc(label)}" title="${esc(label)}">${ART.pawn(index)}</span>`;
+  }
+  function hexBoardHTML() {
+    const board = state.board;
+    const tgt = targetId();
+    const btnHtml = board.hexes.map((hex) => {
+      const selected = state.inspectedId === hex.nodeId;
+      const isTarget = hex.nodeId === tgt && !state.over;
+      const claimedBy = state.claimed[hex.nodeId];
+      const tracedBy = state.traced[hex.nodeId];
+      const hasToken = state.tokens.includes(hex.nodeId);
+      const classes = ["hex", `hex--${hex.terrain}`, hex.flip ? "hex--flip" : "", selected ? "is-inspected" : "", isTarget ? "is-target" : "", tracedBy !== undefined ? "is-traced" : "", state.tokens[state.active] === hex.nodeId ? "is-current" : ""].filter(Boolean).join(" ");
+      const aria = [
+        formatRef(hex.node),
+        t("type." + hex.node.type),
+        t("terrain." + hex.terrain),
+        hex.stopIndex !== null ? t("hex.stop", { n: hex.stopIndex + 1 }) : "",
+        isTarget ? t("hex.target") : "",
+        tracedBy !== undefined ? t("hex.tracedBy", { name: playerName(tracedBy) }) : claimedBy !== undefined ? t("hex.claimedBy", { name: playerName(claimedBy) }) : "",
+        hasToken ? t("players.active") : "",
+      ].filter(Boolean).join(", ");
+      return `<button type="button" class="${classes}" data-hex data-node-id="${esc(hex.nodeId)}" data-part="${hex.node.part}" data-type="${hex.node.type}" data-terrain="${hex.terrain}"${hex.stopIndex !== null ? ` data-stop="${hex.stopIndex + 1}"` : ""} data-target="${isTarget}"${claimedBy !== undefined ? ` data-claimed-by="${claimedBy}"` : ""}${tracedBy !== undefined ? ` data-traced-by="${tracedBy}"` : ""} data-selected="${selected}" aria-label="${esc(aria)}" aria-pressed="${selected}" style="left:${((hex.x - HEX_W / 2) / VIEW_W * 100).toFixed(2)}%;top:${((hex.y - HEX_H / 2) / VIEW_H * 100).toFixed(2)}%;width:${(HEX_W / VIEW_W * 100).toFixed(2)}%;height:${(HEX_H / VIEW_H * 100).toFixed(2)}%">
+        ${hexArt(hex.terrain)}
+      </button>`;
+    }).join("");
+    const labels = board.hexes.map((hex) => {
+      const isTarget = hex.nodeId === tgt && !state.over;
+      const claimedBy = state.claimed[hex.nodeId];
+      const tracedBy = state.traced[hex.nodeId];
+      const badge = hex.stopIndex !== null ? `<span class="hex-badge${isTarget ? " is-target" : ""}${tracedBy !== undefined ? " is-done" : ""}" data-stop-badge="${hex.stopIndex + 1}">${tracedBy !== undefined ? ICONS.check : hex.stopIndex + 1}</span>` : "";
+      const seal = tracedBy !== undefined
+        ? `<span class="hex-seal hex-seal--flag" style="--pc:${PLAYER_BG[tracedBy]}">${ICONS.flag}</span>`
+        : claimedBy !== undefined ? `<span class="hex-seal" style="--pc:${PLAYER_BG[claimedBy]}">${ICONS.star}</span>` : "";
+      return `<div class="hex-label-wrap" data-node-id="${esc(hex.nodeId)}" style="left:${(hex.x / VIEW_W * 100).toFixed(2)}%;top:${((hex.y + 58) / VIEW_H * 100).toFixed(2)}%">
+        <span class="hex-plaque"><i class="type-dot" data-type="${hex.node.type}"></i><span>${esc(formatRef(hex.node))}</span></span>
+        ${badge}${seal}
+      </div>`;
+    }).join("");
+    const tgtHex = board.byId.get(tgt);
+    const ring = tgtHex && !state.over ? `<span class="hex-target-ring" data-target-ring="${esc(tgt)}" aria-hidden="true" style="left:${((tgtHex.x - HEX_W / 2) / VIEW_W * 100).toFixed(2)}%;top:${((tgtHex.y - HEX_H / 2) / VIEW_H * 100).toFixed(2)}%;width:${(HEX_W / VIEW_W * 100).toFixed(2)}%;height:${(HEX_H / VIEW_H * 100).toFixed(2)}%"><svg viewBox="0 0 180 208" aria-hidden="true" focusable="false"><polygon points="90,5 173,53 173,155 90,203 7,155 7,53" fill="none" stroke="#ffe6a8" stroke-width="4.6" stroke-linejoin="round"/></svg></span>` : "";
+    const tokens = tokenSlot(0, state.tokens[0], state.tokens[1]) + tokenSlot(1, state.tokens[1], state.tokens[0]);
+    return `<div class="gg-board" data-hex-board data-trail="${esc(state.trailId)}">
+      <div class="gg-hexes" data-hex-layer>${btnHtml}</div>
+      ${linksHTML()}
+      <div class="gg-hex-labels" aria-hidden="true">${ring}${labels}${tokens}</div>
+    </div>`;
+  }
+  function inspectHTML() {
+    const node = BY_ID.get(state.inspectedId);
+    if (!node) return "";
+    const hint = state.hint ? `<p class="gg-inspect__hint" role="status">${esc(t(state.hint))}</p>` : "";
+    return `<div class="gg-inspect" data-inspect>
+      <span class="inspect-rule" aria-hidden="true"></span>
+      <div class="gg-inspect__main">
+        <span class="gg-inspect__ref"><i class="type-dot" data-type="${node.type}"></i><span data-inspect-ref>${esc(formatRef(node))}</span><em data-inspect-type>${esc(t("type." + node.type))}</em></span>
+        <p class="gg-inspect__text" data-inspect-text><span lang="en" dir="ltr">${esc(node.statement)}</span></p>
+        ${hint}
+      </div>
+      <button type="button" class="gg-btn gg-btn--book" data-action="open-source">${ICONS.book}<span>${esc(t("read.open"))}</span></button>
+    </div>`;
+  }
+  function trailPathHTML() {
+    const board = state.board;
+    return `<ol class="gg-trail-steps" aria-label="${esc(t("trail.label"))}">${board.stops.map((id, index) => {
+      const node = BY_ID.get(id);
+      const done = state.traced[id] !== undefined;
+      const current = index === state.targetIndex && !state.over;
+      return `<li class="gg-trail-step${done ? " is-done" : ""}${current ? " is-current" : ""}" data-trail-stop="${index + 1}" data-state="${done ? "done" : current ? "current" : "upcoming"}"><span>${done ? ICONS.check : index + 1}</span><small>${esc(formatRef(node))}</small></li>`;
+    }).join("")}</ol>`;
+  }
+  function boardPanelHTML() {
+    const tr = trail();
+    return `<section class="gg-panel gg-board-panel" data-board-panel aria-label="${esc(t("board.aria"))}">
+      <div class="gg-board-frame">
+        <div class="gg-board-head">
+          <div class="gg-board-head__title"><span class="gg-eyebrow">${esc(t("trail.label"))}</span><h2 data-trail-title>${esc(tr.title)}</h2></div>
+          ${trailPathHTML()}
+        </div>
+        <div class="gg-board-wrap">
+          ${ART.boardSigil()}
+          ${hexBoardHTML()}
+          ${state.over ? endOverlayHTML() : ""}
+        </div>
+        ${inspectHTML()}
+      </div>
+    </section>`;
+  }
+
+  // ---------- Rendering: right column ----------
+  function dieHTML(index) {
+    const value = state.dice[index];
+    const pipsByValue = {
+      1: [[50, 50]], 2: [[29, 29], [71, 71]], 3: [[26, 26], [50, 50], [74, 74]],
+      4: [[29, 29], [71, 29], [29, 71], [71, 71]], 5: [[26, 26], [74, 26], [50, 50], [26, 74], [74, 74]],
+      6: [[29, 24], [71, 24], [29, 50], [71, 50], [29, 76], [71, 76]],
+    };
+    const pips = value ? (pipsByValue[value] || []).map(([x, y]) => `<i style="left:${x}%;top:${y}%"></i>`).join("") : `<b>?</b>`;
+    const aria = value ? t("dice.die.aria", { n: index + 1, value }) : t("dice.die.unknown", { n: index + 1 });
+    return `<div class="gg-die${value ? " is-rolled" : ""}" data-die="${index}" data-value="${value || 0}" role="img" aria-label="${esc(aria)}">${pips}</div>`;
+  }
+  function diceHTML() {
+    return `<section class="gg-panel gg-dice" data-dice-tray aria-label="${esc(t("dice.title"))}">
+      <div class="gg-panel__head"><h2>${esc(t("dice.title"))}</h2><span class="gg-panel__kicker">Fortune</span></div>
+      <div class="gg-dice__tray">${dieHTML(0)}${dieHTML(1)}</div>
+      <p class="gg-dice__status" data-dice-status>${esc(state.rolled ? t("dice.rolled", { ap: state.ap }) : t("dice.prompt"))}</p>
+    </section>`;
+  }
+  function exchangeHTML() {
+    const a = state.active;
+    const canStudy = !state.over && state.insight[a] >= 2 && state.hands[a].length < HAND_LIMIT;
+    const canMeditate = !state.over && state.clarity[a] >= 2;
+    const canReflect = !state.over && state.joy[a] >= 2;
+    const item = (action, key, costKey, gainKey, enabled, icon) => `<button type="button" class="gg-exchange__btn" data-action="${action}" ${enabled ? "" : "disabled"}>
+      <span class="exchange-glyph" aria-hidden="true">${icon}</span>
+      <span class="exchange-body"><span class="gg-exchange__name">${esc(t(key))}</span><span class="gg-exchange__flow"><span class="gg-cost">${esc(t(costKey))}</span><span class="gg-arrow">→</span><span class="gg-gain">${esc(t(gainKey))}</span></span></span>
+    </button>`;
+    return `<section class="gg-panel gg-exchange" data-exchange aria-label="${esc(t("exchange.aria"))}">
+      <div class="gg-panel__head"><h2>${esc(t("exchange.title"))}</h2></div>
+      <div class="gg-exchange__list">
+        ${item("exchange-study", "exchange.study", "exchange.study.cost", "exchange.study.gain", canStudy, ICONS.scroll)}
+        ${item("exchange-meditate", "exchange.meditate", "exchange.meditate.cost", "exchange.meditate.gain", canMeditate, ICONS.clarity)}
+        ${item("exchange-reflect", "exchange.reflect", "exchange.reflect.cost", "exchange.reflect.gain", canReflect, ICONS.joy)}
+      </div>
+    </section>`;
+  }
+  function objectiveHTML() {
+    const tr = trail();
+    const tgt = BY_ID.get(targetId());
+    const done = state.targetIndex;
+    const total = state.board.stops.length;
+    const options = window.PREVIEW_DATA.trails;
+    return `<section class="gg-panel gg-objective" data-objective aria-label="${esc(t("objective.deck"))}">
+      <div class="gg-panel__head"><h2>${esc(t("objective.title"))}</h2><span class="gg-panel__badge">${ICONS.scroll}</span></div>
+      <div class="gg-objective__card">
+        <span class="gg-objective__kicker">${esc(t("objective.trail"))}</span>
+        <strong>${esc(tr.title)}</strong>
+        <span class="gg-objective__progress" data-trail-progress>${esc(t("trail.progress", { n: Math.min(done + 1, total), total }))}</span>
+        <span class="gg-objective__rule" aria-hidden="true"></span>
+        <div class="gg-objective__next"><span>${esc(t("objective.next"))}</span><b data-trail-target data-type="${esc(tgt.type)}">${esc(formatRef(tgt))}</b><small data-type="${esc(tgt.type)}">${esc(t("type." + tgt.type))}</small></div>
+        <p class="gg-objective__reward">${esc(t("trail.reward")).replace("1 card", "1&nbsp;card")}</p>
+        <div class="gg-objective__bar" aria-hidden="true">${state.board.stops.map((id, i) => `<i class="${i < done ? "is-done" : i === done && !state.over ? "is-current" : ""}"></i>`).join("")}</div>
+      </div>
+      <label class="gg-trail-select"><span>${esc(t("trail.choose"))}</span>
+        <select data-trail-select aria-label="${esc(t("trail.choose"))}">${options.map((item) => `<option value="${esc(item.id)}"${item.id === state.trailId ? " selected" : ""}>${esc(item.title)}</option>`).join("")}</select>
+      </label>
+      <figure class="gg-objective__quote">
+        <blockquote>“The order and connection of ideas is the same as the order and connection of things.”</blockquote>
+        <figcaption>Ethics II, Proposition VII</figcaption>
+      </figure>
+    </section>`;
+  }
+
+  // ---------- Rendering: bottom dock ----------
+  function actionsHTML() {
+    const o = state.over;
+    const hexId = state.tokens[state.active];
+    const tgt = targetId();
+    const canClaim = !o && state.rolled && state.ap >= 1 && state.claimed[hexId] === undefined && state.traced[hexId] === undefined && hexId !== tgt;
+    const canTrace = !o && state.rolled && state.ap >= 2 && hexId === tgt && state.traced[hexId] === undefined;
+    return `<div class="gg-actions" data-actions role="group" aria-label="${esc(t("actions.aria"))}">
+      <button type="button" class="gg-btn gg-btn--roll" data-action="roll" ${!o && !state.rolled ? "" : "disabled"} title="${esc(t("action.roll.title"))}">${ICONS.die}<span>${esc(t("action.roll"))}</span></button>
+      <button type="button" class="gg-btn gg-btn--claim" data-action="claim" ${canClaim ? "" : "disabled"} title="${esc(t("action.claim.title"))}">${esc(t("action.claim"))}</button>
+      <button type="button" class="gg-btn gg-btn--trace" data-action="trace" ${canTrace ? "" : "disabled"} title="${esc(t("action.trace.title"))}">${ICONS.star}<span>${esc(t("action.trace"))}</span></button>
+      <button type="button" class="gg-btn gg-btn--end" data-action="end-turn" ${o ? "disabled" : ""} title="${esc(t("action.end.title"))}">${esc(t("action.end"))}</button>
+      <span class="gg-actions__hand" aria-hidden="true"><i></i><span data-hand-owner>${esc(playerName(state.active))}'s hand</span><i></i></span>
+    </div>`;
+  }
+  function handHTML() {
+    const cards = state.hands[state.active];
+    const active = state.active;
+    const list = cards.length ? cards.map((card) => {
+      const def = CARD_DEFS[card.cardId];
+      const name = cardName(card.cardId);
+      const affordable = !state.over && state.insight[active] >= def.cost;
+      const costText = def.cost ? t("hand.cost", { n: def.cost }) : t("hand.free");
+      const playAria = t("hand.play.aria", { card: name });
+      return `<article class="game-card game-card--${def.type}" data-card-id="${esc(card.cardId)}" data-instance="${card.uid}">
+        <div class="game-card__top"><span class="game-card__ribbon"><i class="type-dot" data-type="${def.type}"></i><span>${esc(t("hand.type." + def.type))}</span></span></div>
+        <div class="game-card__art">${ART.cardArt(card.cardId)}<span class="game-card__cost${def.cost ? "" : " is-free"}" aria-label="${esc(def.cost ? t("hand.costAria", { n: def.cost }) : t("hand.free"))}">${def.cost ? def.cost : "0"}</span></div>
+        <h3>${esc(name)}</h3>
+        <p>${esc(cardDesc(card.cardId))}</p>
+        <div class="game-card__foot"><small>${esc(costText)}</small><button type="button" class="gg-btn gg-btn--play" data-action="play-card" data-card-uid="${card.uid}" aria-label="${esc(playAria)}" ${affordable ? "" : "disabled"}>${esc(t("hand.play"))}</button></div>
+      </article>`;
+    }).join("") : `<p class="gg-hand__empty">${esc(t("hand.empty"))}</p>`;
+    return `<section class="gg-hand" data-hand aria-label="${esc(t("hand.aria"))}">
+      <h2 class="gg-sr">${esc(t("hand.title"))} — ${esc(playerName(active))}</h2>
+      <div class="gg-hand__cards${cards.length === 1 ? " is-single" : ""}">${list}</div>
+    </section>`;
+  }
+
+  // ---------- Rendering: source folio, dialogs, result ----------
+  function sourceHTML(item) {
+    const sections = item.sections || [];
+    const parts = [];
+    for (let index = 0; index < sections.length; index++) {
+      const section = sections[index];
+      const label = COPY["section." + section.kind] || section.label || section.kind;
+      const body = (section.segments || []).map((seg) => {
+        if (typeof seg === "string") return esc(seg);
+        const target = BY_ID.get(seg.target);
+        if (!target) return esc(seg.text);
+        return `<button type="button" class="cite" data-cite-target="${esc(target.id)}" aria-label="${esc(`${seg.text} — ${formatHeading(target)}`)}">${esc(seg.text)}</button>`;
+      }).join("");
+      parts.push(`<section class="source-section" data-section-kind="${esc(section.kind)}">${label ? `<h3>${esc(label)}</h3>` : ""}<p class="source-body${index === 0 && section.kind === "statement" ? " source-body--statement" : ""}" lang="en" dir="ltr">${body}</p></section>`);
+    }
+    if (item.footnotes && item.footnotes.length) {
+      const notes = item.footnotes.map((note) => `<p class="source-body footnote" lang="en" dir="ltr"><sup>[${esc(note.marker)}]</sup> ${(note.segments || []).map((seg) => (typeof seg === "string" ? esc(seg) : esc(seg.text))).join("")}</p>`).join("");
+      parts.push(`<section class="source-section footnotes"><h3>${esc(t("section.footnotes"))}</h3>${notes}</section>`);
+    }
+    return parts.join("");
+  }
+  function mentionsFor(focusId) {
+    const list = [];
+    const seen = new Set();
+    for (const mention of MENTIONS_OUT.get(focusId) || []) {
+      const key = `${mention.to}:outgoing`;
+      if (seen.has(key) || !BY_ID.has(mention.to)) continue;
+      seen.add(key);
+      list.push({ item: BY_ID.get(mention.to), direction: "outgoing", evidence: [...new Set(mention.evidence || [])] });
+    }
+    for (const mention of MENTIONS_IN.get(focusId) || []) {
+      const key = `${mention.from}:incoming`;
+      if (seen.has(key) || !BY_ID.has(mention.from)) continue;
+      seen.add(key);
+      list.push({ item: BY_ID.get(mention.from), direction: "incoming", evidence: [...new Set(mention.evidence || [])] });
+    }
+    return list.sort((a, b) => compareNodes(a.item, b.item));
+  }
+  function connectionEntryHTML({ item, kind, direction, evidence }) {
+    const kindLabel = kind === "mention"
+      ? `${t("connection.kind.mention")} · ${t(direction === "incoming" ? "connection.mention.incoming" : "connection.mention.outgoing")}`
+      : t(kind === "proof" ? "connection.kind.proof" : "connection.kind.sequence");
+    return `<li><button type="button" class="conn-entry" data-node-id="${esc(item.id)}">
+      <span class="conn-ref"><i class="type-dot" data-type="${item.type}"></i>${esc(formatRef(item))}</span>
+      <span class="conn-label">${esc(printedLabel(item))}</span>
+      <span class="conn-kind">${esc(kindLabel)}</span>
+      ${evidence && evidence.length ? `<span class="conn-evidence">${esc(evidence.map(evidenceLabel).join(", "))}</span>` : ""}
+    </button></li>`;
+  }
+  function connectionsHTML(focusId) {
+    const depends = (INCOMING.get(focusId) || []).map((e) => ({ item: BY_ID.get(e.source), kind: e.kind, evidence: e.evidence || [] })).filter((x) => x.item).sort((a, b) => compareNodes(a.item, b.item) || a.kind.localeCompare(b.kind));
+    const leads = (OUTGOING.get(focusId) || []).map((e) => ({ item: BY_ID.get(e.target), kind: e.kind, evidence: e.evidence || [] })).filter((x) => x.item).sort((a, b) => compareNodes(a.item, b.item) || a.kind.localeCompare(b.kind));
+    const mentions = mentionsFor(focusId).map((m) => ({ ...m, kind: "mention" }));
+    const groups = [
+      { key: "dependsOn", title: t("connections.dependsOn"), empty: t("connections.dependsOn.empty"), entries: depends },
+      { key: "leadsTo", title: t("connections.leadsTo"), empty: t("connections.leadsTo.empty"), entries: leads },
+      { key: "mentioned", title: t("connections.mentioned"), empty: t("connections.mentioned.empty"), entries: mentions },
+    ];
+    return groups.map((group) => `<section class="conn-group" data-group="${group.key}" aria-label="${esc(group.title)}"><h3>${esc(group.title)} <span class="conn-count">${group.entries.length}</span></h3>${group.entries.length ? `<ul class="conn-list">${group.entries.map(connectionEntryHTML).join("")}</ul>` : `<p class="conn-empty">${esc(group.empty)}</p>`}</section>`).join("");
+  }
+  function drawerHTML() {
+    if (!state.readingOpen) return "";
+    const item = BY_ID.get(state.inspectedId);
+    if (!item) return "";
+    return `<div class="gg-drawer-scrim" data-action="close-source"></div>
+      <aside class="gg-drawer" id="reading-panel" data-reading-panel data-open="true" role="complementary" aria-label="${esc(t("reading.aria"))}">
+        <header class="gg-drawer__head">
+          <div><span class="gg-drawer__kicker">${esc(t("reading.aria"))}</span><p class="gg-drawer__refs"><span class="reading-ref" data-part="${item.part}"><i class="type-dot" data-type="${item.type}"></i>${esc(formatRef(item))}</span><span class="reading-type" data-type="${item.type}"><i class="type-dot" data-type="${item.type}"></i>${esc(t("type." + item.type))}</span></p></div>
+          <button type="button" class="gg-btn gg-btn--close" data-action="close-source" aria-label="${esc(t("read.close"))}">${ICONS.close}<span>${esc(t("read.close"))}</span></button>
+        </header>
+        <div class="gg-drawer__scroll">
+          <h2 tabindex="-1">${esc(formatHeading(item))}</h2>
+          <p class="gg-drawer__part">${esc(PART_EN[item.part] || "")}</p>
+          <p class="source-notice">${esc(t("reading.source.notice"))}</p>
+          ${sourceHTML(item)}
+          <div class="gg-drawer__connections">${connectionsHTML(item.id)}</div>
+        </div>
+      </aside>`;
+  }
+  function rulesHTML() {
+    if (!state.rulesOpen) return "";
+    return `<div class="gg-modal-scrim" data-action="close-rules"></div>
+      <section class="gg-modal" data-rules role="dialog" aria-modal="true" aria-labelledby="gg-rules-title">
+        <div class="gg-modal__head"><span class="gg-eyebrow">Garden of Reasons</span><button type="button" class="gg-btn gg-btn--close" data-action="close-rules" aria-label="${esc(t("rules.close"))}">${ICONS.close}</button></div>
+        <h2 id="gg-rules-title">${esc(t("rules.title"))}</h2>
+        <ol class="gg-rules">${["rules.step1", "rules.step2", "rules.step3", "rules.step4"].map((k) => `<li><span>${esc(t(k))}</span></li>`).join("")}</ol>
+        <button type="button" class="gg-btn gg-btn--gold" data-action="close-rules">${esc(t("rules.close"))}</button>
+      </section>`;
+  }
+  function endOverlayHTML() {
+    const w = state.winner;
+    const lead = w === "tie" ? t("end.tie", { score: state.blessedness[0] }) : t("end.winner", { name: playerName(w), score: state.blessedness[w] });
+    const rows = [0, 1].map((p) => `<div class="gg-end__row${w === p ? " is-winner" : ""}" data-end-score="${p}"><span class="player-piece" aria-hidden="true">${ART.pawn(p)}</span><strong>${esc(playerName(p))}</strong><span class="gg-end__score">${ICONS.sun}${state.blessedness[p]}</span><small>${esc(t("resource.insight"))} ${state.insight[p]} · ${esc(t("resource.clarity"))} ${state.clarity[p]} · ${esc(t("resource.joy"))} ${state.joy[p]}</small></div>`).join("");
+    return `<div class="gg-end" data-end-overlay role="dialog" aria-modal="true" aria-labelledby="gg-end-title">
+      <div class="gg-end__card">
+        <span class="gg-end__burst" aria-hidden="true">${ICONS.sun}</span>
+        <p class="gg-eyebrow">The final proof</p>
+        <h2 id="gg-end-title" data-end-title>${esc(t("end.title"))}</h2>
+        <p class="gg-end__sub">${esc(t("end.subtitle"))}</p>
+        <p class="gg-end__winner" data-end-winner>${esc(lead)}</p>
+        <div class="gg-end__scores">${rows}</div>
+        <button type="button" class="gg-btn gg-btn--gold gg-btn--again" data-action="play-again">${esc(t("end.again"))}</button>
+      </div>
+    </div>`;
+  }
+
+  // ---------- Full render ----------
+  function render() {
+    document.documentElement.lang = "en";
+    document.documentElement.dir = "ltr";
+    document.title = t("doc.title");
+    app.dataset.trail = state.trailId;
+    app.dataset.activePlayer = String(state.active);
+    app.dataset.over = String(state.over);
+    app.dataset.motion = state.motion;
+    app.innerHTML = `${ART.terrainSprite()}<div class="gg-shell">
+      ${topbarHTML()}
+      <div class="gg-grid">
+        <aside class="gg-col gg-col--left">${playersHTML()}${logHTML()}</aside>
+        <main class="gg-col gg-col--center">
+          ${boardPanelHTML()}
+          <section class="gg-dock">${actionsHTML()}${handHTML()}</section>
+        </main>
+        <aside class="gg-col gg-col--right">${diceHTML()}${exchangeHTML()}${objectiveHTML()}</aside>
+      </div>
+      ${rulesHTML()}${drawerHTML()}
+    </div>`;
+    if (state.focusAfter) {
+      const selector = state.focusAfter;
+      state.focusAfter = null;
+      requestAnimationFrame(() => { const el = app.querySelector(selector); if (el && !el.disabled) el.focus({ preventScroll: true }); });
+    }
+  }
+
+  // ---------- Game actions ----------
+  function rollDice() {
+    if (state.over || state.rolled) return;
+    const d1 = Math.floor(Math.random() * 6) + 1;
+    const d2 = Math.floor(Math.random() * 6) + 1;
+    state.dice = [d1, d2];
+    state.rolled = true;
+    state.ap += d1 + d2;
+    state.hint = "";
+    addLog("log.roll", { name: { player: state.active }, a: d1, b: d2, ap: d1 + d2 });
+  }
+  function clickHex(id) {
+    if (!BY_ID.has(id)) return;
+    state.inspectedId = id;
+    state.hint = "";
+    if (state.over) return;
+    const active = state.active;
+    const current = state.tokens[active];
+    if (id !== current && adjacent(current, id)) {
+      if (!state.rolled) { state.hint = "log.rollFirst"; return; }
+      if (state.ap < 1) { state.hint = "log.noActions"; return; }
+      state.ap -= 1;
+      state.tokens[active] = id;
+      addLog("log.move", { name: { player: active }, ref: { node: id } });
+    }
+  }
+  function claimHex() {
+    if (state.over) return;
+    const active = state.active;
+    const hexId = state.tokens[active];
+    if (!state.rolled || state.ap < 1 || state.claimed[hexId] !== undefined || state.traced[hexId] !== undefined || hexId === targetId()) {
+      state.hint = "log.claimBlocked";
+      return;
+    }
+    state.ap -= 1;
+    state.insight[active] += 1;
+    state.blessedness[active] += 1;
+    state.claimed[hexId] = active;
+    addLog("log.claim", { name: { player: active }, ref: { node: hexId } });
+  }
+  function traceProof() {
+    if (state.over) return;
+    const active = state.active;
+    const tgt = targetId();
+    if (!state.rolled || state.ap < 2 || state.tokens[active] !== tgt || state.traced[tgt] !== undefined) {
+      state.hint = "log.traceBlocked";
+      return;
+    }
+    state.ap -= 2;
+    state.traced[tgt] = active;
+    state.blessedness[active] += 3;
+    state.clarity[active] += 1;
+    state.joy[active] += 1;
+    drawCard(active);
+    addLog("log.trace", { name: { player: active }, ref: { node: tgt } });
+    const total = state.board.stops.length;
+    if (state.targetIndex >= total - 1) {
+      state.over = true;
+      if (state.blessedness[0] > state.blessedness[1]) state.winner = 0;
+      else if (state.blessedness[1] > state.blessedness[0]) state.winner = 1;
+      else state.winner = "tie";
+      state.hint = "";
+      addLog("log.trailComplete", { name: { player: active } });
+      state.focusAfter = '[data-action="play-again"]';
+    } else {
+      state.targetIndex += 1;
+      state.hint = "";
+    }
+  }
+  function playCard(uid) {
+    if (state.over) return;
+    const active = state.active;
+    const index = state.hands[active].findIndex((c) => c.uid === Number(uid));
+    if (index < 0) return;
+    const card = state.hands[active][index];
+    const def = CARD_DEFS[card.cardId];
+    if (state.insight[active] < def.cost) {
+      addLog("log.cardNoInsight");
+      return;
+    }
+    state.insight[active] -= def.cost;
+    state.hands[active].splice(index, 1);
+    state.discard.push(card.cardId);
+    addLog("log.cardPlayed", { name: { player: active }, card: card.cardId });
+    if (def.effect === "ap") state.ap += 2;
+    else if (def.effect === "draw") drawCard(active);
+    else if (def.effect === "insight") state.insight[active] += 2;
+    else if (def.effect === "blessedness") state.blessedness[active] += 2;
+    else if (def.effect === "joy") state.joy[active] += 1;
+    addLog(def.log);
+  }
+  function endTurn() {
+    if (state.over) return;
+    const active = state.active;
+    addLog("log.endTurn", { name: { player: active } });
+    state.active = 1 - active;
+    if (state.active === 0) state.round += 1;
+    state.rolled = false;
+    state.dice = [0, 0];
+    state.ap = 0;
+    state.hint = "";
+    addLog("log.turn", { name: { player: state.active } });
+  }
+  function exchange(kind) {
+    if (state.over) return;
+    const a = state.active;
+    if (kind === "study") {
+      if (state.insight[a] < 2 || state.hands[a].length >= HAND_LIMIT) { addLog("log.exchangeBlocked"); return; }
+      state.insight[a] -= 2;
+      drawCard(a);
+      addLog("log.exchangeStudy", { name: { player: a } });
+    } else if (kind === "meditate") {
+      if (state.clarity[a] < 2) { addLog("log.exchangeBlocked"); return; }
+      state.clarity[a] -= 2;
+      state.ap += 2;
+      addLog("log.exchangeMeditate", { name: { player: a } });
+    } else if (kind === "reflect") {
+      if (state.joy[a] < 2) { addLog("log.exchangeBlocked"); return; }
+      state.joy[a] -= 2;
+      state.blessedness[a] += 1;
+      addLog("log.exchangeReflect", { name: { player: a } });
+    }
+  }
+  function openSource() {
+    state.readingOpen = true;
+    state.focusAfter = '[data-reading-panel] [data-action="close-source"]';
+  }
+  function closeSource() {
+    state.readingOpen = false;
+    state.focusAfter = '[data-action="open-source"]';
+  }
+  function inspectNode(id) {
+    if (!BY_ID.has(id)) return;
+    state.inspectedId = id;
+    if (state.readingOpen) state.focusAfter = '[data-reading-panel] h2';
+  }
+
+  // ---------- Events ----------
+  app.addEventListener("click", (event) => {
+    const target = event.target;
+    const actionEl = target.closest("[data-action]");
+    if (actionEl && !actionEl.disabled) {
+      const action = actionEl.dataset.action;
+      if (action === "new-game") { newGame(state.trailId); state.focusAfter = '[data-action="roll"]'; render(); return; }
+      if (action === "roll") { rollDice(); render(); return; }
+      if (action === "claim") { claimHex(); render(); return; }
+      if (action === "trace") { traceProof(); render(); return; }
+      if (action === "end-turn") { endTurn(); render(); return; }
+      if (action === "play-card") { playCard(actionEl.dataset.cardUid); render(); return; }
+      if (action === "exchange-study") { exchange("study"); render(); return; }
+      if (action === "exchange-meditate") { exchange("meditate"); render(); return; }
+      if (action === "exchange-reflect") { exchange("reflect"); render(); return; }
+      if (action === "open-source") { openSource(); render(); return; }
+      if (action === "close-source") { closeSource(); render(); return; }
+      if (action === "toggle-rules") { state.rulesOpen = true; state.focusAfter = '[data-rules] [data-action="close-rules"]'; render(); return; }
+      if (action === "close-rules") { state.rulesOpen = false; state.focusAfter = '[data-action="toggle-rules"]'; render(); return; }
+      if (action === "play-again") { newGame(state.trailId); state.focusAfter = '[data-action="roll"]'; render(); return; }
+    }
+    const cite = target.closest(".cite");
+    if (cite) { inspectNode(cite.dataset.citeTarget); render(); return; }
+    const conn = target.closest(".conn-entry");
+    if (conn) { inspectNode(conn.dataset.nodeId); render(); return; }
+    const hexBtn = target.closest(".hex");
+    if (hexBtn) { clickHex(hexBtn.dataset.nodeId); render(); return; }
+  });
+  app.addEventListener("change", (event) => {
+    const select = event.target.closest("[data-trail-select]");
+    if (!select) return;
+    newGame(select.value);
+    state.focusAfter = '[data-action="roll"]';
+    syncURL();
+    render();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (state.rulesOpen) { state.rulesOpen = false; state.focusAfter = '[data-action="toggle-rules"]'; render(); return; }
+    if (state.readingOpen) { closeSource(); render(); }
+  });
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function updateMotion() {
+    state.motion = reducedMotion.matches ? "static" : "running";
+    app.dataset.motion = state.motion;
+  }
+  reducedMotion.addEventListener("change", updateMotion);
+
+  // ---------- Start ----------
+  updateMotion();
+  newGame(initialTrail);
+  syncURL();
+  render();
+})();
