@@ -80,12 +80,15 @@ The curated metadata lives in [`src/data/trails.json`](src/data/trails.json) as 
 
 [`design/ui-previews/index.html`](design/ui-previews/index.html) is a gallery of design prototypes that open directly from disk, with no build step. They are not part of the production site.
 
-`garden-world.html` shows the Garden of Reasons as a 3D board on a floating island, using the real corpus. Choose a stone to make it the hub, hover or focus one to trace its paths, and use the camera bar for Part filters, depth, tilt, zoom, **Fit world**, and **Reset view**. Add `?lang=he` for Hebrew or `?node=I-P11` to start elsewhere. A live language switch is not built yet.
+`garden-world.html` shows the Garden of Reasons as an alpine climb, using the real corpus. The backdrop is a local, color-graded CC0 photograph of the Iceline Trail by Alex Shutin, with mist, light, and weather layers. Each item is a compact cairn waypoint showing its reference, type, and state. The focused item is your camp: prerequisites sit lower on the route and dependents higher. Glowing climbing ropes are proofs and stepping stones are sequences.
 
-- The reading folio shows the focused item's Elwes text with clickable citations, then **Depends on**, **Leads to**, and **Mentioned in notes**. The focus stone wears a **You are here** token.
+- Choose a waypoint to make it the camp, or hover or focus one to trace its routes. The camera bar has Part filters, depth, **Climb view** / **Ridge map**, zoom, **Fit world**, and **Reset view**.
+- The reading folio shows the focused item's Elwes text with clickable citations, then **Depends on**, **Leads to**, and **Mentioned in notes**. The camp wears a **You are here** token.
 - **Back**, **Level up**, and **Forward** move through your stops, and **Recent path** shows up to eight of them. Unlike browser history, a new move after **Back** is inserted after the current stop and keeps the later ones, so **Forward** can still reach them.
-- The **Garden entrance** card starts the featured trail, lists **Other trails**, and opens **How to move**. A trail shows numbered stepping stones with its prompt, **Previous**, and **Next**; after the last stop choose **Explore freely**. Choosing an item any other way leaves the trail.
-- Below 1024px, **World** and **Text** are separate tabs. Choosing a stone, recent stop, prerequisite, citation, or connection, or using **Back** or **Forward**, opens **Text**; trail controls stay in **World**.
+- The **Trailhead** card starts the featured trail, lists **Other trails**, and opens **How to move**. A trail shows numbered stepping stones with its prompt, **Previous**, and **Next**; after the last stop choose **Explore freely**. Choosing an item any other way leaves the trail.
+- Below 1024px, **World** and **Text** are separate tabs. Choosing a waypoint, recent stop, prerequisite, citation, or connection, or using **Back** or **Forward**, opens **Text**; trail controls stay in **World**.
+- The **English** / **עברית** switch changes language in place, mirroring the route and keeping your camp, filters, camera, trail, and recent path. `?lang=he` and `?node=I-P11` set the starting view.
+- Ambient motion pauses when the page is hidden or a narrow screen shows **Text**, and stops under the reduced-motion preference.
 
 ## Commands
 

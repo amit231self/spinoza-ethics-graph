@@ -41,34 +41,38 @@
       "brand.title": "Ethica",
       "world.badge": "The Spinoza Ethica learning game",
       "world.title": "Garden of Reasons",
-      "world.motto": "Follow a proof. Walk the garden.",
+      "world.motto": "Follow a proof. Climb the mountain.",
+      "language.group": "Language",
+      "language.english": "English",
+      "language.hebrew": "עברית",
       "world.readerLink": "Reader preview ↗",
       "skip.reading": "Skip to reading panel",
       "tabs.list": "Explorer panes",
       "tabs.world": "World",
       "tabs.text": "Text",
-      "world.stage.aria": "Garden game board",
+      "world.stage.aria": "Mountain climbing board",
       "world.legend.types": "Item types",
-      "world.legend.links": "Path types",
-      "world.legend.proof": "Proof stem",
+      "world.legend.links": "Route types",
+      "world.legend.proof": "Proof rope",
       "world.legend.sequence": "Sequence stones",
       "world.inFocus": "In focus",
       "world.previous": "Previous",
-      "world.role.focus": "focused stone",
-      "world.role.up": "prerequisite stone",
-      "world.role.down": "dependent stone",
-      "world.role.previous": "previous stone",
-      "world.empty.up": "No prerequisites on this side",
-      "world.empty.down": "No dependents on this side yet",
+      "world.role.focus": "camp waypoint",
+      "world.role.up": "lower waypoint",
+      "world.role.down": "higher waypoint",
+      "world.role.previous": "previous waypoint",
+      "world.empty.up": "No lower waypoints on this side",
+      "world.empty.down": "No higher waypoints on this side yet",
       "world.camera.group": "Camera",
-      "world.camera.tilted": "Garden tilt",
-      "world.camera.overhead": "Overhead",
-      "world.camera.toggle.aria": "Switch camera tilt",
+      "world.camera.tilted": "Climb view",
+      "world.camera.overhead": "Ridge map",
+      "world.camera.toggle.aria": "Switch camera view",
       "world.camera.zoomIn": "Zoom in",
       "world.camera.zoomOut": "Zoom out",
       "world.camera.fit": "Fit world",
       "world.camera.reset": "Reset view",
-      "world.camera.hint": "Drag the world to pan. Hover a stone to trace its paths. Use the controls to tilt or zoom.",
+      "world.camera.hint": "Drag the mountain to pan. Hover a cairn to trace its route. Use the controls to switch views or zoom.",
+      "world.motion.note": "The garden rests when reduced motion is on.",
       "filters.aria": "Part filters",
       "filters.label": "Show Parts",
       "filters.part": "Part {p}",
@@ -113,20 +117,20 @@
       "evidence.another-proof": "Another proof",
       "evidence.corollary": "Corollary",
       "world.youAreHere": "You are here",
-      "start.kicker": "Garden entrance",
+      "start.kicker": "Trailhead",
       "start.cta": "Start the trail",
       "start.cta.aria": "Start {title}",
       "start.other": "Other trails",
       "start.other.hide": "Hide other trails",
-      "start.hint": "Pick a trail to begin, or choose any standing stone.",
+      "start.hint": "Pick a trail to begin, or choose any waypoint on the mountain.",
       "guide.trigger": "How to move",
       "guide.title": "How to move",
-      "guide.step1": "Start at the Garden entrance: pick a guided trail, or choose any standing stone in the world.",
-      "guide.step2": "Choose a stone to make it the hub. Its prerequisites stand on the root side and its dependents on the canopy side, and the reading folio opens the source.",
-      "guide.step3": "Hover or focus a stone to light its paths. A glowing stem is a proof; stepping stones are a sequence.",
-      "guide.step4": "Drag the world to pan, use the camera controls to zoom or tilt it, and choose Fit world to bring every stone back into view.",
-      "guide.step5": "Move with Back, Level up, and Forward. Level up goes to a prerequisite the current stone rests on, and Recent path shows where you have been.",
-      "guide.step6": "On a phone, choosing a stone opens the Text tab; choose World to return to the garden.",
+      "guide.step1": "Start at the trailhead: pick a guided trail, or choose any waypoint on the mountain.",
+      "guide.step2": "Choose a waypoint to make it your camp. Lower waypoints rest below it and higher waypoints climb above it, while the reading folio opens the source.",
+      "guide.step3": "Hover or focus a waypoint to light its route. A glowing rope is a proof; stepping stones mark a sequence.",
+      "guide.step4": "Drag the mountain to pan, use the camera controls to switch views or zoom, and choose Fit world to bring every waypoint back into view.",
+      "guide.step5": "Move with Back, Level up, and Forward. Level up jumps to a waypoint the current one rests on, and Recent path shows where you have been.",
+      "guide.step6": "On a phone, choosing a waypoint opens the Text tab; choose World to return to the mountain.",
       "trail.progress": "Step {n} of {total}",
       "trail.complete": "Trail complete.",
       "trail.previous": "Previous",
@@ -164,34 +168,38 @@
       "brand.title": "אתיקה",
       "world.badge": "משחק הלימוד של אתיקת שפינוזה",
       "world.title": "גן הסיבות",
-      "world.motto": "עקבו אחר ההוכחה. צעדו בגן.",
+      "world.motto": "עקבו אחר ההוכחה. טפסו על ההר.",
+      "language.group": "שפה",
+      "language.english": "English",
+      "language.hebrew": "עברית",
       "world.readerLink": "תצוגת קורא ↗",
       "skip.reading": "דלג לחלונית הקריאה",
       "tabs.list": "חלוניות התצוגה",
       "tabs.world": "עולם",
       "tabs.text": "טקסט",
-      "world.stage.aria": "לוח המשחק בגן",
+      "world.stage.aria": "לוח הטיפוס בהר",
       "world.legend.types": "סוגי פריטים",
-      "world.legend.links": "סוגי שבילים",
-      "world.legend.proof": "גבעול הוכחה",
+      "world.legend.links": "סוגי מסלולים",
+      "world.legend.proof": "חבל הוכחה",
       "world.legend.sequence": "אבני רצף",
       "world.inFocus": "במוקד",
       "world.previous": "הקודם",
-      "world.role.focus": "האבן במוקד",
-      "world.role.up": "אבן מוקדמת",
-      "world.role.down": "אבן שתלויה בה",
-      "world.role.previous": "האבן הקודמת",
-      "world.empty.up": "אין פריטים מוקדמים בצד הזה",
-      "world.empty.down": "אין עדיין פריטים שתלויים בצד הזה",
+      "world.role.focus": "נקודת הציון במוקד",
+      "world.role.up": "נקודת ציון נמוכה",
+      "world.role.down": "נקודת ציון גבוהה",
+      "world.role.previous": "נקודת הציון הקודמת",
+      "world.empty.up": "אין נקודות ציון נמוכות בצד הזה",
+      "world.empty.down": "אין עדיין נקודות ציון גבוהות בצד הזה",
       "world.camera.group": "מצלמה",
-      "world.camera.tilted": "זווית גן",
-      "world.camera.overhead": "מלמעלה",
-      "world.camera.toggle.aria": "החלפת זווית המצלמה",
+      "world.camera.tilted": "תצוגת טיפוס",
+      "world.camera.overhead": "מפת הרכס",
+      "world.camera.toggle.aria": "החלפת תצוגת המצלמה",
       "world.camera.zoomIn": "זום פנימה",
       "world.camera.zoomOut": "זום החוצה",
       "world.camera.fit": "התאם עולם",
       "world.camera.reset": "אפס תצוגה",
-      "world.camera.hint": "גררו את העולם להזזה. רחפו מעל אבן כדי לעקוב אחר השבילים שלה. השתמשו בפקדים להטיה או לזום.",
+      "world.camera.hint": "גררו את ההר להזזה. רחפו מעל אבן סימון כדי לעקוב אחר המסלול שלה. השתמשו בפקדים להחלפת תצוגה או לזום.",
+      "world.motion.note": "הגן נח כשהתנועה מופחתת.",
       "filters.aria": "סינון לפי חלקים",
       "filters.label": "הצג חלקים",
       "filters.part": "חלק {p}",
@@ -236,20 +244,20 @@
       "evidence.another-proof": "הוכחה נוספת",
       "evidence.corollary": "מסקנה",
       "world.youAreHere": "אתם כאן",
-      "start.kicker": "כניסה לגן",
+      "start.kicker": "ראש השביל",
       "start.cta": "התחל במסלול",
       "start.cta.aria": "התחל את {title}",
       "start.other": "מסלולים אחרים",
       "start.other.hide": "הסתר מסלולים אחרים",
-      "start.hint": "בחרו מסלול כדי להתחיל, או בחרו אבן עומדת כלשהי.",
+      "start.hint": "בחרו מסלול כדי להתחיל, או בחרו נקודת ציון כלשהי על ההר.",
       "guide.trigger": "איך זזים כאן?",
       "guide.title": "איך זזים כאן?",
-      "guide.step1": "מתחילים בכניסה לגן: בחרו מסלול מודרך, או בחרו אבן עומדת כלשהי בעולם.",
-      "guide.step2": "בחרו אבן כדי להפוך אותה למוקד. הפריטים המוקדמים שלה עומדים בצד השורש והפריטים שתלויים בה בצד הצמרת, וחלונית הקריאה פותחת את הנוסח.",
-      "guide.step3": "רחפו מעל אבן או קדמו אליה כדי להאיר את השבילים שלה. גבעול זוהר הוא הוכחה; אבני דרך הן רצף.",
-      "guide.step4": "גררו את העולם להזזה, השתמשו בפקדי המצלמה לזום או להטיה, ובחרו התאם עולם כדי להחזיר את כל האבנים לתצוגה.",
-      "guide.step5": "ניווטו עם חזרה, עלה רמה וקדימה. עלה רמה עולה לפריט מוקדם שהאבן הנוכחית נשענת עליו, והנתיב האחרון מציג את המסלול שעברתם.",
-      "guide.step6": "בטלפון, בחירת אבן פותחת את לשונית הטקסט; בחרו עולם כדי לחזור לגן.",
+      "guide.step1": "מתחילים בראש השביל: בחרו מסלול מודרך, או בחרו נקודת ציון כלשהי על ההר.",
+      "guide.step2": "בחרו נקודת ציון כדי להפוך אותה למחנה שלכם. נקודות ציון נמוכות נחות מתחתיה וגבוהות מטפסות מעליה, וחלונית הקריאה פותחת את הנוסח.",
+      "guide.step3": "רחפו מעל נקודת ציון או קדמו אליה כדי להאיר את המסלול שלה. חבל זוהר הוא הוכחה; אבני דרך מסמנות רצף.",
+      "guide.step4": "גררו את ההר להזזה, השתמשו בפקדי המצלמה להחלפת תצוגה או לזום, ובחרו התאם עולם כדי להחזיר את כל נקודות הציון לתצוגה.",
+      "guide.step5": "ניווטו עם חזרה, עלה רמה וקדימה. עלה רמה עובר לנקודת ציון שהנוכחית נשענת עליה, והנתיב האחרון מציג את המסלול שעברתם.",
+      "guide.step6": "בטלפון, בחירת נקודת ציון פותחת את לשונית הטקסט; בחרו עולם כדי לחזור להר.",
       "trail.progress": "שלב {n} מתוך {total}",
       "trail.complete": "המסלול הושלם.",
       "trail.previous": "הקודם",
@@ -334,6 +342,7 @@
     hiddenParts: new Set(),
     camera: "tilted",
     view: { k: 1, x: 0, y: 0 },
+    viewWidth: 0,
     hoverKey: null,
     focusKey: null,
     mobilePane: "world",
@@ -463,74 +472,66 @@
     return columns;
   }
 
+  // Waypoint boxes; the CSS uses the same sizes.
+  const SIZE = { w: 150, h: 76 };
+  const CAMP = { w: 196, h: 112 };
+
+  // Route spacing: column pitch, row pitch, first step off the camp and extra rise per lane.
+  function spacing() {
+    const tilted = state.camera === "tilted";
+    return { col: isPhone() ? 236 : tilted ? 264 : 284, row: tilted ? 90 : 80, base: tilted ? 66 : 44, rise: tilted ? 44 : 20 };
+  }
+  function lanesFor(columns, sign, rows) {
+    const lanes = [];
+    for (let d = 1; d <= state.depth; d++) {
+      const list = columns.get(sign * d) || [];
+      for (let start = 0; start < list.length; start += rows) lanes.push(list.slice(start, start + rows));
+    }
+    return lanes;
+  }
+
   // Rows per lane that give the best fit inside a fixed reference shape.
   function bestRows(columns) {
-    const lists = [...columns.values()];
-    const max = Math.max(1, ...lists.map((list) => list.length));
+    const { col, row, base, rise } = spacing();
+    const max = Math.max(1, ...[...columns.values()].map((list) => list.length));
     let best = max;
     let bestScale = 0;
     for (let rows = max; rows >= 1; rows--) {
-      const lanes = 1 + lists.reduce((sum, list) => sum + Math.ceil(list.length / rows), 0);
-      const scale = Math.min(1, 1000 / (lanes * 320), 760 / (rows * 124));
+      let width = SIZE.w;
+      let height = 0;
+      for (const sign of [-1, 1]) {
+        const lanes = lanesFor(columns, sign, rows);
+        width += Math.max(1, lanes.length) * col;
+        height += SIZE.h / 2 + Math.max(base, ...lanes.map((chunk, i) => base + i * rise + (chunk.length - 1) * row));
+      }
+      const scale = Math.min(1, 1000 / width, 600 / height);
       if (scale > bestScale + 0.001) { best = rows; bestScale = scale; }
     }
     return best;
   }
 
+  // The camp is the origin. Prerequisites climb up to it from below, dependents climb on above it.
   function buildLayout() {
     const columns = neighbourhood();
     const rows = bestRows(columns);
     const dir = dirSign();
     const tilted = state.camera === "tilted";
-    const W = 196;
-    const H = 84;
+    const { col, row, base, rise } = spacing();
     const focus = BY_ID.get(state.focusId);
-    const slots = [{ key: `focus:${focus.id}`, item: focus, role: "focus", lane: 0, row: 0, count: 1 }];
+    const slots = [{ key: `focus:${focus.id}`, item: focus, role: "focus", lane: 0, cx: 0, cy: 0, s: 1, w: CAMP.w, h: CAMP.h }];
+    const place = (key, item, role, sign, lane, step) => {
+      const cx = (sign * lane * col + (step % 2 ? 12 : -12)) * dir;
+      const cy = -sign * (base + (lane - 1) * rise + step * row);
+      // Higher waypoints sit a little farther away in the climbing vista.
+      const s = tilted ? clamp(1 + cy * 0.0004, 0.8, 1) : 1;
+      slots.push({ key, item, role, lane: sign * lane, cx, cy, s, w: SIZE.w * s, h: SIZE.h * s });
+    };
     for (const sign of [-1, 1]) {
       const role = sign < 0 ? "up" : "down";
-      let lane = 0;
-      for (let d = 1; d <= state.depth; d++) {
-        const list = columns.get(sign * d) || [];
-        for (let start = 0; start < list.length; start += rows) {
-          const chunk = list.slice(start, start + rows);
-          lane++;
-          chunk.forEach((item, row) => slots.push({ key: `${role}:${item.id}`, item, role, lane: sign * lane, row, count: chunk.length }));
-        }
-      }
-      if (!lane) slots.push({ key: `empty:${role}`, item: null, role, lane: sign, row: 0, count: 1 });
-    }
-
-    let colPitch = isPhone() ? 276 : 320;
-    let rowPitch = tilted ? 124 : 118;
-    const angle = (34 * Math.PI) / 180;
-    for (let attempt = 0; attempt < 30; attempt++) {
-      for (const slot of slots) {
-        const offset = slot.row - (slot.count - 1) / 2;
-        const fan = Math.min(isPhone() ? 10 : 30, Math.abs(offset) * 10);
-        slot.bx = slot.lane * colPitch * dir - Math.sign(slot.lane) * dir * fan;
-        slot.by = offset * rowPitch;
-        // Dependents sit slightly nearer the viewer than prerequisites in the tilted camera.
-        slot.depthY = tilted ? slot.by + 0.1 * slot.bx * dir : slot.by;
-      }
-      const reach = Math.max(1, ...slots.map((s) => Math.abs(s.depthY)));
-      const focal = Math.max(2400, 5 * reach * Math.sin(angle));
-      for (const slot of slots) {
-        slot.s = tilted ? focal / (focal - slot.depthY * Math.sin(angle)) : 1;
-        slot.cx = slot.bx * slot.s;
-        slot.cy = tilted ? slot.depthY * Math.cos(angle) * slot.s : slot.by;
-        slot.w = W * slot.s;
-        slot.h = H * slot.s;
-      }
-      let clash = null;
-      for (let i = 0; i < slots.length && !clash; i++) {
-        for (let j = i + 1; j < slots.length; j++) {
-          const a = slots[i];
-          const b = slots[j];
-          if (Math.abs(a.cx - b.cx) < (a.w + b.w) / 2 + 8 && Math.abs(a.cy - b.cy) < (a.h + b.h) / 2 + 8) { clash = [a, b]; break; }
-        }
-      }
-      if (!clash) break;
-      if (clash[0].lane === clash[1].lane) rowPitch *= 1.08; else colPitch *= 1.08;
+      const lanes = lanesFor(columns, sign, rows);
+      // Corpus order always reads upward, so lower lanes fill from the bottom.
+      lanes.forEach((chunk, i) => chunk.forEach((item, index) => place(`${role}:${item.id}`, item, role, sign, i + 1, sign < 0 ? chunk.length - 1 - index : index)));
+      if (!lanes.length) place(`empty:${role}`, null, role, sign, 1, 0);
     }
 
     const stones = slots.filter((s) => s.item);
@@ -560,103 +561,9 @@
     const right = Math.max(...slots.map((s) => s.cx + s.w / 2));
     const top = Math.min(...slots.map((s) => s.cy - s.h / 2));
     const bottom = Math.max(...slots.map((s) => s.cy + s.h / 2));
-    const lawn = {
-      mx: (left + right) / 2,
-      my: (top + bottom) / 2,
-      rx: ((right - left) / 2) * (tilted ? 1.1 : 1.14) + 70,
-      ry: ((bottom - top) / 2) * (tilted ? 1.1 : 1.16) + 60,
-    };
-    lawn.depth = tilted ? Math.max(170, lawn.rx * 0.36) : 30;
-    const fit = { left: lawn.mx - lawn.rx, right: lawn.mx + lawn.rx, top: lawn.my - lawn.ry - 40, bottom: lawn.my + lawn.ry + lawn.depth * 0.6 };
-    const art = { left: lawn.mx - lawn.rx - 80, right: lawn.mx + lawn.rx + 80, top: lawn.my - lawn.ry - 190, bottom: lawn.my + lawn.ry + lawn.depth + 150 };
-    return { slots, stones, edges, lawn, fit, art, dir };
-  }
-
-  // ---------- Island ----------
-  function outline(lawn, scale, seed, wobble) {
-    const r = rng(seed);
-    const points = [];
-    for (let i = 0; i < 48; i++) {
-      const a = (i / 48) * Math.PI * 2;
-      const c = Math.cos(a);
-      const s = Math.sin(a);
-      const jitter = 1 + (r() - 0.5) * wobble;
-      points.push({
-        x: lawn.mx + lawn.rx * scale * jitter * Math.sign(c) * Math.abs(c) ** 0.6,
-        y: lawn.my + lawn.ry * scale * jitter * Math.sign(s) * Math.abs(s) ** 0.6,
-      });
-    }
-    return points;
-  }
-  const polygon = (points) => `M ${points.map((p) => `${fixed(p.x)} ${fixed(p.y)}`).join(" L ")} Z`;
-
-  function cliffPath(rim, lawn, depth, pinch, seed) {
-    const r = rng(seed);
-    const front = rim.slice(0, 25);
-    const under = front.map((p, i) => {
-      const bulge = Math.sin((i / 24) * Math.PI);
-      return { x: lawn.mx + (p.x - lawn.mx) * (1 - pinch * bulge), y: p.y + depth * bulge * (0.82 + r() * 0.36) };
-    }).reverse();
-    return polygon([...front, ...under]);
-  }
-
-  function tree(x, y, size, kind) {
-    const trunk = `<path d="M ${fixed(x)} ${fixed(y)} v ${fixed(-34 * size)}" stroke="#5c3d2c" stroke-width="${fixed(7 * size)}" stroke-linecap="round" fill="none"/>`;
-    const shadow = `<ellipse cx="${fixed(x + 12 * size)}" cy="${fixed(y + 2)}" rx="${fixed(30 * size)}" ry="${fixed(8 * size)}" fill="#1d3527" opacity=".35"/>`;
-    if (kind === "cypress") {
-      return `${shadow}${trunk}<path d="M ${fixed(x)} ${fixed(y - 136 * size)} C ${fixed(x + 30 * size)} ${fixed(y - 84 * size)} ${fixed(x + 24 * size)} ${fixed(y - 20 * size)} ${fixed(x)} ${fixed(y - 18 * size)} C ${fixed(x - 24 * size)} ${fixed(y - 20 * size)} ${fixed(x - 30 * size)} ${fixed(y - 84 * size)} ${fixed(x)} ${fixed(y - 136 * size)} Z" fill="#2f5a45"/><path d="M ${fixed(x)} ${fixed(y - 130 * size)} C ${fixed(x + 14 * size)} ${fixed(y - 90 * size)} ${fixed(x + 16 * size)} ${fixed(y - 50 * size)} ${fixed(x + 6 * size)} ${fixed(y - 24 * size)}" stroke="#c8cf86" stroke-width="${fixed(5 * size)}" opacity=".35" fill="none"/>`;
-    }
-    const blob = (dx, dy, radius, fill) => `<circle cx="${fixed(x + dx * size)}" cy="${fixed(y + dy * size)}" r="${fixed(radius * size)}" fill="${fill}"/>`;
-    return `${shadow}${trunk}${blob(-20, -52, 26, "#3f6b45")}${blob(20, -56, 28, "#587a4a")}${blob(0, -78, 32, "#6b8f4e")}${blob(10, -90, 16, "#c8cf86")}`;
-  }
-
-  function islandSVG(layout) {
-    const { lawn, stones, dir } = layout;
-    const seed = hash(state.focusId);
-    const r = rng(seed + 11);
-    const rim = outline(lawn, 1, seed, 0.05);
-    const at = (fx, fy) => ({ x: lawn.mx + lawn.rx * fx * dir, y: lawn.my + lawn.ry * fy });
-    const strata = [[1, 0.34, "#3b2a24"], [0.72, 0.22, "#5c3d2c"], [0.46, 0.11, "#8a5f3f"], [0.2, 0.03, "#c59252"]]
-      .map(([share, pinch, fill], i) => `<path d="${cliffPath(rim, lawn, lawn.depth * share, pinch, seed + i)}" fill="${fill}"/>`).join("");
-    const roots = [4, 8, 13, 17, 21].map((i) => {
-      const p = rim[i];
-      const len = lawn.depth * (0.35 + r() * 0.5);
-      return `<path d="M ${fixed(p.x)} ${fixed(p.y)} q ${fixed((r() - 0.5) * 46)} ${fixed(len * 0.55)} ${fixed((r() - 0.5) * 30)} ${fixed(len)}" stroke="#4a3122" stroke-width="3" stroke-linecap="round" fill="none" opacity=".75"/>`;
-    }).join("");
-    const mist = [-0.55, 0, 0.5].map((f) => `<ellipse cx="${fixed(lawn.mx + lawn.rx * f)}" cy="${fixed(lawn.my + lawn.ry + lawn.depth * 0.92)}" rx="${fixed(lawn.rx * 0.42)}" ry="34" fill="url(#gw-mist)"/>`).join("");
-    const pond = at(-0.56, 0.78);
-    const fallFrom = at(-0.78, 0.72);
-    const fall = lawn.depth + 70;
-    const water = `<g data-world-water>
-      <path d="M ${fixed(pond.x)} ${fixed(pond.y)} Q ${fixed(pond.x - 50 * dir)} ${fixed(pond.y + 14)} ${fixed(fallFrom.x)} ${fixed(fallFrom.y)}" stroke="#3f8b93" stroke-width="14" stroke-linecap="round" fill="none"/>
-      <ellipse cx="${fixed(pond.x)}" cy="${fixed(pond.y)}" rx="${fixed(Math.min(100, lawn.rx * 0.18))}" ry="24" fill="#3f8b93" stroke="#c8cf86" stroke-width="4"/>
-      <ellipse class="gw-shimmer" cx="${fixed(pond.x + 14)}" cy="${fixed(pond.y - 6)}" rx="34" ry="6" fill="#fff0b8" opacity=".6"/>
-      <path d="M ${fixed(fallFrom.x - 9)} ${fixed(fallFrom.y)} h 18 l 8 ${fixed(fall)} h -34 Z" fill="url(#gw-fall)"/>
-      <path class="gw-falling" d="M ${fixed(fallFrom.x)} ${fixed(fallFrom.y + 4)} v ${fixed(fall - 12)}" stroke="#eafaf4" stroke-width="3" stroke-dasharray="14 18" fill="none"/>
-      <ellipse cx="${fixed(fallFrom.x)}" cy="${fixed(fallFrom.y + fall)}" rx="62" ry="20" fill="url(#gw-mist)"/>
-    </g>`;
-    const groves = [[-0.9, -0.62, 1.05, "cypress"], [-0.74, -0.86, 0.8, "round"], [-0.3, -0.97, 0.75, "cypress"], [0.34, -0.97, 0.9, "round"], [0.76, -0.84, 1.1, "cypress"], [0.92, -0.56, 0.85, "round"], [0.93, 0.5, 0.8, "cypress"], [-0.95, 0.12, 0.7, "round"]];
-    const trees = groves.map(([fx, fy, size, kind]) => { const p = at(fx, fy); return tree(p.x, p.y, size, kind); }).join("");
-    const small = [];
-    for (let i = 0; i < 26; i++) {
-      const p = rim[Math.floor(r() * 48)];
-      const x = lawn.mx + (p.x - lawn.mx) * (0.9 + r() * 0.06);
-      const y = lawn.my + (p.y - lawn.my) * (0.9 + r() * 0.06);
-      if (i % 3 === 0) small.push(`<ellipse cx="${fixed(x)}" cy="${fixed(y)}" rx="${fixed(8 + r() * 12)}" ry="${fixed(5 + r() * 6)}" fill="#8f8a7a" stroke="#5c5a50"/>`);
-      else if (i % 3 === 1) small.push(`<path d="M ${fixed(x)} ${fixed(y)} q -4 -16 -10 -24 M ${fixed(x)} ${fixed(y)} q 1 -18 2 -30 M ${fixed(x)} ${fixed(y)} q 6 -14 12 -20" stroke="#385f45" stroke-width="2.4" stroke-linecap="round" fill="none"/>`);
-      else small.push(`<circle cx="${fixed(x)}" cy="${fixed(y)}" r="4" fill="${r() > 0.5 ? "#f3b268" : "#fff0b8"}"/><circle cx="${fixed(x + 9)}" cy="${fixed(y + 4)}" r="3" fill="#e79a9a"/>`);
-    }
-    const pads = stones.map((s) => `<ellipse cx="${fixed(s.cx)}" cy="${fixed(s.cy + s.h * 0.42)}" rx="${fixed(s.w * 0.6)}" ry="${fixed(s.h * 0.3)}" fill="#2c4a34" opacity=".38"/><ellipse cx="${fixed(s.cx)}" cy="${fixed(s.cy + s.h * 0.32)}" rx="${fixed(s.w * 0.56)}" ry="${fixed(s.h * 0.3)}" fill="#c8b98a" opacity=".55"/>`).join("");
-    return `<defs>
-        <radialGradient id="gw-lawn" cx="${dir > 0 ? "68%" : "32%"}" cy="28%" r="80%"><stop offset="0" stop-color="#c8cf86"/><stop offset=".45" stop-color="#7fa05a"/><stop offset="1" stop-color="#385f45"/></radialGradient>
-        <radialGradient id="gw-mist"><stop offset="0" stop-color="#fff6df" stop-opacity=".75"/><stop offset="1" stop-color="#fff6df" stop-opacity="0"/></radialGradient>
-        <linearGradient id="gw-fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0c8"/><stop offset="1" stop-color="#fff6df" stop-opacity="0"/></linearGradient>
-      </defs>
-      ${mist}<g class="gw-cliff" data-world-cliff>${strata}${roots}</g>
-      <path d="${polygon(rim)}" fill="url(#gw-lawn)" stroke="#c8cf86" stroke-width="5"/>
-      <path d="${polygon(outline(lawn, 0.9, seed + 5, 0.06))}" fill="none" stroke="#c8cf86" stroke-width="3" opacity=".4"/>
-      <path d="${polygon(outline(lawn, 0.72, seed + 6, 0.08))}" fill="#d9d59a" fill-opacity=".14" stroke="#385f45" stroke-width="2" opacity=".6"/>
-      ${pads}${water}<g data-world-flora>${trees}${small.join("")}</g>`;
+    const fit = { left, right, top, bottom };
+    const art = { left: left - 80, right: right + 80, top: top - 80, bottom: bottom + 80 };
+    return { slots, stones, edges, fit, art, dir };
   }
 
   // ---------- Paths ----------
@@ -690,7 +597,7 @@
       const g = geometry(edge, layout.dir);
       const d = `M ${fixed(g.x1)} ${fixed(g.y1)} C ${fixed(g.c1x)} ${fixed(g.c1y)}, ${fixed(g.c2x)} ${fixed(g.c2y)}, ${fixed(g.x2)} ${fixed(g.y2)}`;
       const body = edge.kind === "proof"
-        ? `<path class="world-edge__under" d="${d}"/><path class="world-edge__stem" d="${d}" marker-end="url(#gw-leaf)"/>`
+        ? `<path class="world-edge__under" d="${d}"/><path class="world-edge__rope" d="${d}" marker-end="url(#gw-carabiner)"/>`
         : `<path class="world-edge__trail" d="${d}" marker-end="url(#gw-tip)"/>${[0.2, 0.4, 0.6, 0.8].map((p) => {
             const point = bezierPoint(g, p);
             return `<ellipse class="world-edge__stone" cx="${fixed(point.x)}" cy="${fixed(point.y)}" rx="7" ry="4.6"/>`;
@@ -698,29 +605,42 @@
       return `<g class="world-edge" data-edge-from="${esc(edge.from.item.id)}" data-edge-to="${esc(edge.to.item.id)}" data-edge-kind="${edge.kind}" data-instance-from="${esc(edge.from.key)}" data-instance-to="${esc(edge.to.key)}" data-trace="idle">${body}</g>`;
     }).join("");
     return `<defs>
-        <marker id="gw-leaf" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 1 C 4 1 8 4 11 6 C 8 8 4 11 0 11 C 2 8 2 4 0 1 Z" fill="#ffe19a" stroke="#2f5a45"/></marker>
+        <marker id="gw-carabiner" viewBox="0 0 18 14" refX="16" refY="7" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M 1 2 L 9 1 C 14 1 17 4 17 7 C 17 10 14 13 9 13 L 1 12 L 6 7 Z" fill="#ffd37a" stroke="#14211f" stroke-width="1.6"/><ellipse cx="11" cy="7" rx="3" ry="2.6" fill="#14211f"/></marker>
         <marker id="gw-tip" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M 1 1 L 11 6 L 1 11 Z" fill="#f2e3bd" stroke="#5c3d2c"/></marker>
       </defs>${edges}`;
   }
 
-  // ---------- Tiles and folio ----------
+  // ---------- Waypoints and folio ----------
+  // A small stack of stones, varied per item, with a Part-coloured band.
+  function cairnSVG(item, camp) {
+    const r = rng(hash(item.id));
+    const stone = (y, rx, ry, fill) => {
+      const x = 50 + (r() - 0.5) * 7;
+      const width = rx + (r() - 0.5) * 5;
+      return `<ellipse cx="${fixed(x)}" cy="${y}" rx="${fixed(width)}" ry="${ry}" fill="${fill}" stroke="#10181b" stroke-width="2"/><path d="M ${fixed(x - width * 0.7)} ${fixed(y - ry * 0.45)} Q ${fixed(x)} ${fixed(y - ry * 1.15)} ${fixed(x + width * 0.7)} ${fixed(y - ry * 0.45)}" fill="none" stroke="#ffc98a" stroke-width="1.6" stroke-linecap="round"/>`;
+    };
+    const lantern = camp ? `<path d="M 82 52 V 24" stroke="#f8ecd2" stroke-width="2.4"/><circle cx="82" cy="24" r="9" fill="#ffd37a" opacity=".4"/><rect x="78" y="19" width="8" height="10" rx="2" fill="#ffd37a" stroke="#10181b"/>` : "";
+    return `<svg class="world-tile__cairn" viewBox="0 0 100 56" aria-hidden="true" focusable="false"><ellipse cx="50" cy="51" rx="40" ry="5" fill="#07181c" opacity=".55"/>${stone(43, 31, 10, "#2d3438")}${stone(29, 23, 8, "#4b555b")}<path class="cairn-band" d="M 30 29 Q 50 37 70 29 L 69 34 Q 50 42 31 34 Z"/>${stone(17, 15, 7, "#6c767b")}${lantern}</svg>`;
+  }
   function tileHTML(slot, origin) {
-    const style = `left:${fixed(slot.cx - 98 - origin.left)}px;top:${fixed(slot.cy - 42 - origin.top)}px;transform:scale(${slot.s.toFixed(4)})`;
+    const box = slot.role === "focus" ? CAMP : SIZE;
+    const style = `left:${fixed(slot.cx - box.w / 2 - origin.left)}px;top:${fixed(slot.cy - box.h / 2 - origin.top)}px;transform:scale(${slot.s.toFixed(4)})`;
     if (!slot.item) return `<p class="world-empty" dir="${textDir()}" style="${style}">${esc(t("world.empty." + slot.role))}</p>`;
     const { item, role } = slot;
     const selected = role === "focus";
     const previous = !selected && state.previousId === item.id;
-    const chip = selected ? t("world.inFocus") : previous ? t("world.previous") : "";
     const roleLabel = t(`world.role.${previous ? "previous" : role}`);
     const type = t("type." + item.type);
     const here = selected ? t("world.youAreHere") : "";
-    return `<button type="button" class="world-tile" dir="${textDir()}" style="${style}" data-node-id="${esc(item.id)}" data-instance-key="${esc(slot.key)}" data-role="${role}" data-type="${item.type}" data-part="${item.part}" data-selected="${selected}"${previous ? ' data-previous="true"' : ""} aria-current="${selected}" aria-label="${esc(`${formatHeading(item)}, ${type}, ${roleLabel}${here ? `, ${here}` : ""}`)}">
+    const label = [formatHeading(item), type, roleLabel, ...(selected ? [t("world.inFocus"), here] : [])].join(", ");
+    const marker = previous ? `⚑ ${t("world.previous")}` : selected ? "✦" : role === "up" ? "▼" : "▲";
+    return `<button type="button" class="world-tile" dir="${textDir()}" style="${style}" data-node-id="${esc(item.id)}" data-instance-key="${esc(slot.key)}" data-role="${role}" data-type="${item.type}" data-part="${item.part}" data-selected="${selected}"${previous ? ' data-previous="true"' : ""} aria-current="${selected}" aria-label="${esc(label)}" title="${esc(shortText(item.statement, 120))}">
       ${here ? `<span class="you-are-here">${ICONS.leaf}<span>${esc(here)}</span></span>` : ""}
-      <span class="world-tile__face">
-        ${chip ? `<span class="world-tile__chip">${esc(chip)}</span>` : ""}
-        <span class="world-tile__top"><span class="world-tile__ref"><i class="type-dot" data-type="${item.type}"></i>${esc(formatRef(item))}</span><span class="world-tile__type">${esc(type)}</span></span>
-        <span class="world-tile__statement" lang="en" dir="ltr">${esc(item.statement)}</span>
-      </span>
+      ${cairnSVG(item, selected)}
+      <i class="type-dot" data-type="${item.type}"></i>
+      <span class="world-tile__ref">${esc(formatRef(item))}</span>
+      <span class="world-tile__type">${esc(type)}</span>
+      <span class="waypoint__state" aria-hidden="true">${esc(marker)}</span>
     </button>`;
   }
 
@@ -873,23 +793,17 @@
   function control(action, icon, label, extra = "") {
     return `<button type="button" data-action="${action}" aria-label="${esc(label)}" title="${esc(label)}" ${extra}><span class="gw-ico" aria-hidden="true">${icon}</span><span class="gw-lbl">${esc(label)}</span></button>`;
   }
-  function skyHTML() {
-    return `<div class="gw-sky" data-world-sky aria-hidden="true">
-      <div class="gw-sun" data-world-sun></div>
-      <div class="gw-clouds" data-world-clouds><i></i><i></i><i></i><i></i></div>
-      <svg class="gw-peaks" data-world-peaks viewBox="0 0 1000 300" preserveAspectRatio="none" focusable="false">
-        <path d="M0 190 L90 112 L150 160 L260 62 L360 170 L450 120 L560 186 L690 70 L790 158 L880 104 L1000 178 V300 H0 Z" fill="#6d5b86" opacity=".55"/>
-        <path d="M0 232 L130 166 L230 214 L340 142 L470 236 L610 168 L720 224 L850 150 L1000 228 V300 H0 Z" fill="#43687a" opacity=".62"/>
-        <path d="M0 272 C160 226 280 284 440 252 S760 230 1000 262 V300 H0 Z" fill="#2f5560" opacity=".55"/>
-      </svg>
-    </div>`;
+  // The photograph and its atmosphere. It is never mirrored.
+  function sceneHTML() {
+    return `<div class="gw-backdrop" data-world-backdrop aria-hidden="true"><img src="./assets/alpine-ascent.jpg" alt="" draggable="false"></div>
+    <div class="gw-mountain" data-world-mountain aria-hidden="true"><i class="gw-grade"></i><i class="gw-alpenglow"></i><i class="gw-shafts"></i><i class="gw-mist gw-mist--high"></i><i class="gw-mist gw-mist--mid"></i><i class="gw-mist gw-mist--low"></i><i class="gw-contours"></i><i class="gw-scrim"></i></div>`;
   }
   function ambientHTML() {
     const r = rng(2718);
     const count = isPhone() ? 8 : 20;
     let html = "";
     for (let i = 0; i < count; i++) {
-      const kind = i % 4 === 0 ? "leaf" : i % 2 === 0 ? "pollen" : "firefly";
+      const kind = i % 4 === 0 ? "needle" : i % 2 === 0 ? "light" : "snow";
       const duration = 9 + r() * 12;
       html += `<span class="gw-mote gw-mote--${kind}" style="left:${fixed(4 + r() * 92)}%;top:${fixed(10 + r() * 76)}%;animation-duration:${fixed(duration)}s;animation-delay:${fixed(-r() * duration)}s"></span>`;
     }
@@ -902,6 +816,7 @@
       <div class="gw-brand"><span class="gw-kicker">${esc(t("brand.kicker"))}</span><span class="gw-name">${esc(t("brand.title"))}</span></div>
       <div class="gw-title"><h1>${esc(t("world.title"))}</h1><span class="gw-badge">${esc(t("world.badge"))}</span><span class="gw-motto">${esc(t("world.motto"))}</span></div>
       <a class="gw-reader" href="./reader.html${state.lang === "he" ? "?lang=he" : ""}">${esc(t("world.readerLink"))}</a>
+      <div class="gw-lang" role="group" aria-label="${esc(t("language.group"))}">${[["en", "language.english"], ["he", "language.hebrew"]].map(([code, key]) => `<button type="button" data-action="set-lang" data-lang="${code}" lang="${code}" aria-pressed="${state.lang === code}">${esc(t(key))}</button>`).join("")}</div>
     </header>
     <nav class="gw-tabs" role="tablist" aria-label="${esc(t("tabs.list"))}">
       <button type="button" role="tab" data-pane="world" aria-selected="true">${esc(t("tabs.world"))}</button>
@@ -909,9 +824,8 @@
     </nav>
     <main class="gw-main">
       <section class="gw-stage" data-world-stage aria-label="${esc(t("world.stage.aria"))}">
-        ${skyHTML()}
+        ${sceneHTML()}
         <div class="gw-camera" data-world-camera>
-          <svg class="gw-island" data-world-island aria-hidden="true" focusable="false"></svg>
           <svg class="gw-paths" data-world-paths aria-hidden="true" focusable="false"></svg>
           <div class="gw-tiles" data-world-tiles></div>
         </div>
@@ -920,7 +834,7 @@
           <div class="gw-top" data-hud-top>
           <div class="gw-legend" data-world-legend>
             <div role="group" aria-label="${esc(t("world.legend.types"))}">${TYPE_ORDER.map((type) => `<span><i class="type-dot" data-type="${type}"></i>${esc(t("type." + type))}</span>`).join("")}</div>
-            <div role="group" aria-label="${esc(t("world.legend.links"))}"><span><i class="gw-sample-stem" aria-hidden="true"></i>${esc(t("world.legend.proof"))}</span><span><i class="gw-sample-stones" aria-hidden="true"></i>${esc(t("world.legend.sequence"))}</span></div>
+            <div role="group" aria-label="${esc(t("world.legend.links"))}"><span><i class="gw-sample-rope" aria-hidden="true"></i>${esc(t("world.legend.proof"))}</span><span><i class="gw-sample-stones" aria-hidden="true"></i>${esc(t("world.legend.sequence"))}</span></div>
           </div>
           <div class="gw-orient" data-orientation></div>
           </div>
@@ -943,6 +857,7 @@
               ${control("fit", "⛶", t("world.camera.fit"))}
               ${control("reset", "◎", t("world.camera.reset"))}
             </div>
+            <span class="gw-motion-note" data-motion-note hidden>${esc(t("world.motion.note"))}</span>
           </div>
           </div>
         </div>
@@ -956,6 +871,13 @@
   function applyView() {
     const { k, x, y } = state.view;
     $("[data-world-camera]").style.transform = `translate(${x}px, ${y}px) scale(${k})`;
+    const stage = stageEl();
+    if (!stage.clientWidth) return;
+    state.viewWidth = stage.clientWidth;
+    // Slight parallax, clamped inside the oversized plate.
+    const depth = state.camera === "tilted" ? 0.03 : 0.01;
+    const shift = (offset) => fixed(clamp(offset * depth, -18, 18));
+    $("[data-world-backdrop] img").style.transform = `translate(${shift(x - stage.clientWidth / 2)}px, ${shift(y - stage.clientHeight / 2)}px)`;
   }
   function fitView() {
     const stage = stageEl();
@@ -969,14 +891,20 @@
     const box = state.layout.fit;
     const bw = box.right - box.left;
     const bh = box.bottom - box.top;
-    const k = Math.min(1.1, (w - 32) / bw, Math.max(80, h - top - bottom) / bh);
-    state.view = { k, x: w / 2 - (box.left + bw / 2) * k, y: top + (h - top - bottom) / 2 - (box.top + bh / 2) * k };
+    const k = Math.min(1, (w - 32) / bw, Math.max(80, h - top - bottom) / bh);
+    // Keep the camp as near its mark as the whole route allows; the climb view looks up from a lower camp.
+    const place = (target, min, max) => (min > max ? (min + max) / 2 : clamp(target, min, max));
+    state.view = {
+      k,
+      x: place(w / 2, 16 - box.left * k, w - 16 - box.right * k),
+      y: place(h / 2 + (state.camera === "tilted" ? 48 : 0), top - box.top * k, h - bottom - box.bottom * k),
+    };
     applyView();
   }
   function resetView() {
     const stage = stageEl();
     if (!stage.clientWidth) return;
-    // The focus stone is the origin of the board.
+    // The camp is the origin of the board.
     state.view = { k: isPhone() ? 0.85 : 1, x: stage.clientWidth / 2, y: stage.clientHeight / 2 };
     applyView();
   }
@@ -1012,12 +940,10 @@
     const width = art.right - art.left;
     const height = art.bottom - art.top;
     const place = `left:${fixed(art.left)}px;top:${fixed(art.top)}px;width:${fixed(width)}px;height:${fixed(height)}px`;
-    for (const [selector, html] of [["[data-world-island]", islandSVG(layout)], ["[data-world-paths]", pathsSVG(layout)]]) {
-      const svg = $(selector);
-      svg.setAttribute("viewBox", `${fixed(art.left)} ${fixed(art.top)} ${fixed(width)} ${fixed(height)}`);
-      svg.setAttribute("style", place);
-      svg.innerHTML = html;
-    }
+    const svg = $("[data-world-paths]");
+    svg.setAttribute("viewBox", `${fixed(art.left)} ${fixed(art.top)} ${fixed(width)} ${fixed(height)}`);
+    svg.setAttribute("style", place);
+    svg.innerHTML = pathsSVG(layout);
     const tiles = $("[data-world-tiles]");
     tiles.setAttribute("style", place);
     tiles.innerHTML = layout.slots.map((slot) => tileHTML(slot, art)).join("");
@@ -1034,6 +960,47 @@
     app.querySelectorAll("[data-pane]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.pane === state.mobilePane)));
     $('[data-action="toggle-tilt"]').setAttribute("aria-pressed", String(state.camera === "overhead"));
     $("[data-camera-label]").textContent = t("world.camera." + state.camera);
+    updateMotion();
+  }
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function updateMotion() {
+    const resting = document.hidden || (isNarrow() && state.mobilePane === "text");
+    app.dataset.motion = reducedMotion.matches ? "static" : resting ? "paused" : "running";
+    $("[data-motion-note]").hidden = !reducedMotion.matches;
+  }
+  // Keeps the address shareable without reloading.
+  function syncURL() {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("lang", state.lang);
+      url.searchParams.set("node", state.focusId);
+      window.history.replaceState(null, "", url);
+    } catch {
+      // Some browsers refuse history changes for file:// pages; the preview works without them.
+    }
+  }
+  function mount() {
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = textDir();
+    document.title = t("doc.title");
+    app.innerHTML = shellHTML();
+    wireStage();
+  }
+  function setLang(lang) {
+    if (lang !== state.lang) {
+      state.lang = lang;
+      mount();
+      syncControls();
+      renderWorld();
+      if (state.needsView || !state.viewWidth) defaultView();
+      else {
+        // Same zoom and height; the pan mirrors with the board.
+        state.view.x = state.viewWidth - state.view.x;
+        applyView();
+      }
+      syncURL();
+    }
+    $(`[data-action="set-lang"][data-lang="${lang}"]`).focus({ preventScroll: true });
   }
   function rebuild() {
     syncControls();
@@ -1078,6 +1045,7 @@
     state.activeTrail = trail ? { ...trail } : null;
     closePanels();
     rebuild();
+    syncURL();
   }
   function navigate(id, { via, trail = null, origin = "tile", control = null, keepPane = false, byPointer = false } = {}) {
     if (!BY_ID.has(id)) return;
@@ -1162,8 +1130,9 @@
     }
     const control = event.target.closest("[data-action]");
     if (!control) return;
-    const { action, part, depth, trailId, nodeId } = control.dataset;
-    if (action === "back") goHistory(-1, byPointer);
+    const { action, part, depth, trailId, nodeId, lang } = control.dataset;
+    if (action === "set-lang") setLang(lang);
+    else if (action === "back") goHistory(-1, byPointer);
     else if (action === "forward") goHistory(1, byPointer);
     else if (action === "level-up") levelUp(byPointer);
     else if (action === "level-choice") navigate(nodeId, { origin: "hud", control: '[data-action="level-up"]', byPointer });
@@ -1233,7 +1202,7 @@
     state.focusKey = tile.dataset.instanceKey;
     updateTrace();
     if (!tile.matches(":focus-visible")) return;
-    // Bring a keyboard-focused stone that is off stage into view.
+    // Bring a keyboard-focused waypoint that is off stage into view.
     const stage = stageEl().getBoundingClientRect();
     const box = tile.getBoundingClientRect();
     if (box.left < stage.left || box.right > stage.right || box.top < stage.top || box.bottom > stage.bottom) {
@@ -1294,7 +1263,10 @@
   }
 
   let lastSize = sizeClass();
+  document.addEventListener("visibilitychange", updateMotion);
+  reducedMotion.addEventListener("change", updateMotion);
   window.addEventListener("resize", () => {
+    updateMotion();
     const size = sizeClass();
     if (size === lastSize) return;
     lastSize = size;
@@ -1303,10 +1275,6 @@
   });
 
   // ---------- Start ----------
-  document.documentElement.lang = state.lang;
-  document.documentElement.dir = textDir();
-  document.title = t("doc.title");
-  app.innerHTML = shellHTML();
-  wireStage();
+  mount();
   rebuild();
 })();

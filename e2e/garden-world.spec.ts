@@ -75,40 +75,56 @@ test("loads a full-viewport world from disk with no errors or network requests",
   const stage = await box(page, "[data-world-stage]");
   expect(stage.width).toBeGreaterThanOrEqual(850);
   expect(stage.height).toBeGreaterThanOrEqual(700);
-  for (const layer of ["sky", "sun", "clouds", "peaks", "island", "cliff", "water", "flora", "paths", "tiles", "ambient", "hud"]) {
+  for (const layer of ["backdrop", "mountain", "paths", "tiles", "ambient", "hud"]) {
     await expect(page.locator(`[data-world-stage] [data-world-${layer}]`), layer).toBeVisible();
   }
+  for (const layer of ["island", "cliff"]) await expect(page.locator(`[data-world-${layer}]`), layer).toHaveCount(0);
+  const plate = page.locator("[data-world-backdrop] img");
+  await expect(plate).toHaveAttribute("src", "./assets/alpine-ascent.jpg");
+  await expect.poll(() => plate.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThanOrEqual(1600);
   const fonts = await page.evaluate(async () => (await document.fonts.load('16px "Manrope Variable"')).length);
   expect(fonts).toBeGreaterThan(0);
   expect(errors).toEqual([]);
   expect(remote).toEqual([]);
 });
 
-test("stands the I-P2 neighbourhood on the root and canopy sides", async ({ page }) => {
+test("climbs the I-P2 neighbourhood with compact waypoints", async ({ page }) => {
   await openWorld(page);
   await expect(tile(page, "I-P2")).toHaveAttribute("data-role", "focus");
   await expect(page.locator(".world-tile")).toHaveCount(7);
+  const stage = await box(page, "[data-world-stage]");
   const focus = await box(page, '.world-tile[data-node-id="I-P2"]');
+  const centre = (item: Box) => ({ x: item.x + item.width / 2, y: item.y + item.height / 2 });
+  expect(Math.abs(centre(focus).x - (stage.x + stage.width / 2))).toBeLessThan(stage.width * 0.15);
+  expect(Math.abs(centre(focus).y - (stage.y + stage.height / 2))).toBeLessThan(stage.height * 0.15);
   for (const [ids, role, side] of [[["I-D3", "I-P1"], "up", -1], [["I-P3", "I-P6", "I-P11", "I-P12"], "down", 1]] as const) {
     for (const id of ids) {
       await expect(tile(page, id)).toHaveAttribute("data-role", role);
-      const other = await box(page, `.world-tile[data-node-id="${id}"]`);
-      expect(Math.sign(other.x - focus.x), id).toBe(side);
+      const other = centre(await box(page, `.world-tile[data-node-id="${id}"]`));
+      expect(Math.sign(other.x - centre(focus).x), id).toBe(side);
+      // Prerequisites sit below the camp (+y), dependents above it (-y).
+      expect((centre(focus).y - other.y) * side, id).toBeGreaterThanOrEqual(18);
     }
   }
+  const statements = await page.evaluate(() => (window as unknown as {
+    PREVIEW_DATA: { corpus: { nodes: { id: string; statement: string }[] } };
+  }).PREVIEW_DATA.corpus.nodes.map((node) => [node.id, node.statement] as const));
   for (const stone of await page.locator("button.world-tile").all()) {
-    await expect(stone.locator(".type-dot")).toBeVisible();
-    await expect(stone.locator(".world-tile__ref")).toBeVisible();
-    await expect(stone.locator(".world-tile__type")).toBeVisible();
-    await expect(stone.locator('.world-tile__statement[lang="en"][dir="ltr"]')).not.toBeEmpty();
+    for (const part of [".world-tile__cairn", ".type-dot", ".world-tile__ref", ".world-tile__type", ".waypoint__state"]) {
+      await expect(stone.locator(part), part).toBeVisible();
+    }
+    const id = (await stone.getAttribute("data-node-id"))!;
+    expect(await stone.innerText()).not.toContain(new Map(statements).get(id)!.slice(0, 30));
     await expect(stone).toHaveAttribute("data-part", "I");
-    await expect(stone.locator(".world-tile__face")).not.toHaveCSS("border-left-width", "1px");
+    await expect(stone).toHaveAttribute("aria-label", /Part I .+, (Proposition|Definition), (camp|lower|higher) waypoint/);
+    if (id !== "I-P2") expect((await stone.boundingBox())!.width).toBeLessThanOrEqual(170);
   }
+  await expect(page.locator(".world-tile__statement, .world-tile__face")).toHaveCount(0);
   await expectNoOverlap(page);
   await expectInsideStage(page);
 });
 
-test("draws proof stems and sequence stones and traces one path at a time", async ({ page }) => {
+test("draws proof ropes and sequence stones and traces one path at a time", async ({ page }) => {
   await openWorld(page);
   const edges = await page.locator(".world-edge").evaluateAll((groups) => groups.map((group) => {
     const data = (group as SVGGElement).dataset;
@@ -116,7 +132,7 @@ test("draws proof stems and sequence stones and traces one path at a time", asyn
       from: data.edgeFrom!,
       to: data.edgeTo!,
       kind: data.edgeKind!,
-      stems: group.querySelectorAll(".world-edge__stem[marker-end]").length,
+      ropes: group.querySelectorAll(".world-edge__rope[marker-end]").length,
       stones: group.querySelectorAll(".world-edge__stone").length,
       arrows: group.querySelectorAll("[marker-end]").length,
     };
@@ -128,7 +144,7 @@ test("draws proof stems and sequence stones and traces one path at a time", asyn
   for (const edge of edges) {
     expect(known).toContain(`${edge.from}>${edge.to}:${edge.kind}`);
     expect(edge.arrows).toBe(1);
-    if (edge.kind === "proof") expect(edge.stems).toBe(1);
+    if (edge.kind === "proof") expect(edge.ropes).toBe(1);
     else expect(edge.stones).toBeGreaterThanOrEqual(3);
   }
 
@@ -152,8 +168,17 @@ test("tilts, pans, zooms, fits and resets the camera", async ({ page }) => {
   await expect(app(page)).toHaveAttribute("data-camera", "overhead");
   await expect(tile(page, "I-P2")).toHaveAttribute("data-role", "focus");
   expect(await tileBoxes(page)).not.toEqual(tilted);
+  const camp = (boxes: typeof tilted) => boxes.find((item) => item.id === "focus:I-P2")!;
+  expect(Math.abs(camp(await tileBoxes(page)).y - camp(tilted).y)).toBeGreaterThan(15);
   await expectNoOverlap(page);
   await expectAllClickable(page);
+  await action(page, "fit").click();
+  await expectInsideStage(page);
+  await action(page, "reset").click();
+  const ridge = await box(page, '.world-tile[data-node-id="I-P2"]');
+  const view = await box(page, "[data-world-stage]");
+  expect(Math.abs(ridge.y + ridge.height / 2 - (view.y + view.height / 2))).toBeLessThan(2);
+  await action(page, "fit").click();
   await action(page, "toggle-tilt").click();
   await expect(app(page)).toHaveAttribute("data-camera", "tilted");
 
@@ -223,6 +248,52 @@ test("opens in Hebrew with mirrored sides", async ({ page }) => {
   expect((await box(page, '.world-tile[data-node-id="I-P1"]')).x).toBeGreaterThan(focus.x);
   expect((await box(page, '.world-tile[data-node-id="I-P3"]')).x).toBeLessThan(focus.x);
   await expect(tile(page, "I-P2").locator(".world-tile__type")).toHaveText("טענה");
+  expect((await box(page, '.world-tile[data-node-id="I-P1"]')).y).toBeGreaterThan(focus.y);
+  expect((await box(page, '.world-tile[data-node-id="I-P3"]')).y).toBeLessThan(focus.y);
+});
+
+test("switches language live without losing the climb", async ({ page }) => {
+  await openWorld(page);
+  await page.locator('[data-action="set-depth"][data-depth="2"]').click();
+  await page.locator('[data-action="toggle-part"][data-part="II"]').click();
+  await action(page, "toggle-tilt").click();
+  await page.getByRole("button", { name: "Start the trail" }).click();
+  await action(page, "trail-next").click();
+  const chips = await page.locator(".path-chip").count();
+
+  for (const [lang, dir, progress] of [["he", "rtl", "שלב 2 מתוך 5"], ["en", "ltr", "Step 2 of 5"]]) {
+    const button = page.locator(`[data-action="set-lang"][data-lang="${lang}"]`);
+    await button.click();
+    await expect(page.locator("html")).toHaveAttribute("dir", dir);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(button).toBeFocused();
+    await expect(tile(page, "I-P2")).toHaveAttribute("data-role", "focus");
+    await expect(page.locator('[data-action="set-depth"][data-depth="2"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-action="toggle-part"][data-part="II"]')).toHaveAttribute("aria-pressed", "false");
+    await expect(app(page)).toHaveAttribute("data-camera", "overhead");
+    await expect(page.locator(".gw-trail__progress")).toHaveText(progress);
+    await expect(page.locator(".path-chip")).toHaveCount(chips);
+    expect(page.url()).toContain(`lang=${lang}`);
+    expect(page.url()).toContain("node=I-P2");
+  }
+});
+
+test("rests ambient motion when hidden or reduced", async ({ page }) => {
+  await openWorld(page);
+  await expect(app(page)).toHaveAttribute("data-motion", "running");
+  await expect(page.locator(".gw-mote")).toHaveCount(20);
+  const setHidden = (hidden: boolean) => page.evaluate((value) => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => value });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+  await setHidden(true);
+  await expect(app(page)).toHaveAttribute("data-motion", "paused");
+  await setHidden(false);
+  await expect(app(page)).toHaveAttribute("data-motion", "running");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(app(page)).toHaveAttribute("data-motion", "static");
+  await expect(page.locator("[data-motion-note]")).toBeVisible();
+  await expect(page.locator(".gw-mote").first()).toHaveCSS("animation-name", "none");
 });
 
 const hub = (page: Page) => page.locator('.world-tile[data-role="focus"]');
@@ -260,7 +331,10 @@ test("keeps world, folio and recent path in sync for stones and citations", asyn
   await expect(hub(page)).toHaveAttribute("data-node-id", target);
   const title = await heading(page).innerText();
   expect(await hub(page).getAttribute("aria-label")).toContain(title);
-  await expect(page.locator("#reading-panel .source-body").first()).toHaveText((await hub(page).locator(".world-tile__statement").innerText()).trim());
+  const statement = await page.evaluate((id) => (window as unknown as {
+    PREVIEW_DATA: { corpus: { nodes: { id: string; statement: string }[] } };
+  }).PREVIEW_DATA.corpus.nodes.find((node) => node.id === id)!.statement, target);
+  await expect(page.locator("#reading-panel .source-body").first()).toHaveText(statement.trim());
   const hubEdges = await page.locator(".world-edge--hub").evaluateAll((groups) => groups.map((group) => ({ ...(group as SVGGElement).dataset })));
   expect(hubEdges.length).toBeGreaterThan(0);
   for (const edge of hubEdges) expect([edge.edgeFrom, edge.edgeTo]).toContain(target);
@@ -301,10 +375,10 @@ test("uses Back, Level up and Forward as history controls", async ({ page }) => 
   await expect(hub(page)).toHaveAttribute("data-node-id", "I-P1");
 });
 
-test("offers the Garden entrance, other trails and How to move", async ({ page }) => {
+test("offers the Trailhead, other trails and How to move", async ({ page }) => {
   await openWorld(page);
   const card = page.locator(".gw-entrance");
-  await expect(card).toContainText("Garden entrance");
+  await expect(card).toContainText("Trailhead");
   await expect(card).toContainText("The Geometrical Method");
   await expect(card.getByRole("button", { name: "Start the trail" })).toBeVisible();
 
@@ -370,7 +444,7 @@ test("keeps one You are here token on the focus stone", async ({ page }) => {
 
 test("labels the entrance, navigation and folio in Hebrew", async ({ page }) => {
   await openWorld(page, "?lang=he");
-  await expect(page.locator(".gw-entrance")).toContainText("כניסה לגן");
+  await expect(page.locator(".gw-entrance")).toContainText("ראש השביל");
   await expect(action(page, "back")).toHaveAttribute("aria-label", "חזרה בהיסטוריית הניווט");
   await expect(page.locator(".you-are-here")).toHaveText("אתם כאן");
   await expect(page.locator('#reading-panel [data-section-kind="statement"] h3')).toHaveText("ניסוח");
@@ -401,6 +475,26 @@ test.describe("phone", () => {
     await expect(app(page)).toHaveAttribute("data-camera", "tilted");
     await expect(page.locator('[data-action="set-depth"][data-depth="1"]')).toHaveAttribute("aria-pressed", "true");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width);
+  });
+
+  test("crops to the peaks, pauses on Text and never overflows", async ({ page }) => {
+    await openWorld(page, "", PHONE);
+    await expect(page.locator("[data-world-backdrop] img")).toHaveCSS("object-position", "44% 46%");
+    await expect(page.locator(".gw-mote")).toHaveCount(8);
+    await page.getByRole("tab", { name: "Text" }).click();
+    await expect(app(page)).toHaveAttribute("data-motion", "paused");
+    await page.getByRole("tab", { name: "World" }).click();
+    for (const width of [PHONE.width, 360]) {
+      await page.setViewportSize({ width, height: PHONE.height });
+      for (const lang of ["he", "en"]) {
+        const button = page.locator(`[data-action="set-lang"][data-lang="${lang}"]`);
+        await button.click();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        const found = (await button.boundingBox())!;
+        expect(found.x).toBeGreaterThanOrEqual(0);
+        expect(found.x + found.width).toBeLessThanOrEqual(width);
+      }
+    }
   });
 
   test("opens a readable world centred on the focus stone", async ({ page }) => {

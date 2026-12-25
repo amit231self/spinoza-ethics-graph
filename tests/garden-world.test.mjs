@@ -29,6 +29,25 @@ test("gallery promotes the world preview and keeps the Reader", () => {
   assert.doesNotMatch(gallery, /(?:src|href)="\.\/garden\.html\?lang=he"/);
 });
 
+test("world preview uses the credited local mountain plate", () => {
+  const assets = world.flatMap((name) => read(name).match(/\.\/assets\/[\w.-]+/g) || []);
+  assert.deepEqual([...new Set(assets)], ["./assets/alpine-ascent.jpg"]);
+  assert.ok(existsSync(new URL(assets[0], dir)));
+  const notices = readFileSync(new URL("../THIRD_PARTY_NOTICES.md", import.meta.url), "utf8");
+  assert.match(notices, /Alex Shutin/);
+  assert.match(notices, /CC0/);
+});
+
+test("gallery and README describe the alpine world", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  for (const [name, source] of [["gallery", read("index.html")], ["README", readme]]) {
+    assert.match(source, /alpine/i, name);
+    assert.match(source, /cairn/i, name);
+    assert.match(source, /climbing[ -]rope/i, name);
+    assert.doesNotMatch(source, /floating|island/i, name);
+  }
+});
+
 test("world preview has matching English and Hebrew copy keys", () => {
   const source = read("garden-world.js");
   const copy = source.slice(source.indexOf("const COPY = {"), source.indexOf("const ICONS = {"));
