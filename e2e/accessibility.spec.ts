@@ -115,8 +115,16 @@ test.describe("Accessible interaction and resilient states", () => {
       const firstPathStop = page.getByRole("navigation", { name: "Recent path" }).locator('button[data-path-node-id="I-P11"]').first();
       await tabTo(page, firstPathStop, "Tab", 3);
       await page.keyboard.press("Enter");
-      await expect(graphFocus(page, "I-P11")).toBeVisible();
-      await tabTo(page, button(page, "Depth 1"), "Tab", 8);
+      if (label === "phone") {
+        await expect(tab(page, "Text")).toHaveAttribute("aria-selected", "true");
+        await expectVisibleFocus(page.getByRole("heading", { name: "Part I Proposition XI", exact: true }));
+        await tab(page, "Graph").click();
+        await expect(graphFocus(page, "I-P11")).toBeVisible();
+        await tabTo(page, button(page, "Depth 1"), "Tab", 40);
+      } else {
+        await expect(graphFocus(page, "I-P11")).toBeVisible();
+        await tabTo(page, button(page, "Depth 1"), "Tab", 8);
+      }
       for (const name of ["Depth 2", "Zoom in", "Zoom out", "Fit graph", "Reset view"]) {
         await page.keyboard.press("Tab");
         await expectVisibleFocus(button(page, name));
@@ -124,11 +132,19 @@ test.describe("Accessible interaction and resilient states", () => {
       const neighbor = page.getByRole("button", { name: "Part I Proposition VII (I-P7), prerequisite" });
       await tabTo(page, neighbor, "Tab", await page.locator('button[data-role="up"]').count());
       await page.keyboard.press("Enter");
-      await expectVisibleFocus(graphFocus(page, "I-P7"));
       await expect(page).toHaveURL(/node=I-P7$/);
 
       const graphControls = await page.locator("#graph-panel button, #graph-panel input").count();
-      await tabTo(page, button(page, "Zoom in"), "Shift+Tab", graphControls);
+      if (label === "phone") {
+        await expect(tab(page, "Text")).toHaveAttribute("aria-selected", "true");
+        await expectVisibleFocus(page.getByRole("heading", { name: "Part I Proposition VII", exact: true }));
+        await tab(page, "Graph").click();
+        await expect(graphFocus(page, "I-P7")).toBeVisible();
+        await tabTo(page, button(page, "Zoom in"), "Tab", graphControls + 2);
+      } else {
+        await expectVisibleFocus(graphFocus(page, "I-P7"));
+        await tabTo(page, button(page, "Zoom in"), "Shift+Tab", graphControls);
+      }
       await page.keyboard.press("Enter");
       await tabTo(page, skip(page), "Shift+Tab", graphControls + 2);
       const transform = await layer(page).evaluate((element) => element.style.transform);

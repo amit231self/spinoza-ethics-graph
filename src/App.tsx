@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type Keyboa
 import { flushSync } from "react-dom";
 import DetailPanel from "./components/DetailPanel";
 import GraphCanvas from "./components/GraphCanvas";
+import NodeNav from "./components/NodeNav";
 import PathStrip from "./components/PathStrip";
 import SearchBox from "./components/SearchBox";
 import TrailBar from "./components/TrailBar";
@@ -83,6 +84,8 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
     return { ...initial, path: [{ sequence: 0, nodeId: initial.view.focusId, via: "start" }] };
   });
   const [showNotice, setShowNotice] = useState(false);
+  const [readingFocus, setReadingFocus] = useState(0);
+  const pendingHistoryReadingFocus = useRef(false);
   const tabButtons = useRef<Partial<Record<Pane, HTMLButtonElement | null>>>({});
   const { focusId, depth, hiddenParts, activeTrail } = view;
   const active = resolveTrail(trails, activeTrail);
@@ -106,6 +109,10 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
     const restore = () => {
       const parsed = readAndCanonicalize();
       setNavigation((current) => ({ ...current, ...parsed }));
+      if (pendingHistoryReadingFocus.current) {
+        pendingHistoryReadingFocus.current = false;
+        setReadingFocus((value) => value + 1);
+      }
     };
     readAndCanonicalize();
     // Populate the live region after mount, without re-reading the initial notice.
@@ -145,7 +152,19 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
   function focusNode(id: string) {
     if (graph.byId.has(id) && (id !== focusId || activeTrail)) {
       updateView({ ...view, focusId: id, activeTrail: null }, "pushState");
+      if (!splitView) {
+        setMobilePane("text");
+        setReadingFocus((value) => value + 1);
+      }
     }
+  }
+
+  function goHistory(direction: "back" | "forward") {
+    if (!splitView) {
+      pendingHistoryReadingFocus.current = true;
+      setMobilePane("text");
+    }
+    window.history[direction]();
   }
 
   function togglePart(id: PartId) {
@@ -241,16 +260,17 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
           onMove={move}
           onExplore={() => updateView({ ...view, activeTrail: null }, "pushState")}
         />
-        <PathStrip
-          stops={path}
-          focusId={focusId}
-          nodesById={graph.byId}
-          canGoBack={canGoBack}
-          canGoForward={canGoForward}
-          onSelect={focusNode}
-          onBack={() => window.history.back()}
-          onForward={() => window.history.forward()}
-        />
+        <div className="path-navigation">
+          <NodeNav
+            prerequisites={connections.dependsOn}
+            canGoBack={canGoBack}
+            canGoForward={canGoForward}
+            onBack={() => goHistory("back")}
+            onForward={() => goHistory("forward")}
+            onLevelUp={focusNode}
+          />
+          <PathStrip stops={path} focusId={focusId} nodesById={graph.byId} onSelect={focusNode} />
+        </div>
         <p className="navigation-notice" role="status">
           {showNotice && unknownReference !== null
             ? `Unknown reference ${unknownReference ? `“${unknownReference}”` : "(empty)"}. Showing ${focusId} instead.`
@@ -274,6 +294,7 @@ function Explorer({ corpus, mobilePane, setMobilePane, splitView }: {
         byId={graph.byId}
         connections={connections}
         onFocusChange={focusNode}
+        focusSignal={readingFocus}
         tabId={splitView ? undefined : "text-tab"}
         hidden={!splitView && mobilePane !== "text"}
       />

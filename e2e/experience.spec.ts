@@ -192,7 +192,7 @@ test.describe("Editorial visual system and responsive shell", () => {
   test("at 360 pixels both panes fit and all graph header controls remain reachable", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/?node=I-P11&depth=2");
-    const headerControls = graph(page).locator(".discovery-controls button, .discovery-controls input, .trail-bar button, .path-strip button, .graph-toolbar button");
+    const headerControls = graph(page).locator(".discovery-controls button, .discovery-controls input, .trail-bar button, .node-nav button, .path-strip button, .graph-toolbar button");
     await expect(button(page, "Reset view")).toBeVisible();
     for (const control of await headerControls.all()) {
       await control.scrollIntoViewIfNeeded();

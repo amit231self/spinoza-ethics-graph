@@ -11,23 +11,31 @@ interface DetailPanelProps {
   byId: ReadonlyMap<string, CorpusNode>;
   connections: ReturnType<typeof getConnections>;
   onFocusChange: (id: string) => void;
+  focusSignal?: number;
   tabId?: string;
   hidden: boolean;
 }
 
-export default function DetailPanel({ item, part, byId, connections, onFocusChange, tabId, hidden }: DetailPanelProps) {
+export default function DetailPanel({
+  item, part, byId, connections, onFocusChange, focusSignal = 0, tabId, hidden,
+}: DetailPanelProps) {
   const panel = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const readingDestination = useRef<string | null>(null);
   const lastReadItem = useRef<string | null>(null);
+  const lastFocusSignal = useRef(focusSignal);
 
   useLayoutEffect(() => {
-    if (hidden || lastReadItem.current === item.id) return;
-    lastReadItem.current = item.id;
-    if (panel.current) panel.current.scrollTop = 0;
-    if (readingDestination.current === item.id) heading.current?.focus();
+    const signalChanged = focusSignal !== lastFocusSignal.current;
+    lastFocusSignal.current = focusSignal;
+    if (hidden) return;
+    if (lastReadItem.current !== item.id) {
+      lastReadItem.current = item.id;
+      if (panel.current) panel.current.scrollTop = 0;
+    }
+    if (readingDestination.current === item.id || signalChanged) heading.current?.focus();
     readingDestination.current = null;
-  }, [item.id, hidden]);
+  }, [item.id, hidden, focusSignal]);
 
   function activate(id: string) {
     if (id !== item.id) readingDestination.current = id;

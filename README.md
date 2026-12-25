@@ -8,7 +8,7 @@ The project is a static Vite + React + TypeScript site. It has no backend, datab
 
 ## Status
 
-The explorer covers all five Parts: 370 labelled items, including all 259 propositions, 1,146 proof and sequence edges, 253 note mentions, and 1,312 resolved inline citations with zero unresolved. It passed 47 Node tests and 75 Playwright browser tests, and is deployed on Cloudflare Workers Static Assets. Each feature slice was delivered through Kata and recorded in the OpenSpec archive.
+The explorer covers all five Parts: 370 labelled items, including all 259 propositions, 1,146 proof and sequence edges, 253 note mentions, and 1,312 resolved inline citations with zero unresolved. It passed 47 Node tests and 77 Playwright browser tests, and is deployed on Cloudflare Workers Static Assets. Each feature slice was delivered through Kata and recorded in the OpenSpec archive.
 
 The work was delivered in nine reviewed Kata feature slices through the OpenSpec change [`build-ethics-explorer`](openspec/changes/archive/2026-12-24-build-ethics-explorer). The approved specification and design now live under [`openspec/specs`](openspec/specs).
 
@@ -27,6 +27,8 @@ Open the URL Vite prints to explore the proof graph.
 
 At widths of 1024px and above, the proof graph and reading panel sit side by side, and the reading panel scrolls independently. On narrower screens, use the **Graph** and **Text** tabs to show one pane at a time. Use Left and Right Arrow to switch when a tab has keyboard focus. Both panes share the focused passage; switching tabs does not change the URL or add a browser history entry.
 
+On a phone, choosing a passage from the graph, search, recent path, **Level up**, or **Back/Forward** opens the **Text** tab automatically and moves focus to the passage heading. Choose **Graph** to see the updated neighborhood again. Guided-trail Next, Previous, and Explore controls stay on the Graph tab so the trail controls remain in view while stepping.
+
 ## Keyboard access and loading
 
 - The first Tab reveals **Skip to reading panel**. Press Enter to focus the reading panel (and open **Text** on narrow screens) without changing the passage or graph view. Otherwise, Tab through the explorer in order and use Shift+Tab to go back. The focus outline shows where you are; Enter or Space activates buttons, including graph nodes, trail controls, and citations.
@@ -39,6 +41,7 @@ At widths of 1024px and above, the proof graph and reading panel sit side by sid
 - Arrows point from prerequisite to dependent. **Proof** edges are solid; **Sequence** edges are dashed and link consecutive propositions in a Part. Note and footnote mentions do not add neighbors.
 - Columns are spaced to give edges room. Edges connected to the focused node stay strong; unrelated edges rest lighter. Hover or keyboard-focus any card to brighten only its links and dim the rest.
 - Click or tap a node, or tab to it and press Enter or Space. The graph recenters on that item, and the reading panel opens its source text. The current node has a dark fill and an **In focus** label. The stop you came from is marked **Previous** with a dashed border when it is still in view.
+- **Level up** moves to a direct prerequisite. If there is one prerequisite, it goes there immediately; if there are several, a menu lists proof prerequisites first, then sequence prerequisites. Choose an entry to focus it. **Level up** is disabled when the current item has no direct prerequisites.
 - Part accents are ochre (I), teal (II), vermilion (III), indigo (IV), and olive (V). Graph cards show reference codes, and Part filters show Roman numerals, so neither relies on color alone.
 - Drag the background to pan. Scroll or pinch over the graph, or use **Zoom in** and **Zoom out**. **Fit graph** brings all nodes into view; **Reset view** centers the focused item at the default zoom.
 
@@ -47,7 +50,7 @@ At widths of 1024px and above, the proof graph and reading panel sit side by sid
 - Copy the current URL to share your focused passage, depth, Part filters, and any active trail step. For example, `?node=II-P7&depth=2` opens Part II Proposition VII with two-step neighbors. Reloading restores the same view. Canonical links always include the node and omit default settings such as Depth 1.
 - If no node is supplied, the explorer opens on `I-P11` by default. An unknown node shows a non-blocking notice and corrects the URL to `I-P11`.
 - Choosing a different passage adds one browser history entry. Back and Forward restore the full view for each stop, including trail progress. Depth and Part filter changes update the current entry rather than adding one.
-- Use the **← Back** and **Forward →** buttons beside Recent path, or the browser's own Back and Forward, to replay stops. The buttons disable when there is nowhere to go in that direction.
+- Use the **Back**, **Level up**, and **Forward** buttons beside Recent path, or the browser's own Back and Forward, to move around. Back and Forward replay history stops and disable when there is nowhere to go in that direction.
 - **Recent path** shows up to eight stops in visit order, newest last. Each chip shows the reference, a short title, and how you arrived (`Start`, `via proof`, `via sequence`, `via note`, `via step`, or `via jump`). Activate an older stop to open it as a new visit. Back and Forward do not add path stops, and the strip starts fresh from the restored focus on reload.
 
 ## Search and Part filters

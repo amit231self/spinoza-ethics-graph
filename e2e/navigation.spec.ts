@@ -12,20 +12,22 @@ async function expectPath(page: Page, ids: string[]) {
 }
 
 async function expectFocus(page: Page, id: string) {
-  const graphNode = page.locator(`[data-role="focus"][data-node-id="${id}"]`);
-  await expect(graphNode).toBeVisible();
   expect(new URL(page.url()).searchParams.get("node")).toBe(id);
+  const graphNode = page.locator(`[data-role="focus"][data-node-id="${id}"]`);
+  const mobile = await page.getByRole("tab", { name: "Graph", exact: true }).isVisible();
 
-  const readingRegion = page.getByRole("region", { name: "Reading panel" });
-  const splitView = await readingRegion.isVisible();
-  const readingPanel = splitView ? readingRegion : page.getByRole("tabpanel", { name: "Text", exact: true });
-  if (!splitView) await page.getByRole("tab", { name: "Text", exact: true }).click();
-  await expect(readingPanel).toBeVisible();
-  await expect(readingPanel.locator(".reading-pane__ref")).toHaveText(id.replace("-", " "));
-
-  if (!splitView) {
+  if (mobile) {
+    const textTab = page.getByRole("tab", { name: "Text", exact: true });
+    if ((await textTab.getAttribute("aria-selected")) !== "true") await textTab.click();
+    const readingPanel = page.getByRole("tabpanel", { name: "Text", exact: true });
+    await expect(readingPanel).toBeVisible();
+    await expect(readingPanel.locator(".reading-pane__ref")).toHaveText(id.replace("-", " "));
     await page.getByRole("tab", { name: "Graph", exact: true }).click();
     await expect(graphNode).toBeVisible();
+  } else {
+    await expect(graphNode).toBeVisible();
+    await expect(page.getByRole("region", { name: "Reading panel" }).locator(".reading-pane__ref"))
+      .toHaveText(id.replace("-", " "));
   }
 }
 
@@ -146,6 +148,87 @@ test("history buttons and route chips show how each stop was reached", async ({ 
   await expect(back).toBeEnabled();
   await expect(forward).toBeDisabled();
   await expect(previous).toBeVisible();
+});
+
+test("Level up opens a proof-first chooser and goes directly when only one prerequisite exists", async ({ page }) => {
+  await page.goto("/?node=I-P11");
+  await expectFocus(page, "I-P11");
+  const level = page.getByRole("button", { name: "Level up", exact: true });
+  await expect(level).toHaveAttribute("aria-haspopup", "menu");
+  await level.click();
+  const menu = page.getByRole("menu", { name: "Choose a prerequisite" });
+  await expect(menu).toBeVisible();
+  const items = menu.getByRole("menuitem");
+  await expect(items).toHaveCount(5);
+  await expect(items.first()).toBeFocused();
+  expect(await items.locator(".node-nav__item-kind").allTextContents())
+    .toEqual(["Proof", "Proof", "Proof", "Proof", "Sequence"]);
+  await expect(items.first()).toContainText("I D6");
+  await expect(items.last()).toContainText("I P10");
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(level).toBeFocused();
+  await expectFocus(page, "I-P11");
+
+  await level.click();
+  await page.getByRole("menuitem", { name: /I P7/ }).click();
+  await expectFocus(page, "I-P7");
+  await expectPath(page, ["I-P11", "I-P7"]);
+  await expect(path(page).nth(1)).toHaveAttribute("data-via", "proof");
+
+  await page.goto("/?node=I-P7");
+  await expectFocus(page, "I-P7");
+  await page.getByRole("button", { name: "Level up", exact: true }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expectFocus(page, "I-P6");
+  await expectPath(page, ["I-P7", "I-P6"]);
+  await expect(path(page).nth(1)).toHaveAttribute("data-via", "proof");
+
+  await page.goto("/?node=I-D1");
+  await expectFocus(page, "I-D1");
+  await expect(page.getByRole("button", { name: "Level up", exact: true })).toBeDisabled();
+});
+
+test("on a phone, selecting a passage opens Text and Level up follows a prerequisite", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?node=I-P11");
+  const graphTab = page.getByRole("tab", { name: "Graph", exact: true });
+  const textTab = page.getByRole("tab", { name: "Text", exact: true });
+  const textPanel = page.getByRole("tabpanel", { name: "Text", exact: true });
+  await expect(graphTab).toHaveAttribute("aria-selected", "true");
+  await control(page, "Fit graph").click();
+
+  await page.locator('[data-node-id="I-P7"][data-role="up"]').click();
+  await expect(textTab).toHaveAttribute("aria-selected", "true");
+  await expect(textPanel).toBeVisible();
+  await expect(textPanel.locator(".reading-pane__ref")).toHaveText("I P7");
+  await expect(page.getByRole("heading", { name: "Part I Proposition VII", exact: true })).toBeFocused();
+
+  await graphTab.click();
+  await expect(page.locator('[data-role="focus"][data-node-id="I-P7"]')).toBeVisible();
+  await expectPath(page, ["I-P11", "I-P7"]);
+  await page.getByRole("button", { name: "Level up", exact: true }).click();
+  await expect(textTab).toHaveAttribute("aria-selected", "true");
+  await expect(textPanel.locator(".reading-pane__ref")).toHaveText("I P6");
+  await expect(page.getByRole("heading", { name: "Part I Proposition VI", exact: true })).toBeFocused();
+
+  await graphTab.click();
+  await expectPath(page, ["I-P11", "I-P7", "I-P6"]);
+  await page.goto("/?node=I-P11");
+  await page.getByRole("button", { name: "Level up", exact: true }).click();
+  await page.getByRole("menuitem", { name: /I P7/ }).click();
+  await expect(textTab).toHaveAttribute("aria-selected", "true");
+  await expect(textPanel.locator(".reading-pane__ref")).toHaveText("I P7");
+  await expect(page.getByRole("heading", { name: "Part I Proposition VII", exact: true })).toBeFocused();
+
+  await graphTab.click();
+  const search = page.getByRole("combobox", { name: "Search the Ethics" });
+  await search.fill("I-P2");
+  await expect(page.getByRole("option").first()).toContainText("I-P2");
+  await search.press("Enter");
+  await expect(textTab).toHaveAttribute("aria-selected", "true");
+  await expect(textPanel.locator(".reading-pane__ref")).toHaveText("I P2");
+  await expect(page.getByRole("heading", { name: "Part I Proposition II", exact: true })).toBeFocused();
 });
 
 test("the recent path recalls stops by keyboard, caps at eight, and skips consecutive duplicates", async ({ page }) => {
