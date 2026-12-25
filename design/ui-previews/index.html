@@ -58,16 +58,16 @@
       <div class="g-brand"><span>Ethica · UI/UX previews</span><h1>Field Journal + Garden</h1></div>
       <nav aria-label="Preview shortcuts">
         <a href="./reader.html">Reader</a>
-        <a href="./garden.html">Garden</a>
+        <a href="./garden-world.html">Garden</a>
         <a href="./reader.html?lang=he">Reader · עברית</a>
-        <a href="./garden.html?lang=he">Garden · עברית</a>
+        <a href="./garden-world.html?lang=he">Garden · עברית</a>
       </nav>
     </header>
     <main class="g-wrap">
       <section class="g-hero">
         <p class="g-eyebrow">Draft 3 · for approval before implementation</p>
-        <h2>A calm reader that can become a living garden.</h2>
-        <p>Ethica stays a serious Field Journal Reader by default: paper tones, a quiet landscape behind the proof graph, and one clear place to start. An optional Garden mode turns the same graph into a natural game board — same data, same trails, same language switch, with living motion and a token that marks where you are.</p>
+        <h2>A calm reader, and a world to walk through.</h2>
+        <p>The Reader is the quiet Field Journal: paper tones, a proof graph, and one clear place to start. Garden is now a full-viewport 3D board-game world at golden hour, built from the same corpus.</p>
       </section>
 
       <section class="g-grid" aria-label="Open a preview">
@@ -78,11 +78,11 @@
           <div class="g-card__chips"><span>EN</span><span>Desktop</span><span>Phone</span></div>
           <span class="g-card__go"><span>Open Reader</span><span>→</span></span>
         </a>
-        <a class="g-card g-card--garden" href="./garden.html">
-          <span class="g-card__kicker">Optional · Mode 2</span>
-          <strong>Garden of Reasons</strong>
-          <p>The Spinoza Ethica learning game. Soft garden board, stem links, stepping stones, drifting leaves and fireflies, trail stones and a “You are here” token.</p>
-          <div class="g-card__chips"><span>EN</span><span>Token</span><span>Motion</span></div>
+        <a class="g-card g-card--garden" href="./garden-world.html">
+          <span class="g-card__kicker">Optional · World</span>
+          <strong>Garden of Reasons — World</strong>
+          <p>A 3D board-game world: standing stones on a floating garden island, joined by glowing proof stems and stepping stones.</p>
+          <div class="g-card__chips"><span>EN</span><span>3D board</span><span>Camera</span></div>
           <span class="g-card__go"><span>Open Garden</span><span>→</span></span>
         </a>
         <a class="g-card" href="./reader.html?lang=he" style="--card-accent:var(--part-2)">
@@ -92,10 +92,10 @@
           <div class="g-card__chips"><span>עברית</span><span>RTL</span><span>Frank Ruhl + Heebo</span></div>
           <span class="g-card__go"><span>Open Reader · עברית</span><span>→</span></span>
         </a>
-        <a class="g-card g-card--garden" href="./garden.html?lang=he" style="--card-accent:var(--part-4)">
-          <span class="g-card__kicker">RTL · Mode 2</span>
+        <a class="g-card g-card--garden" href="./garden-world.html?lang=he" style="--card-accent:var(--part-4)">
+          <span class="g-card__kicker">RTL · World</span>
           <strong>Garden · עברית</strong>
-          <p>The same garden board in Hebrew. Garden copy follows the modern Hebrew glossary in the spec; the English source blocks stay unchanged.</p>
+          <p>The same world in Hebrew, mirrored right to left. Copy follows the modern Hebrew glossary; the English source stays unchanged.</p>
           <div class="g-card__chips"><span>עברית</span><span>RTL</span><span>גן הסיבות</span></div>
           <span class="g-card__go"><span>Open Garden · עברית</span><span>→</span></span>
         </a>
@@ -103,9 +103,8 @@
 
       <section class="g-notes" aria-label="What to check">
         <div class="g-note">
-          <h3>What is new in both modes</h3>
+          <h3>What to check in the Reader</h3>
           <ul>
-            <li><strong>Mode switch</strong> in the graph toolbar; switching keeps the focused item, trail, depth, filters, search and language.</li>
             <li><strong>Start here</strong> replaces the large four-card trails grid. Other trails open on demand.</li>
             <li><strong>How to move</strong> stays one click away, and explains Back, Level up, Forward, path chips and phone tabs.</li>
             <li><strong>Six type colors</strong> plus visible type labels (never color alone).</li>
@@ -115,8 +114,8 @@
           <h3>Reader vs Garden</h3>
           <ul>
             <li><strong>Reader</strong> is the default. The natural layer is quiet: low hills, a faint stream, a few drifting specks.</li>
-            <li><strong>Garden</strong> is optional. The board becomes a garden clearing: trees, pond, reeds, sun, leaves, fireflies and a livelier palette.</li>
-            <li><strong>Motion is gentle</strong> and pauses when the page is hidden, when you read on a phone, and with <code>prefers-reduced-motion</code>.</li>
+            <li><strong>Garden</strong> is its own page, <code>garden-world.html</code>: tilt, pan, zoom, Fit and Reset over a floating island. The flat <code>garden.html</code> remains only as an earlier sketch.</li>
+            <li><strong>Motion is gentle</strong> and stops with <code>prefers-reduced-motion</code>.</li>
           </ul>
         </div>
         <div class="g-note">
@@ -131,7 +130,7 @@
 
       <div class="g-section-head">
         <h2>Live previews</h2>
-        <p>Real data: 370 items, 1,146 proof and sequence links, four trails. Try switching language, mode, trails and depth inside each frame.</p>
+        <p>Real data: 370 items, 1,146 proof and sequence links. Try trails and language in the Reader, and the camera and depth in the Garden world.</p>
       </div>
       <section class="g-live" aria-label="Live interactive previews">
         <article class="g-frame">
@@ -139,12 +138,12 @@
           <iframe src="./reader.html" title="Ethica Reader preview" loading="lazy"></iframe>
         </article>
         <article class="g-frame">
-          <div class="g-frame__bar"><div><strong>Garden</strong><span>Garden of Reasons · optional learning game</span></div><a href="./garden.html" target="_blank" rel="noopener">Open full page ↗</a></div>
-          <iframe src="./garden.html" title="Ethica Garden preview" loading="lazy"></iframe>
+          <div class="g-frame__bar"><div><strong>Garden</strong><span>Garden of Reasons · 3D world</span></div><a href="./garden-world.html" target="_blank" rel="noopener">Open full page ↗</a></div>
+          <iframe src="./garden-world.html" title="Ethica Garden preview" loading="lazy"></iframe>
         </article>
       </section>
 
-      <p class="g-foot">Preview files: <code>design/ui-previews/index.html</code>, <code>reader.html</code>, <code>garden.html</code>. URL flags for review: <code>?lang=he</code>, <code>?mode=garden</code>, <code>?mode=reader</code>. These pages are a design prototype using the real corpus and trails; they are not the production app.</p>
+      <p class="g-foot">Preview files: <code>design/ui-previews/index.html</code>, <code>reader.html</code>, <code>garden-world.html</code>. URL flags for review: <code>?lang=he</code> on any page, and <code>?node=I-P11</code> on the world. These pages are a design prototype using the real corpus and trails; they are not the production app.</p>
     </main>
   </div>
 </body>

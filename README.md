@@ -76,6 +76,12 @@ The curated metadata lives in [`src/data/trails.json`](src/data/trails.json) as 
 - **Depends on** and **Leads to** list incoming and outgoing proof and sequence references. **Mentioned in notes** lists non-proof mentions in both directions, with their source section kinds. These mentions do not add graph edges. Each list shows its entry count, including when it is empty.
 - Connections to items from disabled Parts remain in the reading panel, marked **Filtered**. Activating one focuses it without re-enabling its Part.
 
+## Design previews
+
+[`design/ui-previews/index.html`](design/ui-previews/index.html) is a gallery of design prototypes that open directly from disk, with no build step. They are not part of the production site.
+
+`garden-world.html` shows the Garden of Reasons as a 3D board on a floating island, using the real corpus. Choose a stone to make it the hub, hover or focus one to trace its paths, and use the camera bar for Part filters, depth, tilt, zoom, **Fit world**, and **Reset view**. Add `?lang=he` for Hebrew or `?node=I-P11` to start elsewhere. The reading panel shows only the statement; trails, citations, history, and a live language switch are not built yet.
+
 ## Commands
 
 | Command | What it does |
@@ -186,6 +192,7 @@ The CI token deploys code and assets but does not manage DNS or custom-domain ro
 
 - `openspec/` — approved OpenSpec change, specs, and design
 - `src/` — application code, curated trail data, and styles
+- `design/` — standalone UI design previews
 - `scripts/` — offline corpus builder, citation resolver, and overrides
 - `corpus/` — unmodified Elwes source text from Project Gutenberg
 - `public/data/` — generated dataset location (the JSON is built, not committed)
