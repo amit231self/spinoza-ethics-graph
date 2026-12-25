@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-game/
 public/data/ethics.json
 .wrangler/
 test-results/

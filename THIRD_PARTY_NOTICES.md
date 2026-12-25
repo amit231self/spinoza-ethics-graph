@@ -18,6 +18,7 @@ Runtime JavaScript packages and fonts are distributed through npm under their ow
 - React and React DOM — MIT
 - d3-selection, d3-zoom and related D3 modules — ISC
 - Manrope Variable and JetBrains Mono Variable via Fontsource — SIL Open Font License 1.1
+- Cinzel and Cormorant Garamond (locally bundled in `game/fonts/` and `design/ui-previews/fonts/`) — SIL Open Font License 1.1
 - Lucide icons — ISC
 
 The Lucide icons used in the interface are covered by their package license. No third-party fonts or scripts are loaded from a remote origin at runtime.

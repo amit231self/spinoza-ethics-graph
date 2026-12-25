@@ -77,8 +77,18 @@ test("pop-up art provides five printed tiles, five standing cut-outs, five card 
   assert.match(art, /function cutout\(terrain, flip\)/);
   assert.match(art, /function cardArt\(id\)/);
   assert.equal((art.match(/class="card-art-svg"/g) || []).length, 1, "one shared card art wrapper draws all emblems");
-  for (const branch of ['if (id === "clear-distinction")', 'if (id === "common-notion")', 'if (id === "intuitive-glance")', 'if (id === "joyful-step")', "// sufficient-reason: a gold key on emerald"]) {
+  for (const branch of [
+    'if (id === "clear-distinction")', 'if (id === "common-notion")', 'if (id === "intuitive-glance")', 'if (id === "joyful-step")',
+    "// sufficient-reason: two tumbling dice give the card's two actions.",
+  ]) {
     assert.ok(art.includes(branch), branch);
+  }
+  // Card emblems depict what each card does, using the table's own symbols.
+  for (const symbol of [
+    "function dieFace(x, y, size, value, rot)", "function sunBurst(x, y, r, rays, fill = \"#f0cf85\")", "function joyPetal(x, y, scale, fill = \"#f0cf85\")",
+    "Draw 1 card.", "gain of two insight.", "gain of two blessedness.", "Gain 1 joy.",
+  ]) {
+    assert.ok(art.includes(symbol), symbol);
   }
   assert.match(art, /function pawn\(player\)/);
   assert.match(art, /function coverOrnament\(\)/);

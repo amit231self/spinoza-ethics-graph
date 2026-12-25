@@ -2,15 +2,29 @@
 
 A guided, connected reader of Benedict de Spinoza's *Ethics*. Read each item in full alongside the proof graph and follow citations through the text.
 
-**Live site:** [ethics-spinoza.231self.com](https://ethics-spinoza.231self.com) — also available at [spinoza-ethics-graph.amit-c21.workers.dev](https://spinoza-ethics-graph.amit-c21.workers.dev)
+**Live reader:** [ethics-spinoza.231self.com](https://ethics-spinoza.231self.com) — also available at [spinoza-ethics-graph.amit-c21.workers.dev](https://spinoza-ethics-graph.amit-c21.workers.dev)
 
-The project is a static Vite + React + TypeScript site. It has no backend, database, analytics, or runtime third-party requests. The corpus is built offline from the public-domain R. H. M. Elwes translation (Project Gutenberg eBook #3800).
+**The board game has its own site and release train:** [ethics-game.231self.com](https://ethics-game.231self.com) (Garden of Reasons, English, v0.1). See [The released game](#the-released-game).
+
+Both are static sites on Cloudflare Workers Static Assets. They have no backend, database, analytics, or runtime third-party requests. The corpus is built offline from the public-domain R. H. M. Elwes translation (Project Gutenberg eBook #3800) and is shared by both apps.
 
 ## Status
 
 The explorer covers all five Parts: 370 labelled items, including all 259 propositions, 1,146 proof and sequence edges, 253 note mentions, and 1,312 resolved inline citations with zero unresolved. It passed 47 Node tests and 77 Playwright browser tests, and is deployed on Cloudflare Workers Static Assets. Each feature slice was delivered through Kata and recorded in the OpenSpec archive.
 
 The work was delivered in nine reviewed Kata feature slices through the OpenSpec change [`build-ethics-explorer`](openspec/changes/archive/2026-12-24-build-ethics-explorer). The approved specification and design now live under [`openspec/specs`](openspec/specs).
+
+## The released game
+
+[**Garden of Reasons — The Pop-up Quest**](https://ethics-game.231self.com) is a free, English-only two-player board game built from the same corpus and trails as the reader. It is a separate product with its own app folder, Worker, workflow and releases.
+
+- **Source:** [`game/`](game/) holds the production HTML, CSS, game logic, paper-cut art, English copy deck, fonts, favicon and social card.
+- **Build:** `npm run build:game` runs [`scripts/build-game.mjs`](scripts/build-game.mjs). It regenerates the real corpus from `corpus/ethics-elwes.txt`, reads the four trails from `src/data/trails.json`, copies `game/` and writes the static site into `dist-game/` (gitignored). `dist-game/data.js` is generated, so corpus changes can never drift between the reader and the game.
+- **Worker:** `wrangler.game.jsonc` deploys `dist-game/` as the Cloudflare Worker `ethics-game` with the custom domain `ethics-game.231self.com`.
+- **Releases:** [`.github/workflows/game.yml`](.github/workflows/game.yml) builds, tests and deploys the game when game files change on `main`. Pushing a `game-v*` tag also publishes a GitHub release. The reader workflow ignores game-only changes, so the two deploy independently.
+- **Version:** `game/version.json` (`0.1.0` for the first release) is injected as `window.GARDEN_VERSION` and shown on the cover.
+- **What v0.1 contains:** the hardcover cover and opening animation, 19 pop-up hex tiles placed by the order of reasons, the four real trails as a solid ribbon, every real proof/sequence link (neighbour stitches and lifted threads for distant pairs), the clickable reasons row, five effect-depicted reason cards, two-player rules, the reading folio, keyboard support, reduced-motion mode and phone panning. Hebrew is planned for a later game release.
+- **Tests:** `tests/game-app.test.mjs` checks the production build, release wiring and metadata, and `e2e/game-app.spec.ts` plays the built `dist-game/` app in Chromium. `npm run test:e2e` builds the game first; `PLAYWRIGHT_SKIP_WEBSERVER=1 npx playwright test e2e/game-app.spec.ts` runs the game suite alone.
 
 ## Local development
 
@@ -80,7 +94,7 @@ The curated metadata lives in [`src/data/trails.json`](src/data/trails.json) as 
 
 [`design/ui-previews/index.html`](design/ui-previews/index.html) is a gallery of design prototypes that open directly from disk, with no build step. They are not part of the production site.
 
-`garden-game-popup.html` is **Garden of Reasons — The Pop-up Quest**, the current **English-only** game art draft. It starts as a hardcover quest book on a dark wooden desk; choose **Open the book** and the cover lifts, the spread unfolds into a 3D paper board, and 19 hex tiles pop up into standing cardstock landscapes (snow peaks, pine forests, river bridges, olive meadows, star observatories). The page also lays out the argument: non-trail tiles are placed by the order of reasons (definitions and axioms at the roots, later propositions rising toward the crown), the quest trail is a solid ribbon of real proof and sequence links, and every other real link between two tiles on the page is kept — neighbours as stitches, distant pairs as threads that arc over the pop-ups when either tile is selected. A reasons row under the board names the selected tile's direct proof and sequence neighbours as clickable chips (off-page ones are dimmed), and **How to play** explains this geometry. Paper player standees, gold proof stitches, a target ring, reason cards, a felt dice tray, quest trails and the Elwes reading folio all follow the same rules as the bilingual game. The 3D stage tilts gently with the pointer, pans sideways on phones while keeping the trail target in view, and disables motion when reduced motion is preferred. Add `?open=1` to skip the cover, or `?trail=emotions` to pick a trail. Hebrew is intentionally not part of this draft.
+`garden-game-popup.html` is the **design preview** of the pop-up game that was released at [ethics-game.231self.com](https://ethics-game.231self.com); the production copy lives in [`game/`](game/). It is the current **English-only** game direction. It starts as a hardcover quest book on a dark wooden desk; choose **Open the book** and the cover lifts, the spread unfolds into a 3D paper board, and 19 hex tiles pop up into standing cardstock landscapes (snow peaks, pine forests, river bridges, olive meadows, star observatories). The page also lays out the argument: non-trail tiles are placed by the order of reasons (definitions and axioms at the roots, later propositions rising toward the crown), the quest trail is a solid ribbon of real proof and sequence links, and every other real link between two tiles on the page is kept — neighbours as stitches, distant pairs as threads that arc over the pop-ups when either tile is selected. A reasons row under the board names the selected tile's direct proof and sequence neighbours as clickable chips (off-page ones are dimmed), and **How to play** explains this geometry. Paper player standees, gold proof stitches, a target ring, reason cards, a felt dice tray, quest trails and the Elwes reading folio all follow the same rules as the bilingual game. The 3D stage tilts gently with the pointer, pans sideways on phones while keeping the trail target in view, and disables motion when reduced motion is preferred. Add `?open=1` to skip the cover, or `?trail=emotions` to pick a trail. Hebrew is intentionally not part of this draft.
 
 `garden-game-premium.html` is the earlier **English-only visual art draft**, styled as an **Illuminated Tabletop**: deep emerald and antique gold surfaces, hand-built SVG terrain tiles with raised gold rims, original card emblems, sculpted player pieces, a recessed dice tray, a parchment objective card and local Cinzel and Cormorant Garamond display fonts. It reuses the same rules, trails, English copy deck and Elwes reading folio and is kept as a reference; Hebrew is intentionally not part of this draft.
 
@@ -102,7 +116,9 @@ The curated metadata lives in [`src/data/trails.json`](src/data/trails.json) as 
 | `npm run preview` | Serve the built site on `http://127.0.0.1:4173` |
 | `npm test` | Run Node tests |
 | `npm run test:e2e` | Run Playwright browser tests against the built site |
-| `npm run deploy` | Build and deploy to Cloudflare with Wrangler |
+| `npm run deploy` | Build and deploy the reader to Cloudflare with Wrangler |
+| `npm run build:game` | Build the released game into `dist-game/` |
+| `npm run deploy:game` | Build the game and deploy the `ethics-game` Worker with Wrangler |
 
 For browser tests locally, the config uses the installed Google Chrome channel. In the offline Kata check container, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium`. In GitHub Actions, Playwright's installed Chromium is used.
 
@@ -116,7 +132,7 @@ npm run test:e2e
 
 `npm test` covers corpus counts and determinism, graph extraction and citation audit, trail connectivity, search, connection grouping, and URL state. `npm run test:e2e` starts the production preview and exercises the real graph, reading panel, trails, navigation, responsive layout, reduced motion, loading, error, and retry states in Chromium.
 
-The GitHub Actions workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the same checks on every push to `main` and every pull request.
+The reader workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the explorer checks and deploys the reader. The game workflow in [`.github/workflows/game.yml`](.github/workflows/game.yml) runs the game build, tests and deployment on its own schedule of paths and `game-v*` tags.
 
 ## Corpus data
 

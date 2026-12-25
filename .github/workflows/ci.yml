@@ -3,6 +3,21 @@ name: CI
 on:
   push:
     branches: [main]
+    # Game-only changes are built, tested and deployed by the Game workflow instead.
+    paths-ignore:
+      - "game/**"
+      - "design/**"
+      - "scripts/build-game.mjs"
+      - "wrangler.game.jsonc"
+      - ".github/workflows/game.yml"
+      - "tests/game-app.test.mjs"
+      - "tests/garden-game-popup.test.mjs"
+      - "tests/garden-game-premium.test.mjs"
+      - "e2e/game-app.spec.ts"
+      - "e2e/garden-game-popup.spec.ts"
+      - "e2e/garden-game-premium.spec.ts"
+      - "README.md"
+      - "THIRD_PARTY_NOTICES.md"
   pull_request:
 
 permissions:

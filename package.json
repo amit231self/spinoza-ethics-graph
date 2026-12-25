@@ -7,14 +7,17 @@
   "type": "module",
   "scripts": {
     "data": "node scripts/build-corpus.mjs",
-    "predev": "npm run data",
-    "prebuild": "npm run data",
-    "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
+    "build:game": "node scripts/build-game.mjs",
+    "deploy": "npm run build && npx --yes wrangler@4.129.0 deploy",
+    "deploy:game": "npm run build:game && npx --yes wrangler@4.129.0 deploy --config wrangler.game.jsonc",
+    "dev": "vite --host 127.0.0.1",
+    "prebuild": "npm run data",
+    "predev": "npm run data",
+    "pretest:e2e": "npm run build:game",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "node --test tests/*.test.mjs",
-    "test:e2e": "playwright test",
-    "deploy": "npm run build && npx --yes wrangler@4.129.0 deploy"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "5.3.1",

@@ -237,75 +237,132 @@
   }
 
   // ---------- card emblems (120 x 76) ----------
+  // Each emblem shows what the card does, using the same symbols as the table:
+  // dice = actions, a drawn card = draw, eyes = insight, suns = blessedness, the petal = joy.
+  function dieFace(x, y, size, value, rot) {
+    const layouts = {
+      3: [[-1, -1], [0, 0], [1, 1]],
+      4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
+      5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
+      6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
+    };
+    const half = size / 2, off = half * 0.48, r = Math.max(1.3, size * 0.075);
+    const pips = (layouts[value] || []).map(([px, py]) => `<circle cx="${n(px * off)}" cy="${n(py * off)}" r="${n(r)}" fill="#2c2a20"/>`).join("");
+    return `<g transform="translate(${x} ${y}) rotate(${rot})">
+      <rect x="${-half}" y="${-half}" width="${size}" height="${size}" rx="${n(size * 0.2)}" fill="#fbf3e3" stroke="#f8e6b6" stroke-width="1.3"/>
+      <rect x="${n(-half + 2.6)}" y="${n(-half + 2.6)}" width="${n(size - 5.2)}" height="${n(size - 5.2)}" rx="${n(size * 0.12)}" fill="none" stroke="#c9b48c" stroke-width=".7"/>
+      ${pips}
+    </g>`;
+  }
+  function sunBurst(x, y, r, rays, fill = "#f0cf85") {
+    let out = `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff4d6" stroke-width=".9"/>`;
+    for (let i = 0; i < rays; i++) {
+      const a = (i / rays) * Math.PI * 2;
+      out += `<path d="M${n(x + Math.cos(a) * (r + 2))} ${n(y + Math.sin(a) * (r + 2))} L${n(x + Math.cos(a) * (r + 4.6))} ${n(y + Math.sin(a) * (r + 4.6))}" stroke="${fill}" stroke-width="1.3" stroke-linecap="round"/>`;
+    }
+    return out;
+  }
+  function joyPetal(x, y, scale, fill = "#f0cf85") {
+    // The joy resource icon: one three-lobed petal, base at (x, y).
+    return `<g transform="translate(${x} ${y}) scale(${scale}) translate(-12 -20.4)" fill="${fill}">
+      <path d="M12 20.4C7.8 16.6 7.8 11.4 12 5.6C16.2 11.4 16.2 16.6 12 20.4Z"/>
+      <path d="M12 20.4C6.4 18.8 3.4 14.8 3.2 9.2C8 10 10.2 13.4 12 20.4Z" opacity=".78"/>
+      <path d="M12 20.4C17.6 18.8 20.6 14.8 20.8 9.2C16 10 13.8 13.4 12 20.4Z" opacity=".78"/>
+    </g>`;
+  }
   function cardArt(id) {
     const open = `<svg class="card-art-svg" viewBox="0 0 120 76" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">`;
     if (id === "clear-distinction") {
+      // Two cards stay in the deck while one is pulled up and out: Draw 1 card.
       return `${open}
         <rect width="120" height="76" fill="url(#pp-card-definition)"/>
-        <circle cx="60" cy="38" r="31" fill="none" stroke="#e8cf9a" stroke-width=".7" opacity=".35" stroke-dasharray="1 4"/>
-        <path d="M60 14 A24 24 0 0 0 60 62 Z" fill="#f5ead2"/>
-        <path d="M60 14 A24 24 0 0 1 60 62 Z" fill="#d5a556"/>
-        <circle cx="60" cy="38" r="24" fill="none" stroke="#fbf2dd" stroke-width="1.4"/>
-        <path d="M60 14 V62" stroke="#fbf2dd" stroke-width="1.2" opacity=".85"/>
-        <path d="M60 29 L69 38 L60 47 L51 38 Z" fill="#fdf6e6" stroke="#1a3537" stroke-width="1.4"/>
-        <g fill="#f1d596"><circle cx="23" cy="20" r="1.4"/><circle cx="98" cy="22" r="1.2"/><circle cx="97" cy="56" r="1.4"/><circle cx="24" cy="55" r="1.1"/></g>
+        <circle cx="60" cy="38" r="31" fill="none" stroke="#e8cf9a" stroke-width=".7" opacity=".3" stroke-dasharray="1 4"/>
+        <g transform="rotate(-14 34 56)">
+          <rect x="20" y="42" width="26" height="34" rx="3" fill="#0f3436" stroke="#e8cf9a" stroke-width="1"/>
+          <rect x="24" y="46" width="18" height="26" rx="1.5" fill="none" stroke="#e8cf9a" stroke-width=".6" opacity=".65"/>
+          <path d="M33 54 l4 5 -4 5 -4 -5Z" fill="none" stroke="#e8cf9a" stroke-width=".9"/>
+        </g>
+        <g transform="rotate(10 45 47)">
+          <rect x="32" y="30" width="26" height="34" rx="3" fill="#123c40" stroke="#e8cf9a" stroke-width="1"/>
+          <rect x="36" y="34" width="18" height="26" rx="1.5" fill="none" stroke="#e8cf9a" stroke-width=".6" opacity=".65"/>
+          <path d="M45 42 l4 5 -4 5 -4 -5Z" fill="none" stroke="#e8cf9a" stroke-width=".9"/>
+        </g>
+        <path d="M53 42 Q66 20 82 27" fill="none" stroke="#f1d596" stroke-width="1.3" stroke-dasharray="1.5 4" stroke-linecap="round"/>
+        <path d="M77 21.5 L85 26.5 L78 32.5" fill="none" stroke="#f1d596" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="rotate(7 84 42)">
+          <rect x="69" y="20" width="30" height="42" rx="3.5" fill="#f8efdc" stroke="#fdf7e8" stroke-width="1.2"/>
+          <rect x="73" y="24" width="22" height="34" rx="2" fill="none" stroke="#b78d44" stroke-width=".8"/>
+          <path d="M84 31 L91 41 L84 51 L77 41Z" fill="#d5a556" stroke="#7c5622" stroke-width=".7"/>
+          <path d="M84 34.5 L87.8 41 L84 47.5 L80.2 41Z" fill="#fbf2dd"/>
+          <path d="M77 57.5 H91" stroke="#b78d44" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+        </g>
+        ${star4(104, 17, 4.2, "#f1d596", "#fff6de")}${star4(103, 59, 3, "#f1d596", "#fff6de")}
       </svg>`;
     }
     if (id === "common-notion") {
+      // Two eyes that share one centre: what is common to all minds, and the gain of two insight.
       return `${open}
         <rect width="120" height="76" fill="url(#pp-card-axiom)"/>
         <g style="mix-blend-mode:screen">
-          <circle cx="48" cy="33" r="17" fill="#f0cf85" opacity=".62"/>
-          <circle cx="72" cy="33" r="17" fill="#7fc3bb" opacity=".6"/>
-          <circle cx="60" cy="49" r="17" fill="#f5ead2" opacity=".55"/>
+          <path d="M22 38 Q45 19 68 38 Q45 57 22 38Z" fill="#f0cf85" opacity=".62"/>
+          <path d="M52 38 Q75 19 98 38 Q75 57 52 38Z" fill="#7fc3bb" opacity=".62"/>
         </g>
-        <g fill="none" stroke="#fbf2dd" stroke-width=".9" opacity=".65">
-          <circle cx="48" cy="33" r="17"/><circle cx="72" cy="33" r="17"/><circle cx="60" cy="49" r="17"/>
-        </g>
-        <circle cx="60" cy="38" r="3.4" fill="#fff8e7"/>
-        ${star4(60, 12, 5, "#f1d596", "#fff6de")}
-        <g fill="#f1d596" opacity=".8"><circle cx="24" cy="58" r="1.3"/><circle cx="97" cy="59" r="1.3"/><circle cx="22" cy="18" r="1.1"/><circle cx="99" cy="16" r="1.1"/></g>
+        <path d="M22 38 Q45 19 68 38 Q45 57 22 38Z" fill="none" stroke="#fbf2dd" stroke-width="1.2"/>
+        <path d="M52 38 Q75 19 98 38 Q75 57 52 38Z" fill="none" stroke="#fbf2dd" stroke-width="1.2"/>
+        <circle cx="60" cy="38" r="8" fill="#fff8e7" opacity=".22"/>
+        <circle cx="45" cy="38" r="5.8" fill="#0e2823" stroke="#fbf2dd" stroke-width="1"/>
+        <circle cx="75" cy="38" r="5.8" fill="#0e2823" stroke="#fbf2dd" stroke-width="1"/>
+        <circle cx="43.6" cy="36.4" r="1.7" fill="#fff" opacity=".85"/><circle cx="73.6" cy="36.4" r="1.7" fill="#fff" opacity=".85"/>
+        ${star4(60, 38, 4.6, "#fff3cf", "#fffaf0")}
+        <g fill="#f1d596" opacity=".8"><circle cx="18" cy="58" r="1.3"/><circle cx="103" cy="18" r="1.2"/><circle cx="104" cy="58" r="1.3"/><circle cx="17" cy="17" r="1.1"/></g>
       </svg>`;
     }
     if (id === "intuitive-glance") {
+      // One glance that takes in two suns: the gain of two blessedness.
       return `${open}
         <rect width="120" height="76" fill="url(#pp-card-proposition)"/>
-        <g stroke="#f1d596" stroke-width="1.1" stroke-linecap="round" opacity=".75">
-          <path d="M60 4 V10"/><path d="M48 6 L51 11"/><path d="M72 6 L69 11"/><path d="M38 10 L43 14"/><path d="M82 10 L77 14"/>
+        ${sunBurst(76, 24, 8.5, 10)}${sunBurst(99, 16.5, 5.2, 8, "#f6d98f")}
+        <g fill="none" stroke="#f1d596" stroke-width=".9" opacity=".5" stroke-linecap="round">
+          <path d="M66 34 L71 29"/><path d="M72 39 L80 32"/>
         </g>
-        <g fill="none" stroke="#f1d596" stroke-width=".8" opacity=".4">
-          <path d="M12 64 Q60 74 108 64"/><path d="M20 69 Q60 77 100 69"/>
-        </g>
-        <path d="M20 42 Q60 14 100 42 Q60 68 20 42 Z" fill="#f7eedb" stroke="#fffaf0" stroke-width="1.2"/>
-        <circle cx="60" cy="41" r="12" fill="url(#pp-gold)" stroke="#7c5622" stroke-width=".8"/>
-        <circle cx="60" cy="41" r="5" fill="#10233a"/>
-        <circle cx="57.4" cy="38.4" r="1.8" fill="#fff" opacity=".9"/>
-        <g fill="#f4dca2"><circle cx="25" cy="18" r="1.4"/><circle cx="97" cy="20" r="1.2"/><circle cx="100" cy="52" r="1.3"/><circle cx="21" cy="50" r="1.1"/></g>
+        <path d="M12 52 Q44 29 76 52 Q44 68 12 52Z" fill="#f7eedb" stroke="#fffaf0" stroke-width="1.2"/>
+        <circle cx="47" cy="50" r="9.6" fill="url(#pp-gold)" stroke="#7c5622" stroke-width=".8"/>
+        <circle cx="51.5" cy="47" r="4.1" fill="#10233a"/>
+        <circle cx="50" cy="45.5" r="1.5" fill="#fff" opacity=".9"/>
+        <g fill="#f4dca2"><circle cx="22" cy="18" r="1.4"/><circle cx="106" cy="42" r="1.2"/><circle cx="23" cy="64" r="1.1"/><circle cx="105" cy="63" r="1.2"/></g>
       </svg>`;
     }
     if (id === "joyful-step") {
+      // One footprint with one petal springing from it: Gain 1 joy.
       return `${open}
         <rect width="120" height="76" fill="url(#pp-card-emotion)"/>
-        <path d="M16 68 A48 48 0 0 1 104 68 Z" fill="#e2a066" opacity=".85"/>
-        <path d="M28 68 A36 36 0 0 1 92 68 Z" fill="#f1c079" opacity=".8"/>
-        <path d="M60 35 C52 23 38 21 27 25 C38 27 46 33 52 41 C44 47 36 51 25 51 C40 55 54 51 60 43 C66 51 80 55 95 51 C84 51 76 47 68 41 C74 33 82 27 93 25 C82 21 68 23 60 35 Z" fill="#fbf2de" stroke="#fffaf0" stroke-width=".9"/>
-        <path d="M60 35 C56 31 50 27 43 26 M60 35 C64 31 70 27 77 26" fill="none" stroke="#8c5a4a" stroke-width=".8" opacity=".5"/>
-        ${star4(60, 60, 4.2, "#f6d98f", "#fff4d6")}
-        <g fill="#f4dca2"><circle cx="22" cy="18" r="1.3"/><circle cx="98" cy="18" r="1.3"/><circle cx="35" cy="12" r="1"/><circle cx="86" cy="11" r="1"/></g>
+        <path d="M14 72 A54 54 0 0 1 106 72 Z" fill="#e2a066" opacity=".28"/>
+        <path d="M26 62 C38 36 60 20 84 21" fill="none" stroke="#f6d98f" stroke-width="1.3" stroke-dasharray="1.5 4.5" stroke-linecap="round"/>
+        <path d="M79 15.5 L86 20.5 L79.5 26.5" fill="none" stroke="#f6d98f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <g transform="translate(40 47) rotate(-24)">
+          <g fill="#fbf2de" stroke="#fffaf0" stroke-width=".6">
+            <ellipse cx="-4.6" cy="-18.4" rx="1.9" ry="2.4" transform="rotate(-14 -4.6 -18.4)"/>
+            <ellipse cx="-0.3" cy="-19.6" rx="2" ry="2.5"/>
+            <ellipse cx="4.2" cy="-18.9" rx="1.9" ry="2.3" transform="rotate(10 4.2 -18.9)"/>
+            <ellipse cx="7.7" cy="-16.2" rx="1.6" ry="2" transform="rotate(24 7.7 -16.2)"/>
+          </g>
+          <path d="M0 -15 C7.5 -15 9.5 -7 8.5 -1 C7.5 5 4.5 9 1.5 11 C-2.5 11 -5 7 -5.5 1 C-6 -5 -6.5 -15 0 -15Z" fill="#fbf2de" stroke="#fffaf0" stroke-width=".9"/>
+          <ellipse cx="-1.2" cy="18.5" rx="5.6" ry="6.2" fill="#fbf2de" stroke="#fffaf0" stroke-width=".9"/>
+          <path d="M2.5 -9 C4.5 -5 4.6 -1 3.6 3" fill="none" stroke="#b98f8c" stroke-width="1" opacity=".45" stroke-linecap="round"/>
+        </g>
+        ${joyPetal(90, 46, 1.45, "url(#pp-gold)")}
+        ${star4(107, 28, 3.6, "#f6d98f", "#fff4d6")}${star4(67, 13, 2.8, "#f6d98f", "#fff4d6")}
       </svg>`;
     }
-    // sufficient-reason: a gold key on emerald
+    // sufficient-reason: two tumbling dice give the card's two actions.
     return `${open}
       <rect width="120" height="76" fill="url(#pp-card-axiom)"/>
-      <circle cx="60" cy="36" r="29" fill="none" stroke="#f1d596" stroke-width=".7" opacity=".3"/>
-      <circle cx="60" cy="36" r="22" fill="none" stroke="#f1d596" stroke-width=".6" stroke-dasharray="1 4" opacity=".5"/>
-      <g fill="#f4dca2"><circle cx="25" cy="19" r="1.6"/><circle cx="96" cy="17" r="1.3"/><circle cx="93" cy="57" r="1.5"/><circle cx="29" cy="55" r="1.1"/></g>
-      <circle cx="60" cy="23" r="10.5" fill="none" stroke="url(#pp-gold)" stroke-width="4"/>
-      <circle cx="60" cy="23" r="10.5" fill="none" stroke="#fff3d0" stroke-width=".8" opacity=".55"/>
-      <rect x="58.1" y="33" width="3.8" height="31" rx="1.4" fill="url(#pp-gold)" stroke="#7c5622" stroke-width=".6"/>
-      <rect x="61.5" y="49" width="9" height="3.2" rx=".9" fill="url(#pp-gold)" stroke="#7c5622" stroke-width=".6"/>
-      <rect x="61.5" y="56" width="6.6" height="3.2" rx=".9" fill="url(#pp-gold)" stroke="#7c5622" stroke-width=".6"/>
-      <path d="M60 64 L64 68 L60 72 L56 68 Z" fill="url(#pp-gold)" stroke="#7c5622" stroke-width=".6"/>
+      <circle cx="60" cy="39" r="29" fill="none" stroke="#f1d596" stroke-width=".7" opacity=".3"/>
+      <circle cx="60" cy="39" r="21" fill="none" stroke="#f1d596" stroke-width="16" opacity=".14"/>
+      ${dieFace(44, 39, 28, 5, -14)}${dieFace(78, 41, 28, 3, 12)}
+      <path d="M28 63 Q60 71 92 63" fill="none" stroke="#e8cf9a" stroke-width="1" opacity=".35" stroke-dasharray="1 4" stroke-linecap="round"/>
+      <g fill="#f4dca2"><circle cx="22" cy="18" r="1.5"/><circle cx="100" cy="18" r="1.2"/><circle cx="104" cy="30" r="1"/></g>
+      ${star4(26, 30, 3.4, "#f1d596", "#fff6de")}${star4(99, 58, 3, "#f1d596", "#fff6de")}
     </svg>`;
   }
 
