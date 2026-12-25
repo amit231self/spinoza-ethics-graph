@@ -300,6 +300,41 @@ Purpose: עקבו אחר הקשר בין הבנה אינטואיטיבית, אה
 
 Connection entry headings use localized item labels (for example `טענה 7`), not the English `printedLabel`. Empty lists keep their counts at zero.
 
+### 3.7 Type labels and legends
+
+| Key | English | Hebrew |
+| --- | --- | --- |
+| `type.proposition` | Proposition | טענה |
+| `type.definition` | Definition | הגדרה |
+| `type.axiom` | Axiom | אקסיומה |
+| `type.postulate` | Postulate | פוסטולט |
+| `type.lemma` | Lemma | למה |
+| `type.emotion` | Emotion definition | הגדרת רגש |
+| `graph.legend.types` | Item types | סוגי פריטים |
+| `graph.legend.edges` | Link types | סוגי קישורים |
+
+The legend lists all six type labels with their colored dots: steel blue Proposition, forest green Definition, violet Axiom, burnt orange Postulate, ochre-brown Lemma, and mulberry Emotion definition.
+
+### 3.8 Orientation: Start here and How to move
+
+| Key | English | Hebrew |
+| --- | --- | --- |
+| `start.kicker` | Start here | מתחילים כאן |
+| `start.cta` | Start the trail | התחל במסלול |
+| `start.cta.aria` | Start {title} | התחל את {title} |
+| `start.other` | Other trails | מסלולים אחרים |
+| `start.other.hide` | Hide other trails | הסתר מסלולים אחרים |
+| `start.hint` | Pick a trail to begin, or click any card in the graph. | בחרו מסלול כדי להתחיל, או לחצו על כרטיס בגרף. |
+| `guide.trigger` | How to move | איך זזים כאן? |
+| `guide.region` | How to move | איך זזים כאן? |
+| `guide.step1` | Start here: pick a guided trail, or search for a proposition or definition. | מתחילים כאן: בחרו מסלול מודרך, או חפשו טענה או הגדרה בחיפוש. |
+| `guide.step2` | Click a card in the graph to move there. The graph recenters and the reading panel opens the text. | לחצו על כרטיס בגרף כדי לעבור אליו. הגרף מתמקד בו וחלונית הקריאה מציגה את הטקסט. |
+| `guide.step3` | Hover a card to trace its links. A solid line is a proof; a dashed line is a sequence. | רחפו מעל כרטיס כדי לעקוב אחר הקישורים שלו. קו מלא הוא הוכחה, קו מקווקו הוא רצף. |
+| `guide.step4` | Move with Back, Level up, and Forward. Level up goes to a prerequisite the current item rests on, and Recent path shows where you have been. | ניווטו עם חזרה, עלה רמה וקדימה. עלה רמה עולה לפריט מוקדם שהפריט הנוכחי נשען עליו, והנתיב האחרון מציג את המסלול שעברתם. |
+| `guide.step5` | On a phone, choosing an item opens the Text tab automatically; choose Graph to return to the graph. | בטלפון, בחירת פריט פותחת אוטומטית את לשונית הטקסט; בחרו גרף כדי לחזור אל הגרף. |
+
+The Start here card features The Geometrical Method by default. Opening Other trails reveals Mind and Body, The Life of the Emotions, and Freedom and Blessedness. The featured and other trail titles, purposes, and prompts are the four translations in section 3.5.
+
 ## 4. Style notes
 
 - Use gender-neutral plural imperatives where practical (`מצאו`, `קראו`, `חשבו`, `שמרו`, `שימו לב`). Short action buttons use the standard modern singular imperative (`הצג`, `חפש`, `נסה שוב`, `חקור בחופשיות`, `עלה רמה`).

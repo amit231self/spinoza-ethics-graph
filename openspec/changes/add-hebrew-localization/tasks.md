@@ -27,6 +27,8 @@
 - [ ] 5.1 Add localized reference, printed-label, type, group, and section-heading formatters, including Arabic numerals and group qualifiers for repeated Part II axioms; verify Node tests for `א׳ · טענה 11`, `א׳ · הגדרה 3`, `א׳ · אקסיומה 4`, `ב׳ · למה 1`, `ג׳ · הגדרת רגש 12`, `ג׳ · הגדרה כללית`, and `II-A6`/`II-A8` group labels.
 - [ ] 5.2 Extend search normalization and ranking with Hebrew Part letters/names, item types, and reference forms while preserving English reference and source-text search; verify Node and Playwright tests for Hebrew references, type queries, English queries in Hebrew mode, localized result metadata, and LTR English snippets.
 - [ ] 5.3 Apply localized copy to NodeNav, Level up menus, path chips, connection lists, trail progress/controls/completion, empty states, plural hidden-connection messages, and notices; verify Playwright scenarios for all four Hebrew trails, path relations, and empty/unknown-item copy.
+- [ ] 5.4 Add the six `--type-*` tokens, localized type labels, and a shared type dot/chip; apply them to graph cards, the grouped item-type and link-type legend, reading-panel type chip, search results, path chips, Level up menu items, and connection entries while keeping Part stripes intact; verify distinct computed colors, at least 4.5:1 text contrast, visible labels, and accessible names in both locales.
+- [ ] 5.5 Replace the four-card trails grid with the compact Start here card (featured trail, Start the trail, Other trails disclosure, hint) and add the five-step How to move disclosure; verify first-viewport visibility at 1280×800 and 390×844, all four trails reachable, active trail replaces and restores the card, Escape closes the guide and returns focus, and both locales match the copy deck.
 
 ## 6. Verification, documentation, and release
 
@@ -38,3 +40,4 @@
 
 - Archive this OpenSpec change after implementation and live verification.
 - Open a separate change for a full Hebrew translation of Spinoza's source text only after a reviewed translation source and license are chosen.
+- Open a separate change for the natural “Garden of Reasons” game-board visual mode after the EN/HE localization, node type colors, and orientation work ships.
