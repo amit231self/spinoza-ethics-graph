@@ -158,13 +158,22 @@ Read the passage, then add an entry to `scripts/citation-overrides.json`:
 
 ## Deployment
 
-The live site is served by Cloudflare Workers Static Assets at <https://spinoza-ethics-graph.amit-c21.workers.dev>. `wrangler.jsonc` points at `./dist`. After `npx wrangler login` (or an existing authenticated session), run:
+The live site is served by Cloudflare Workers Static Assets at <https://spinoza-ethics-graph.amit-c21.workers.dev>. `wrangler.jsonc` points at `./dist`.
+
+Every push to `main` deploys automatically after all local and browser tests pass. The workflow step uses:
+
+- Repository variable `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+- Repository secret `CLOUDFLARE_API_TOKEN`: an account API token named `github-actions-ethica-deploy` with **Workers Editor** and **Account Settings Read**, scoped to this account and expiring on **2027-12-25**.
+
+Rotate the token before it expires with `gh secret set CLOUDFLARE_API_TOKEN -R amit231self/spinoza-ethics-graph`. Pull requests run the checks but never deploy.
+
+To deploy manually, authenticate Wrangler and run:
 
 ```sh
 npm run deploy
 ```
 
-To target a specific Cloudflare account non-interactively, set `CLOUDFLARE_ACCOUNT_ID` in the shell before running the command. No credentials belong in this repository. Rollback is `npx wrangler rollback` or redeploying the previous accepted revision.
+For a non-interactive manual deploy with the same CI token, export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in your shell first. No credentials belong in this repository. Rollback is `npx wrangler rollback` or redeploying the previous accepted revision.
 
 ## Project structure
 
