@@ -292,10 +292,89 @@ test("inspects non-linked hexes, rolls dice, moves along a proof link, and keeps
   await expect(page.locator("[data-inspect-ref]")).toHaveText("I P2");
   await expect(logEntries(page).first()).toContainText("Inquirer moved to I P2 (−1 action).");
 
+  // I-P2 rests on I-P11 by a proof reference, but the tiles are not neighbours: the thread is visible,
+  // yet only inspection happens when the distant tile is clicked.
+  await expect(page.locator('.reason-thread[data-thread-from="I-P2"][data-thread-to="I-P11"]')).toHaveCount(1);
   await hex(page, "I-P11").click();
   await expect(token(page, 0)).toHaveAttribute("data-node-id", "I-P2");
   await expectActions(page, 9);
   await expect(page.locator("[data-inspect-ref]")).toHaveText("I P11");
+});
+
+test("lays the page out by the order of reasons, lifts every real link, and lets reason chips walk the argument", async ({ page }) => {
+  await openGame(page);
+
+  // Foundations settle at the roots and later propositions rise: non-stop tiles never step back in rank.
+  const fill = await page.locator(".hex:not([data-stop])").evaluateAll((nodes) => nodes.map((node) => {
+    const el = node as HTMLElement;
+    return { top: parseFloat(el.style.top), rank: (el.dataset.rank || "").split(".").map(Number), type: el.dataset.type || "", id: el.dataset.nodeId || "" };
+  }));
+  expect(fill).toHaveLength(14);
+  const bottomUp = [...fill].sort((a, b) => b.top - a.top);
+  for (let i = 1; i < bottomUp.length; i++) {
+    const [pa, la, na] = bottomUp[i - 1].rank;
+    const [pb, lb, nb] = bottomUp[i].rank;
+    expect(pa - pb || la - lb || na - nb, `${bottomUp[i - 1].rank} sits below ${bottomUp[i].rank}`).toBeLessThanOrEqual(0);
+  }
+  expect(bottomUp.slice(0, 3).map((tile) => tile.type).sort()).toEqual(["axiom", "axiom", "definition"]);
+  await expect(page.locator(".gg-page-ascent")).toContainText("Order of reasons");
+  await expect(page.locator(".gg-page-ascent")).toContainText("Roots");
+  await expect(page.locator(".gg-page-ascent")).toContainText("Crown");
+
+  // The quest trail is a solid ribbon of real references along the climb.
+  const trailLinks = await page.locator(".hex-link.is-trail").evaluateAll((groups) => groups.map((g) => `${(g as SVGGElement).dataset.edgeFrom}>${(g as SVGGElement).dataset.edgeTo}`));
+  for (const [a, b] of [["I-D3", "I-P2"], ["I-P2", "I-P6"], ["I-P6", "I-P7"], ["I-P7", "I-P11"]]) {
+    expect(trailLinks, `${a} → ${b}`).toContain(`${a}>${b}`);
+  }
+  const stitches = await page.locator(".hex-link").evaluateAll((groups) => groups.map((g) => `${(g as SVGGElement).dataset.edgeFrom}>${(g as SVGGElement).dataset.edgeTo}`));
+
+  // Selecting a tile lights its real relations to distant tiles as threads, and never duplicates a stitch.
+  const threads = async () => page.locator(".reason-thread").evaluateAll((groups) => groups.map((g) => ({
+    from: (g as SVGGElement).dataset.threadFrom || "", to: (g as SVGGElement).dataset.threadTo || "",
+    kind: (g as SVGGElement).dataset.threadKind || "", dir: (g as SVGGElement).dataset.threadDirection || "",
+  })));
+  await expect(page.locator("[data-reason-threads]")).toHaveCount(1);
+  const startThreads = await threads();
+  expect(startThreads.map((t) => `${t.from}>${t.to}`).sort()).toEqual(["I-D3>I-P10", "I-D3>I-P15", "I-D3>I-P28", "I-D3>I-P4", "I-D3>I-P6"]);
+  for (const thread of startThreads) {
+    expect(thread.dir).toBe("out");
+    expect(stitches).not.toContain(`${thread.from}>${thread.to}`);
+  }
+  const threadStyle = await page.locator(".gg-threads").evaluate((el) => ({
+    transform: getComputedStyle(el).transform, lift: (el.closest(".gg-stage") as HTMLElement).style.getPropertyValue("--thread-y"),
+  }));
+  expect(threadStyle.transform).toMatch(/matrix3d/);
+  expect(threadStyle.lift).toMatch(/^1[012]\d(\.\d)?px$/);
+
+  // The reasons row names direct proof and sequence neighbours; the start tile has eight leads, seven shown.
+  await expect(page.locator('[data-reasons-group="depends"] .reason-chip')).toHaveCount(0);
+  await expect(page.locator('[data-reasons-group="leads"] .reason-chip')).toHaveCount(7);
+  await expect(page.locator('[data-reasons-group="leads"] .reasons-more')).toHaveText("+1");
+
+  await hex(page, "I-P2").click();
+  await expect(page.locator("[data-inspect-ref]")).toHaveText("I P2");
+  await expect(page.locator('[data-reasons-group="depends"] .reason-chip')).toHaveText(["I D3", "I P1"]);
+  await expect(page.locator('[data-reasons-group="leads"] .reason-chip')).toHaveText(["I P3", "I P6", "I P11", "I P12"]);
+  const p2Threads = await threads();
+  expect(p2Threads).toHaveLength(2);
+  expect(p2Threads).toEqual(expect.arrayContaining([
+    expect.objectContaining({ from: "I-P2", to: "I-P11", kind: "proof", dir: "out" }),
+    expect.objectContaining({ from: "I-P2", to: "I-P3", kind: "sequence", dir: "out" }),
+  ]));
+  for (const thread of p2Threads) expect(stitches).not.toContain(`${thread.from}>${thread.to}`);
+
+  // A reason chip follows the argument to its neighbour without spending an action or moving the pawn.
+  await page.locator('[data-reasons-group="depends"] .reason-chip[data-inspect-node="I-P1"]').click();
+  await expect(page.locator("[data-inspect-ref]")).toHaveText("I P1");
+  await expect(token(page, 0)).toHaveAttribute("data-node-id", "I-D3");
+  expect(await threads()).toEqual([expect.objectContaining({ from: "I-P1", to: "I-P5", kind: "proof", dir: "out" })]);
+  await page.locator('.reason-chip[data-inspect-node="I-P2"]').click();
+  await expect(page.locator("[data-inspect-ref]")).toHaveText("I P2");
+
+  // Reasons that are not on this page stay visible but dimmed and dashed.
+  await hex(page, "I-P11").click();
+  await expect(page.locator('[data-reasons-group="depends"] .reason-chip.is-off-page')).toHaveText(["I D6"]);
+  await expect(page.locator('[data-reasons-group="depends"] .reason-chip:not(.is-off-page)')).toHaveText(["I A1", "I P2", "I P7", "I P10"]);
 });
 
 test("claims a waypoint and traces the trail proof for rewards", async ({ page }) => {
@@ -549,8 +628,9 @@ test("inspects a hex, opens the reading folio, follows links, and opens How to p
 
   await action(page, "toggle-rules").click();
   await expect(rules(page)).toBeVisible();
-  await expect(rules(page).locator("li")).toHaveCount(4);
+  await expect(rules(page).locator("li")).toHaveCount(5);
   await expect(rules(page)).toContainText("Roll two dice to gain actions");
+  await expect(rules(page)).toContainText("Geometry of reasons");
   await expect(rules(page).locator("[data-action=\"close-rules\"]").first()).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(rules(page)).toHaveCount(0);

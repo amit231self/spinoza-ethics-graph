@@ -30,6 +30,7 @@
     "cover.hint": "Click the cover or the ribbon to unfold the board",
     "fortune.kicker": "Fortune",
     "players.kicker": "Turn order",
+    "rules.geometry": "Geometry of reasons: the page rises from definitions and axioms at the roots to later propositions above. Gold stitches and threads are proof references; teal ones are sequence references. Select any tile to light its direct reasons, or choose a reason chip to follow the argument.",
   };
 
   const CARD_DEFS = {
@@ -174,6 +175,19 @@
     return { x: VIEW_W / 2 + Math.sqrt(3) * HEX_S * (q + r / 2), y: VIEW_H / 2 + 1.5 * HEX_S * r };
   }
 
+  // Order of reasons: a tile's Part comes first, then its layer (definitions and axioms at the roots,
+  // derived propositions above), then its printed number.
+  const TYPE_LAYER = { definition: 0, axiom: 1, postulate: 2, lemma: 3, proposition: 4, emotion: 5 };
+  function logicalRank(node) {
+    return [PART_ORDER.indexOf(node.part), TYPE_LAYER[node.type] ?? 4, printedNumber(node) ?? 0, node.sortOrder || 0];
+  }
+  function compareByRank(a, b) {
+    const A = logicalRank(a), B = logicalRank(b);
+    for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) return A[i] - B[i];
+    return a.id.localeCompare(b.id);
+  }
+  const rankAttr = (node) => logicalRank(node).slice(0, 3).join(".");
+
   function buildBoard(trailId) {
     const trail = window.PREVIEW_DATA.trails.find((x) => x.id === trailId) || window.PREVIEW_DATA.trails[0];
     const stops = trail.stops.map((s) => s.nodeId);
@@ -207,12 +221,16 @@
         if (!used.has(node.id)) { used.add(node.id); order.push(node.id); }
       }
     }
-    const emptyCells = ALL_CELLS
+    // Extra tiles are placed by the order of reasons: the lowest ranks settle in the bottom rows
+    // (roots) and later propositions rise toward the top row (crown). Trail stops keep their fixed
+    // ascending path, so the quest always climbs the page.
+    const fillCells = ALL_CELLS
       .filter((c) => !cellMap.has(cellKey(c.q, c.r)))
-      .sort((a, b) => (Math.abs(a.q) + Math.abs(a.r) + Math.abs(a.q + a.r)) - (Math.abs(b.q) + Math.abs(b.r) + Math.abs(b.q + b.r)) || a.r - b.r || a.q - b.q);
-    emptyCells.forEach((cell, index) => {
-      if (!order[index]) return;
-      cellMap.set(cellKey(cell.q, cell.r), { q: cell.q, r: cell.r, nodeId: order[index], stopIndex: null });
+      .sort((a, b) => b.r - a.r || a.q - b.q);
+    const rankedFill = order.slice(0, fillCells.length).sort((a, b) => compareByRank(BY_ID.get(a), BY_ID.get(b)));
+    fillCells.forEach((cell, index) => {
+      if (!rankedFill[index]) return;
+      cellMap.set(cellKey(cell.q, cell.r), { q: cell.q, r: cell.r, nodeId: rankedFill[index], stopIndex: null });
     });
     // Fixed 19-tile terrain rhythm: each landscape appears three or four times, balanced across the map.
     const terrainRhythm = ["summit", "forest", "river", "meadow", "observatory", "meadow", "summit", "river", "forest", "observatory", "forest", "meadow", "summit", "observatory", "river", "meadow", "forest", "observatory", "summit"];
@@ -232,20 +250,30 @@
     const edges = [];
     const edgeSeen = new Set();
     const hexNeighbour = (a, b) => Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs((a.q + a.r) - (b.q + b.r)) === 2;
+    const trailLinks = new Set();
+    for (let i = 0; i < stops.length - 1; i++) trailLinks.add(`${stops[i]}>${stops[i + 1]}`);
     for (const edge of CORPUS.edges) {
       if ((edge.kind !== "proof" && edge.kind !== "sequence") || edge.source === edge.target) continue;
       if (!byId.has(edge.source) || !byId.has(edge.target)) continue;
-      if (!hexNeighbour(byId.get(edge.source), byId.get(edge.target))) continue;
       const key = `${edge.source}>${edge.target}:${edge.kind}`;
       if (edgeSeen.has(key)) continue;
       edgeSeen.add(key);
-      edges.push({ from: edge.source, to: edge.target, kind: edge.kind });
+      // Every real relation between two tiles on the page is kept. Neighbours become stitches on the
+      // paper; distant pairs become threads that arc over the pop-up landscape.
+      edges.push({
+        from: edge.source,
+        to: edge.target,
+        kind: edge.kind,
+        adjacent: hexNeighbour(byId.get(edge.source), byId.get(edge.target)),
+        trail: trailLinks.has(`${edge.source}>${edge.target}`),
+      });
     }
     return { trail, stops, hexes, byId, edges, popOrder };
   }
   function adjacent(a, b) {
     if (!a || !b || a === b) return false;
-    return state.board.edges.some((e) => (e.from === a && e.to === b) || (e.from === b && e.to === a));
+    // Movement follows paper neighbours only; distant links are shown as threads but cannot be walked.
+    return state.board.edges.some((e) => e.adjacent && ((e.from === a && e.to === b) || (e.from === b && e.to === a)));
   }
   const trail = () => trailById(state.trailId) || window.PREVIEW_DATA.trails[0];
   function targetId() {
@@ -444,18 +472,58 @@
       <marker id="pp-arrow-proof" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M0 .8 9 5 0 9.2Z" fill="#fbe3aa"/></marker>
       <marker id="pp-arrow-seq" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M0 .8 9 5 0 9.2Z" fill="#c7f1ea"/></marker>
     </defs>`;
-    const paths = state.board.edges.map((edge) => {
+    const paths = state.board.edges.filter((edge) => edge.adjacent).map((edge) => {
       const g = linkGeometry(edge);
+      const trail = edge.trail ? " is-trail" : "";
       if (edge.kind === "sequence") {
-        return `<g class="hex-link hex-link--sequence" data-edge-from="${esc(edge.from)}" data-edge-to="${esc(edge.to)}" data-edge-kind="sequence">
+        return `<g class="hex-link hex-link--sequence${trail}" data-edge-from="${esc(edge.from)}" data-edge-to="${esc(edge.to)}" data-edge-kind="sequence"${edge.trail ? ' data-edge-trail="true"' : ""}>
           <path class="hex-link__under" d="${g.d}"/><path class="hex-link__line" d="${g.d}" marker-end="url(#pp-arrow-seq)"/>
         </g>`;
       }
-      return `<g class="hex-link hex-link--proof" data-edge-from="${esc(edge.from)}" data-edge-to="${esc(edge.to)}" data-edge-kind="proof">
+      return `<g class="hex-link hex-link--proof${trail}" data-edge-from="${esc(edge.from)}" data-edge-to="${esc(edge.to)}" data-edge-kind="proof"${edge.trail ? ' data-edge-trail="true"' : ""}>
         <path class="hex-link__under" d="${g.d}"/><path class="hex-link__line" d="${g.d}" marker-end="url(#pp-arrow-proof)"/>
       </g>`;
     }).join("");
     return `<svg class="gg-links" data-hex-links viewBox="0 0 ${SPREAD_W} ${SPREAD_H}" aria-hidden="true" focusable="false">${markers}${paths}</svg>`;
+  }
+  // Real relations between non-neighbouring tiles rise off the page as threads over the pop-up scene.
+  function threadGeometry(edge) {
+    const a = state.board.byId.get(edge.from);
+    const b = state.board.byId.get(edge.to);
+    if (!a || !b) return null;
+    const dx = b.sx - a.sx, dy = b.sy - a.sy;
+    const dist = Math.hypot(dx, dy) || 1;
+    const ux = dx / dist, uy = dy / dist;
+    const trimS = Math.min(46, dist * 0.3), trimE = Math.min(50, dist * 0.34);
+    const sx = a.sx + ux * trimS, sy = a.sy + uy * trimS;
+    const ex = b.sx - ux * trimE, ey = b.sy - uy * trimE;
+    let nx = -uy, ny = ux;
+    if (ny > 0) { nx = -nx; ny = -ny; }
+    const bend = Math.min(54, 22 + dist * 0.045);
+    let cx = (sx + ex) / 2 + nx * bend, cy = (sy + ey) / 2 + ny * bend;
+    cx = Math.max(14, Math.min(SPREAD_W - 14, cx));
+    cy = Math.max(8, cy);
+    return { d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`, sx, sy };
+  }
+  function threadsHTML() {
+    const focus = state.inspectedId;
+    if (!focus || !state.board.byId.has(focus)) return "";
+    const list = state.board.edges.filter((edge) => !edge.adjacent && (edge.from === focus || edge.to === focus));
+    if (!list.length) return "";
+    const markers = `<defs>
+      <marker id="pp-thread-proof" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 .8 9 5 0 9.2Z" fill="#ffe6ad"/></marker>
+      <marker id="pp-thread-seq" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M0 .8 9 5 0 9.2Z" fill="#b8efe7"/></marker>
+    </defs>`;
+    const paths = list.map((edge) => {
+      const g = threadGeometry(edge);
+      if (!g) return "";
+      const incoming = edge.to === focus;
+      return `<g class="reason-thread reason-thread--${edge.kind}" data-thread-from="${esc(edge.from)}" data-thread-to="${esc(edge.to)}" data-thread-kind="${edge.kind}" data-thread-direction="${incoming ? "in" : "out"}">
+        <path class="thread-under" d="${g.d}"/><path class="thread-line thread-line--${edge.kind}" d="${g.d}" marker-end="url(#pp-thread-${edge.kind === "proof" ? "proof" : "seq"})"/>
+        <circle class="thread-pin thread-pin--${edge.kind}" cx="${g.sx.toFixed(1)}" cy="${g.sy.toFixed(1)}" r="3"/>
+      </g>`;
+    }).join("");
+    return `<svg class="gg-threads" data-reason-threads viewBox="0 0 ${SPREAD_W} ${SPREAD_H}" aria-hidden="true" focusable="false">${markers}${paths}</svg>`;
   }
   function targetRingHTML(hex) {
     return `<span class="hex__ring" data-target-ring="${esc(hex.nodeId)}" aria-hidden="true"><svg viewBox="0 0 180 172" preserveAspectRatio="none" focusable="false"><polygon points="90,3.5 163.4,45.5 163.4,126.5 90,168.5 16.6,126.5 16.6,45.5" fill="none" stroke="#f6c85f" stroke-width="5.4" stroke-linejoin="round"/><polygon points="90,11 157,48 157,124 90,161 23,124 23,48" fill="none" stroke="#fff0c4" stroke-width="1.5" stroke-dasharray="2 5" opacity=".9"/></svg></span>`;
@@ -494,7 +562,7 @@
       const seal = tracedBy !== undefined
         ? `<span class="hex__seal hex__seal--flag" style="--pc:${PLAYER_BG[tracedBy]}" aria-hidden="true">${ICONS.flag}</span>`
         : claimedBy !== undefined ? `<span class="hex__seal" style="--pc:${PLAYER_BG[claimedBy]}" aria-hidden="true">${ICONS.star}</span>` : "";
-      return `<button type="button" class="${classes}" data-hex data-node-id="${esc(hex.nodeId)}" data-part="${hex.node.part}" data-type="${hex.node.type}" data-terrain="${hex.terrain}"${hex.stopIndex !== null ? ` data-stop="${hex.stopIndex + 1}"` : ""} data-target="${isTarget}" data-reachable="${reachable}"${claimedBy !== undefined ? ` data-claimed-by="${claimedBy}"` : ""}${tracedBy !== undefined ? ` data-traced-by="${tracedBy}"` : ""} data-selected="${selected}" aria-label="${esc(aria)}" aria-pressed="${selected}" style="left:${(hex.sx - HEX_W / 2).toFixed(1)}px;top:${(hex.sy - HEX_H / 2).toFixed(1)}px;--i:${board.popOrder.get(hex.nodeId) || 0}">
+      return `<button type="button" class="${classes}" data-hex data-node-id="${esc(hex.nodeId)}" data-part="${hex.node.part}" data-type="${hex.node.type}" data-rank="${rankAttr(hex.node)}" data-terrain="${hex.terrain}"${hex.stopIndex !== null ? ` data-stop="${hex.stopIndex + 1}"` : ""} data-target="${isTarget}" data-reachable="${reachable}"${claimedBy !== undefined ? ` data-claimed-by="${claimedBy}"` : ""}${tracedBy !== undefined ? ` data-traced-by="${tracedBy}"` : ""} data-selected="${selected}" aria-label="${esc(aria)}" aria-pressed="${selected}" style="left:${(hex.sx - HEX_W / 2).toFixed(1)}px;top:${(hex.sy - HEX_H / 2).toFixed(1)}px;--i:${board.popOrder.get(hex.nodeId) || 0}">
         <span class="hex__shadow" aria-hidden="true"></span>
         <span class="hex__edge hex__edge--low" aria-hidden="true"></span>
         <span class="hex__edge hex__edge--mid" aria-hidden="true"></span>
@@ -508,11 +576,38 @@
     }).join("");
     const tokens = tokenSlot(0, state.tokens[0], state.tokens[1]) + tokenSlot(1, state.tokens[1], state.tokens[0]);
     return `<div class="gg-spread" data-hex-board data-trail="${esc(state.trailId)}">
-      <div class="gg-page" aria-hidden="true">${ART.pageEmblem()}</div>
+      <div class="gg-page" aria-hidden="true">${ART.pageEmblem()}<div class="gg-page-ascent"><span>Roots</span><i></i><b>Order of reasons</b><i></i><span>Crown</span></div></div>
       ${linksHTML()}
       ${btnHtml}
+      ${threadsHTML()}
       ${tokens}
     </div>`;
+  }
+  const REASON_CHIP_LIMIT = 7;
+  function reasonChips(entries) {
+    const seen = new Set();
+    const out = [];
+    for (const entry of entries) {
+      const key = `${entry.id}:${entry.kind}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const node = BY_ID.get(entry.id);
+      if (!node) continue;
+      out.push({ ...entry, node, onBoard: state.board ? state.board.byId.has(entry.id) : false });
+    }
+    return out.sort((a, b) => Number(b.onBoard) - Number(a.onBoard) || compareNodes(a.node, b.node) || a.kind.localeCompare(b.kind));
+  }
+  function reasonsHTML() {
+    const focus = state.inspectedId;
+    const depends = reasonChips((INCOMING.get(focus) || []).filter((e) => e.kind === "proof" || e.kind === "sequence").map((e) => ({ id: e.source, kind: e.kind })));
+    const leads = reasonChips((OUTGOING.get(focus) || []).filter((e) => e.kind === "proof" || e.kind === "sequence").map((e) => ({ id: e.target, kind: e.kind })));
+    const group = (key, label, items) => {
+      const shown = items.slice(0, REASON_CHIP_LIMIT);
+      const rest = items.length - shown.length;
+      const chips = shown.map((item) => `<button type="button" class="reason-chip${item.onBoard ? "" : " is-off-page"}" data-inspect-node="${esc(item.id)}" data-kind="${esc(item.kind)}" title="${esc(`${formatRef(item.node)} — ${t("type." + item.node.type)} · ${t(item.kind === "proof" ? "connection.kind.proof" : "connection.kind.sequence")}${item.onBoard ? "" : " · not on this page"}`)}"><i class="type-dot" data-type="${item.node.type}"></i>${esc(formatRef(item.node))}</button>`).join("");
+      return `<span class="reasons-group" data-reasons-group="${key}" data-total="${items.length}"><em>${esc(label)} ${items.length}</em>${chips || `<span class="reasons-none">—</span>`}${rest > 0 ? `<span class="reasons-more" title="${esc(`${rest} more in the reading folio`)}">+${rest}</span>` : ""}</span>`;
+    };
+    return `<div class="gg-inspect__reasons" data-reasons aria-label="Direct reasons">${group("depends", t("connections.dependsOn"), depends)}<i class="reasons-divider" aria-hidden="true"></i>${group("leads", t("connections.leadsTo"), leads)}</div>`;
   }
   function inspectHTML() {
     const node = BY_ID.get(state.inspectedId);
@@ -520,9 +615,12 @@
     const hint = state.hint ? `<p class="gg-inspect__hint" role="status">${esc(t(state.hint))}</p>` : "";
     return `<div class="gg-inspect pp-paper" data-inspect>
       <div class="gg-inspect__main">
-        <span class="gg-inspect__ref"><i class="type-dot" data-type="${node.type}"></i><span data-inspect-ref>${esc(formatRef(node))}</span><em data-inspect-type>${esc(t("type." + node.type))}</em></span>
-        <p class="gg-inspect__text" data-inspect-text><span lang="en" dir="ltr">${esc(node.statement)}</span></p>
-        ${hint}
+        <div class="gg-inspect__row">
+          <span class="gg-inspect__ref"><i class="type-dot" data-type="${node.type}"></i><span data-inspect-ref>${esc(formatRef(node))}</span><em data-inspect-type>${esc(t("type." + node.type))}</em></span>
+          <p class="gg-inspect__text" data-inspect-text><span lang="en" dir="ltr">${esc(node.statement)}</span></p>
+          ${hint}
+        </div>
+        ${reasonsHTML()}
       </div>
       <button type="button" class="pp-btn pp-btn--paper" data-action="open-source">${ICONS.book}<span>${esc(t("read.open"))}</span></button>
     </div>`;
@@ -727,7 +825,7 @@
       <section class="pp-modal" data-rules role="dialog" aria-modal="true" aria-labelledby="pp-rules-title">
         <div class="pp-modal__head"><span class="pp-eyebrow">Garden of Reasons</span><button type="button" class="pp-btn pp-btn--close" data-action="close-rules" aria-label="${esc(t("rules.close"))}">${ICONS.close}</button></div>
         <h2 id="pp-rules-title">${esc(t("rules.title"))}</h2>
-        <ol class="pp-rules">${["rules.step1", "rules.step2", "rules.step3", "rules.step4"].map((k) => `<li><span>${esc(t(k))}</span></li>`).join("")}</ol>
+        <ol class="pp-rules">${["rules.step1", "rules.step2", "rules.step3", "rules.step4", "rules.geometry"].map((k) => `<li><span>${esc(t(k))}</span></li>`).join("")}</ol>
         <button type="button" class="pp-btn pp-btn--gold" data-action="close-rules">${esc(t("rules.close"))}</button>
       </section>`;
   }
@@ -785,9 +883,15 @@
     const narrow = window.innerWidth < 721;
     const baseTilt = narrow ? 36 : 50;
     const baseSpin = narrow ? 0 : -5;
+    const setLift = (tilt) => {
+      // Lifted 3D layers slide forward on the page so they still project onto their anchor points.
+      const tan = Math.tan(tilt * Math.PI / 180);
+      stage.style.setProperty("--token-y", ((120 - 11) * tan).toFixed(1) + "px");
+      stage.style.setProperty("--thread-y", ((112 - 11) * tan).toFixed(1) + "px");
+    };
     stage.style.setProperty("--rx", baseTilt + "deg");
     stage.style.setProperty("--rz", baseSpin + "deg");
-    stage.style.setProperty("--token-y", ((120 - 11) * Math.tan(baseTilt * Math.PI / 180)).toFixed(1) + "px");
+    setLift(baseTilt);
     fitBook();
     if (window.ResizeObserver) {
       stageObserver = new ResizeObserver(() => fitBook());
@@ -801,14 +905,15 @@
       if (!rect.width || !rect.height) return;
       const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
       const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
-      stage.style.setProperty("--rx", (baseTilt - ny * 3.2).toFixed(2) + "deg");
+      const tilt = baseTilt - ny * 3.2;
+      stage.style.setProperty("--rx", tilt.toFixed(2) + "deg");
       stage.style.setProperty("--rz", (baseSpin + nx * 4.6).toFixed(2) + "deg");
-      stage.style.setProperty("--token-y", ((120 - 11) * Math.tan((baseTilt - ny * 3.2) * Math.PI / 180)).toFixed(1) + "px");
+      setLift(tilt);
     });
     stage.addEventListener("pointerleave", () => {
       stage.style.setProperty("--rx", baseTilt + "deg");
       stage.style.setProperty("--rz", baseSpin + "deg");
-      stage.style.setProperty("--token-y", ((120 - 11) * Math.tan(baseTilt * Math.PI / 180)).toFixed(1) + "px");
+      setLift(baseTilt);
     });
   }
 
@@ -1029,6 +1134,8 @@
       if (action === "close-rules") { state.rulesOpen = false; state.focusAfter = '[data-action="toggle-rules"]'; render(); return; }
       if (action === "play-again") { newGame(state.trailId); state.focusAfter = '[data-action="roll"]'; render(); return; }
     }
+    const reasonChip = target.closest(".reason-chip");
+    if (reasonChip) { settleOpening(); inspectNode(reasonChip.dataset.inspectNode); render(); return; }
     const cite = target.closest(".cite");
     if (cite) { settleOpening(); inspectNode(cite.dataset.citeTarget); render(); return; }
     const conn = target.closest(".conn-entry");

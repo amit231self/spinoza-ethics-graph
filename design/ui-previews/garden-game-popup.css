@@ -232,6 +232,10 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--gold-hi);outli
   repeating-linear-gradient(0deg, rgba(120,90,45,.035) 0 1px, transparent 1px 3px);
   pointer-events:none}
 .pp-page-emblem{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.85;pointer-events:none}
+/* printed margin note: the page itself is the ladder of reasons */
+.gg-page-ascent{position:absolute;left:15px;bottom:118px;transform-origin:left bottom;transform:rotate(-90deg);display:flex;align-items:center;gap:10px;white-space:nowrap;pointer-events:none;font:700 9px/1 var(--font-display);letter-spacing:.24em;text-transform:uppercase;color:rgba(116,86,46,.72)}
+.gg-page-ascent b{font-weight:700;color:rgba(92,66,32,.82)}
+.gg-page-ascent i{width:58px;height:1px;background:linear-gradient(90deg,rgba(116,86,46,.55),rgba(116,86,46,.12))}
 
 /* links layer: gold proof stitches and teal sequence threads lying on the tiles */
 .gg-links{position:absolute;left:0;top:0;width:860px;height:740px;transform:translateZ(9.7px);pointer-events:none;overflow:visible}
@@ -241,6 +245,21 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--gold-hi);outli
 .hex-link__line{fill:none;stroke-linecap:round}
 .hex-link--proof .hex-link__line{stroke:#f8dc9a;stroke-width:2.8;stroke-dasharray:1.2 5.4}
 .hex-link--sequence .hex-link__line{stroke:#b9ece4;stroke-width:2.2;stroke-dasharray:.5 5.6}
+/* the quest trail: the real chain of reasons, laid as a solid ribbon along the climb */
+.hex-link.is-trail .hex-link__under{stroke:#6f4710;stroke-width:6.2;opacity:.82}
+.hex-link.is-trail .hex-link__line{stroke:#ffe4a8;stroke-width:3.4;stroke-dasharray:none;filter:drop-shadow(0 0 2.5px rgba(255,214,130,.85))}
+.hex-link--sequence.is-trail .hex-link__under{stroke:#174247;stroke-width:5.6;opacity:.8}
+.hex-link--sequence.is-trail .hex-link__line{stroke:#c8f4ed;stroke-width:3.1;stroke-dasharray:none;filter:drop-shadow(0 0 2.5px rgba(150,226,216,.8))}
+
+/* threads of reason: real relations between distant tiles, lifted over the pop-up scene */
+.gg-threads{position:absolute;left:0;top:0;width:860px;height:740px;transform:translateY(var(--thread-y,120px)) translateZ(112px);pointer-events:none;overflow:visible}
+.thread-under{fill:none;stroke:#241505;stroke-width:5;stroke-linecap:round;opacity:.34}
+.thread-line{fill:none;stroke-linecap:round;stroke-width:2.3}
+.thread-line--proof{stroke:#ffe2a0;filter:drop-shadow(0 0 3px rgba(255,206,116,.95))}
+.thread-line--sequence{stroke:#b6ede5;filter:drop-shadow(0 0 3px rgba(140,224,214,.85))}
+.thread-pin{stroke:#241505;stroke-width:.7;stroke-opacity:.55}
+.thread-pin--proof{fill:#ffe2a0}
+.thread-pin--sequence{fill:#b6ede5}
 
 /* a single pop-up hex piece */
 .hex{position:absolute;width:149px;height:172px;padding:0;margin:0;border:0;background:none;color:var(--ink);transform-style:preserve-3d;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:filter .15s ease}
@@ -319,13 +338,24 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--gold-hi);outli
 @keyframes shell-in{0%{opacity:.25}100%{opacity:1}}
 
 /* inspect slip */
-.gg-inspect{display:flex;align-items:center;gap:10px;padding:7px 12px;flex:none;min-height:46px}
-.gg-inspect__main{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;row-gap:1px}
+.gg-inspect{display:flex;align-items:center;gap:10px;padding:6px 12px;flex:none;min-height:46px}
+.gg-inspect__main{flex:1;min-width:0;display:grid;row-gap:4px}
+.gg-inspect__row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;row-gap:1px}
 .gg-inspect__ref{display:inline-flex;align-items:center;gap:5px;font:700 11.5px/1 var(--font-display);letter-spacing:.05em;color:#33281a;white-space:nowrap}
 .gg-inspect__ref em{font:600 8.5px/1 var(--font-ui);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--type-ink,var(--ink-faint))}
-.gg-inspect__text{margin:0;font:500 13.5px/1.3 var(--font-serif);color:#443b2b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gg-inspect__text{margin:0;font:500 13.5px/1.3 var(--font-serif);color:#443b2b;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .gg-inspect__hint{grid-column:1 / -1;margin:1px 0 0;font:700 9.5px/1.2 var(--font-ui);letter-spacing:.03em;color:#9a4b2c}
 .gg-inspect__hint:empty{display:none}
+.gg-inspect__reasons{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.reasons-group{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;min-width:0}
+.reasons-group em{font:700 7.5px/1 var(--font-ui);font-style:normal;letter-spacing:.11em;text-transform:uppercase;color:#8a6a34;white-space:nowrap;margin-right:2px}
+.reason-chip{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px 0 4px;border-radius:999px;border:1px solid rgba(150,124,80,.45);background:rgba(255,252,244,.65);font:700 8.5px/1 var(--font-display);letter-spacing:.03em;color:#3a3020;white-space:nowrap;cursor:pointer;transition:background .12s,border-color .12s,transform .12s}
+.reason-chip:hover{background:#fff8ea;border-color:#b08b47;transform:translateY(-1px)}
+.reason-chip.is-off-page{opacity:.55;border-style:dashed}
+.reason-chip .type-dot{width:6px;height:6px}
+.reasons-divider{width:1px;height:14px;background:rgba(150,124,80,.4);margin:0 1px}
+.reasons-more{font:700 7.5px/1 var(--font-ui);letter-spacing:.04em;color:#7c6a4c;white-space:nowrap}
+.reasons-none{font:500 12px/1 var(--font-serif);color:#8a7a5e}
 
 /* ================= Bottom dock: actions and hand ================= */
 .pp-dock{display:flex;flex-direction:column;gap:8px;min-width:0}
@@ -540,6 +570,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--gold-hi);outli
   .pp-log{min-height:200px;max-height:320px}
   .pp-objective__quote{display:none}
   .gg-hand__cards{justify-content:flex-start}
+  .gg-inspect__text{-webkit-line-clamp:2}
   .gg-end{position:fixed;border-radius:0}
 }
 @media (max-width:620px){
@@ -566,8 +597,11 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--gold-hi);outli
   .gg-stage{height:396px}
   .gg-track{min-width:660px}
   .gg-inspect{align-items:flex-start;padding:7px 9px;flex-wrap:wrap;gap:6px}
-  .gg-inspect__main{grid-template-columns:1fr;flex-basis:100%}
+  .gg-inspect__main{flex-basis:100%;width:100%}
+  .gg-inspect__row{grid-template-columns:1fr;row-gap:3px}
   .gg-inspect__text{-webkit-line-clamp:2;font-size:13px}
+  .gg-inspect__reasons{gap:4px 5px}
+  .reason-chip{height:20px;padding:0 7px 0 5px;font-size:9px}
   .gg-inspect .pp-btn{margin-left:auto;height:27px;font-size:9.5px}
   .gg-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px}
   .gg-actions .pp-btn{width:100%}

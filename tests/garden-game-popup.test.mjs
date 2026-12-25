@@ -55,10 +55,10 @@ test("pop-up draft is English-only and keeps the six node-type colours", () => {
 test("pop-up draft shares the English copy deck and adds only its own cover copy", () => {
   const js = read("garden-game-popup.js");
   assert.match(js, /window\.GARDEN_COPY_EN/);
-  for (const key of ["trail.reward", "action.trace.title", "reading.source.notice", "log.trace", "rules.step3", "end.winner"]) {
+  for (const key of ["trail.reward", "action.trace.title", "reading.source.notice", "log.trace", "rules.step3", "rules.geometry", "connections.dependsOn", "connections.leadsTo", "end.winner"]) {
     assert.ok(js.includes(`"${key}"`), key);
   }
-  for (const key of ["cover.open", "cover.kicker", "cover.subtitle", "cover.meta", "cover.hint", "brand.kicker", "doc.title"]) {
+  for (const key of ["cover.open", "cover.kicker", "cover.subtitle", "cover.meta", "cover.hint", "brand.kicker", "doc.title", "rules.geometry"]) {
     assert.ok(js.includes(`"${key}"`), key);
   }
   const en = read("garden-game-copy-en.js");
@@ -115,9 +115,33 @@ test("pop-up draft stages the board as a 3D folding book and keeps the shared ru
     "class=\"gg-lift\"",
     "class=\"gg-cover-book\"",
     "data-target-ring",
+    "data-reason-threads",
+    "class=\"reason-chip",
+    "class=\"gg-page-ascent\"",
+    "data-rank=",
   ]) {
     assert.ok(js.includes(needle), needle);
   }
+  for (const needle of [
+    ".gg-threads",
+    "translateZ(112px)",
+    ".thread-line--proof",
+    ".thread-line--sequence",
+    ".reason-chip",
+    ".hex-link.is-trail",
+    ".gg-page-ascent",
+  ]) {
+    assert.ok(css.includes(needle), needle);
+  }
+  // The geometry of reasons: ranked placement, real distant links kept as threads, and movement kept to neighbours.
+  assert.match(js, /function compareByRank\(a, b\)/);
+  assert.match(js, /const rankedFill = order\.slice\(0, fillCells\.length\)\.sort/);
+  assert.match(js, /adjacent: hexNeighbour\(byId\.get\(edge\.source\), byId\.get\(edge\.target\)\)/);
+  assert.match(js, /state\.board\.edges\.some\(\(e\) => e\.adjacent &&/);
+  assert.match(js, /function threadsHTML\(\)/);
+  assert.match(js, /edge\.adjacent\)\.map\(\(edge\) =>/);
+  assert.match(js, /function reasonsHTML\(\)/);
+  assert.match(js, /\["rules\.step1", "rules\.step2", "rules\.step3", "rules\.step4", "rules\.geometry"\]/);
   assert.match(js, /phase: startOpen \? "open" : "closed"/);
   assert.match(js, /params\.get\("open"\) === "1"/);
   assert.match(js, /state\.phase = "opening"/);
