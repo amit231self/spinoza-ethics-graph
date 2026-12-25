@@ -45,7 +45,7 @@
         "integrity": [
           {
             "path": "tests/project.test.mjs",
-            "sha256": "c2be3e9d4ac98179ef4ddbd670fbfcbf40cdfd3affc8fbdbbf52af08fff2b67d"
+            "sha256": "91c816932511df16ff57135d5e89b805a0d2463a105fadb7edaf630198519c72"
           },
           {
             "path": "openspec/changes/archive/2026-12-24-build-ethics-explorer/specs/corpus-graph/spec.md",

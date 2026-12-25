@@ -18,7 +18,7 @@ test("Wrangler serves the Vite build directory", () => {
   const config = JSON.parse(read("wrangler.jsonc"));
   assert.equal(config.name, "spinoza-ethics-graph");
   assert.equal(config.assets.directory, "./dist");
-  assert.match(read("package.json"), /wrangler deploy/);
+  assert.match(read("package.json"), /wrangler(?:@\d+\.\d+\.\d+)? deploy/);
 });
 
 test("licensing, attribution, and project contract files exist", () => {
