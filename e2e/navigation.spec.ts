@@ -14,7 +14,7 @@ async function expectPath(page: Page, ids: string[]) {
 async function expectFocus(page: Page, id: string) {
   expect(new URL(page.url()).searchParams.get("node")).toBe(id);
   const graphNode = page.locator(`[data-role="focus"][data-node-id="${id}"]`);
-  const mobile = await page.getByRole("tab", { name: "Graph", exact: true }).isVisible();
+  const mobile = (page.viewportSize()?.width ?? 1280) < 1024;
 
   if (mobile) {
     const textTab = page.getByRole("tab", { name: "Text", exact: true });
