@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-25
+goal: Let readers switch the whole interface and study aids between English and
+  modern Hebrew, with RTL layout and a reviewed glossary, while keeping the
+  Elwes source text in English
