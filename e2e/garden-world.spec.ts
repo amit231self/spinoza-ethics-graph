@@ -54,16 +54,6 @@ async function expectAllClickable(page: Page) {
   for (const stone of await page.locator(".world-tile").all()) await stone.click({ trial: true });
 }
 
-test("gallery promotes the world preview and keeps the Reader links", async ({ page }) => {
-  await page.goto(fileUrl("index.html"));
-  await expect(page.locator(".g-card--garden").nth(0)).toHaveAttribute("href", "./garden-world.html");
-  await expect(page.locator(".g-card--garden").nth(1)).toHaveAttribute("href", "./garden-world.html?lang=he");
-  await expect(page.locator('iframe[title="Ethica Garden preview"]')).toHaveAttribute("src", "./garden-world.html");
-  await expect(page.locator(".g-notes")).toContainText("garden-world.html");
-  await expect(page.locator('.g-card[href="./reader.html"]')).toHaveCount(1);
-  await expect(page.locator('.g-card[href="./reader.html?lang=he"]')).toHaveCount(1);
-});
-
 test("loads a full-viewport world from disk with no errors or network requests", async ({ page }) => {
   const errors: string[] = [];
   const remote: string[] = [];

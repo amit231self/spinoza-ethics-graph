@@ -21,12 +21,10 @@ test("world preview loads only local, existing assets", () => {
   for (const ref of [...refs, ...fonts]) assert.ok(existsSync(new URL(ref, dir)), ref);
 });
 
-test("gallery promotes the world preview and keeps the Reader", () => {
+test("legacy world preview stays self-contained", () => {
   const gallery = read("index.html");
-  for (const link of ['href="./garden-world.html"', 'href="./garden-world.html?lang=he"', 'src="./garden-world.html"', 'href="./reader.html"', 'href="./reader.html?lang=he"', 'src="./reader.html"']) {
-    assert.ok(gallery.includes(link), link);
-  }
-  assert.doesNotMatch(gallery, /(?:src|href)="\.\/garden\.html\?lang=he"/);
+  assert.doesNotMatch(gallery, /(?:src|href)="\.\/garden-world\.html/);
+  assert.ok(existsSync(new URL("garden-game.html", dir)));
 });
 
 test("world preview uses the credited local mountain plate", () => {
@@ -38,13 +36,13 @@ test("world preview uses the credited local mountain plate", () => {
   assert.match(notices, /CC0/);
 });
 
-test("gallery and README describe the alpine world", () => {
+test("gallery and README promote the hex board game", () => {
   const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
   for (const [name, source] of [["gallery", read("index.html")], ["README", readme]]) {
-    assert.match(source, /alpine/i, name);
-    assert.match(source, /cairn/i, name);
-    assert.match(source, /climbing[ -]rope/i, name);
-    assert.doesNotMatch(source, /floating|island/i, name);
+    assert.match(source, /garden-game\.html/, name);
+    assert.match(source, /hex/i, name);
+    assert.match(source, /board game/i, name);
+    assert.doesNotMatch(source, /(?:src|href)="\.\/garden-world\.html/, name);
   }
 });
 

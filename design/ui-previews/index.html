@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ethica — UI/UX previews (Field Journal + Alpine Climb)</title>
+  <title>Ethica — UI/UX previews (Field Journal + Garden Board Game)</title>
   <link rel="stylesheet" href="./preview.css">
   <style>
     .gallery{min-height:100vh;background:linear-gradient(180deg,#f6f0e3 0%,#efe7d5 100%);color:var(--ink)}
@@ -55,19 +55,19 @@
 <body>
   <div class="gallery">
     <header class="g-top">
-      <div class="g-brand"><span>Ethica · UI/UX previews</span><h1>Field Journal + Alpine Climb</h1></div>
+      <div class="g-brand"><span>Ethica · UI/UX previews</span><h1>Field Journal + Garden Board Game</h1></div>
       <nav aria-label="Preview shortcuts">
         <a href="./reader.html">Reader</a>
-        <a href="./garden-world.html">Garden</a>
+        <a href="./garden-game.html">Garden game</a>
         <a href="./reader.html?lang=he">Reader · עברית</a>
-        <a href="./garden-world.html?lang=he">Garden · עברית</a>
+        <a href="./garden-game.html?lang=he">Game · עברית</a>
       </nav>
     </header>
     <main class="g-wrap">
       <section class="g-hero">
         <p class="g-eyebrow">Previews · for approval before implementation</p>
-        <h2>A calm reader, and a mountain to climb.</h2>
-        <p>The Reader is the quiet Field Journal: paper tones, a proof graph, and one clear place to start. Garden is now a realistic alpine climbing world, built from the same corpus and trails, where proofs are climbing ropes and items are waypoints on the mountain.</p>
+        <h2>A calm reader, and a game to play.</h2>
+        <p>The Reader is the quiet Field Journal: paper tones, a proof graph, and one clear place to start. Garden is now a real browser board game: a 19-hex terrain map with proof roads, dice, action points, a hand of reason cards, Study &amp; exchange, a live activity log, and an objective deck built from the four real Ethica trails.</p>
       </section>
 
       <section class="g-grid" aria-label="Open a preview">
@@ -78,12 +78,12 @@
           <div class="g-card__chips"><span>EN</span><span>Desktop</span><span>Phone</span></div>
           <span class="g-card__go"><span>Open Reader</span><span>→</span></span>
         </a>
-        <a class="g-card g-card--garden" href="./garden-world.html">
-          <span class="g-card__kicker">Optional · World</span>
-          <strong>Garden of Reasons — Alpine Climb</strong>
-          <p>A realistic mountain world: snow peaks, pine forest and a switchback route of cairn waypoints, joined by climbing-rope proofs and stepping-stone sequences, with a You are here token.</p>
-          <div class="g-card__chips"><span>EN</span><span>Alpine climb</span><span>Camera</span></div>
-          <span class="g-card__go"><span>Open Garden</span><span>→</span></span>
+        <a class="g-card g-card--garden" href="./garden-game.html">
+          <span class="g-card__kicker">Optional · Board game</span>
+          <strong>Garden of Reasons — Hex Board Game</strong>
+          <p>A playable two-player race on a 19-hex terrain board: roll dice for actions, move along proof roads, claim waypoints, trace trail proofs, play reason cards, exchange resources and climb to the most blessedness.</p>
+          <div class="g-card__chips"><span>EN</span><span>Hex board</span><span>2 players</span></div>
+          <span class="g-card__go"><span>Play the game</span><span>→</span></span>
         </a>
         <a class="g-card" href="./reader.html?lang=he" style="--card-accent:var(--part-2)">
           <span class="g-card__kicker">RTL · Mode 1</span>
@@ -92,12 +92,12 @@
           <div class="g-card__chips"><span>עברית</span><span>RTL</span><span>Frank Ruhl + Heebo</span></div>
           <span class="g-card__go"><span>Open Reader · עברית</span><span>→</span></span>
         </a>
-        <a class="g-card g-card--garden" href="./garden-world.html?lang=he" style="--card-accent:var(--part-4)">
-          <span class="g-card__kicker">RTL · World</span>
-          <strong>Garden · עברית</strong>
-          <p>The same alpine climb in Hebrew, with cairn waypoints and climbing-rope proofs mirrored right to left. Copy follows the modern Hebrew glossary; the English source stays unchanged.</p>
+        <a class="g-card g-card--garden" href="./garden-game.html?lang=he" style="--card-accent:var(--part-4)">
+          <span class="g-card__kicker">RTL · Board game</span>
+          <strong>Garden Game · עברית</strong>
+          <p>The same hex board game in modern Hebrew, mirrored right to left with Hebrew cards, dice, log, objectives and references. The Elwes source opens in a left-to-right reading drawer.</p>
           <div class="g-card__chips"><span>עברית</span><span>RTL</span><span>גן הסיבות</span></div>
-          <span class="g-card__go"><span>Open Garden · עברית</span><span>→</span></span>
+          <span class="g-card__go"><span>Play · עברית</span><span>→</span></span>
         </a>
       </section>
 
@@ -111,11 +111,11 @@
           </ul>
         </div>
         <div class="g-note">
-          <h3>Reader vs Garden</h3>
+          <h3>Reader vs Garden game</h3>
           <ul>
-            <li><strong>Reader</strong> is the default. The natural layer is quiet: low hills, a faint stream, a few drifting specks.</li>
-            <li><strong>Garden</strong> is its own page, <code>garden-world.html</code>: Climb view and Ridge map, pan, zoom, Fit and Reset over an alpine mountain. The flat <code>garden.html</code> remains only as an earlier sketch.</li>
-            <li><strong>Motion is gentle</strong> and stops with <code>prefers-reduced-motion</code>.</li>
+            <li><strong>Reader</strong> is the calm study tool. It is not the game.</li>
+            <li><strong>Garden game</strong> is its own page, <code>garden-game.html</code>: two-player hot-seat on the real trails, with hex terrain, dice, actions, cards, exchange, log, objective deck and a win overlay. The earlier scenic <code>garden.html</code> and <code>garden-world.html</code> sketches are history only.</li>
+            <li><strong>Every hex opens the source.</strong> The reading drawer shows the real Elwes text, citations and connections without leaving the game.</li>
           </ul>
         </div>
         <div class="g-note">
@@ -130,20 +130,20 @@
 
       <div class="g-section-head">
         <h2>Live previews</h2>
-        <p>Real data: 370 items, 1,146 proof and sequence links. Try trails and language in the Reader, and trails, the camera, and depth in the Garden world.</p>
+        <p>Real data: 370 items, 1,146 proof and sequence links, and four curated trails. Play a full turn in the hex board game, or study the text in the Reader.</p>
       </div>
       <section class="g-live" aria-label="Live interactive previews">
         <article class="g-frame">
-          <div class="g-frame__bar"><div><strong>Reader</strong><span>Field Journal · default mode</span></div><a href="./reader.html" target="_blank" rel="noopener">Open full page ↗</a></div>
+          <div class="g-frame__bar"><div><strong>Reader</strong><span>Field Journal · study tool</span></div><a href="./reader.html" target="_blank" rel="noopener">Open full page ↗</a></div>
           <iframe src="./reader.html" title="Ethica Reader preview" loading="lazy"></iframe>
         </article>
         <article class="g-frame">
-          <div class="g-frame__bar"><div><strong>Garden</strong><span>Garden of Reasons · alpine climb</span></div><a href="./garden-world.html" target="_blank" rel="noopener">Open full page ↗</a></div>
-          <iframe src="./garden-world.html" title="Ethica Garden preview" loading="lazy"></iframe>
+          <div class="g-frame__bar"><div><strong>Garden game</strong><span>Garden of Reasons · two-player hex board game</span></div><a href="./garden-game.html" target="_blank" rel="noopener">Open full page ↗</a></div>
+          <iframe src="./garden-game.html" title="Ethica Garden game preview" loading="lazy"></iframe>
         </article>
       </section>
 
-      <p class="g-foot">Preview files: <code>design/ui-previews/index.html</code>, <code>reader.html</code>, <code>garden-world.html</code>. URL flags for review: <code>?lang=he</code> on any page, and <code>?node=I-P11</code> on the world. These pages are a design prototype using the real corpus and trails; they are not the production app.</p>
+      <p class="g-foot">Preview files: <code>design/ui-previews/index.html</code>, <code>reader.html</code>, <code>garden-game.html</code>. URL flags for review: <code>?lang=he</code> on any page, and <code>?trail=emotions</code> on the game. These pages are a design prototype using the real corpus and trails; they are not the production app.</p>
     </main>
   </div>
 </body>

@@ -80,15 +80,13 @@ The curated metadata lives in [`src/data/trails.json`](src/data/trails.json) as 
 
 [`design/ui-previews/index.html`](design/ui-previews/index.html) is a gallery of design prototypes that open directly from disk, with no build step. They are not part of the production site.
 
-`garden-world.html` shows the Garden of Reasons as an alpine climb, using the real corpus. The backdrop is a local, color-graded CC0 photograph of the Iceline Trail by Alex Shutin, with mist, light, and weather layers. Each item is a compact cairn waypoint showing its reference, type, and state. The focused item is your camp: prerequisites sit lower on the route and dependents higher. Glowing climbing ropes are proofs and stepping stones are sequences.
+`garden-game.html` is **Garden of Reasons**, a playable two-player hex board game built on the real Ethics corpus:
 
-- Choose a waypoint to make it the camp, or hover or focus one to trace its routes. The camera bar has Part filters, depth, **Climb view** / **Ridge map**, zoom, **Fit world**, and **Reset view**.
-- The reading folio shows the focused item's Elwes text with clickable citations, then **Depends on**, **Leads to**, and **Mentioned in notes**. The camp wears a **You are here** token.
-- **Back**, **Level up**, and **Forward** move through your stops, and **Recent path** shows up to eight of them. Unlike browser history, a new move after **Back** is inserted after the current stop and keeps the later ones, so **Forward** can still reach them.
-- The **Trailhead** card starts the featured trail, lists **Other trails**, and opens **How to move**. A trail shows numbered stepping stones with its prompt, **Previous**, and **Next**; after the last stop choose **Explore freely**. Choosing an item any other way leaves the trail.
-- Below 1024px, **World** and **Text** are separate tabs. Choosing a waypoint, recent stop, prerequisite, citation, or connection, or using **Back** or **Forward**, opens **Text**; trail controls stay in **World**.
-- The **English** / **עברית** switch changes language in place, mirroring the route and keeping your camp, filters, camera, trail, and recent path. `?lang=he` and `?node=I-P11` set the starting view.
-- Ambient motion pauses when the page is hidden or a narrow screen shows **Text**, and stops under the reduced-motion preference.
+- **Board-game screen:** top turn, action, resource and score bar; Players and Activity log on the left; a 19-hex illustrated terrain board in the center with proof roads, player tokens and a target pennant; Dice tray, Study & exchange, and an Objective deck on the right; and a hand of reason cards with **Roll dice**, **Claim**, **Trace proof** and **End turn** actions below.
+- **How a turn works:** roll two dice to gain actions; click a linked hex to move your token (1 action); stand on the next trail proof and choose **Trace proof** (2 actions) to earn 3 blessedness, 1 clarity, 1 joy and a card; or **Claim** another hex for 1 insight and 1 blessedness (1 action). Play reason cards, use Study / Meditate / Reflect exchanges, then **End turn** to pass to the other player. Completing the trail ends the game; the higher blessedness wins.
+- **Real content:** all four curated trails can be chosen in the Objective panel. Every hex is a real item with its reference, type and Elwes text; choose **Open source** to slide in a reading drawer with statement, proof, footnotes, clickable citations, and connections.
+- **Hebrew and phone:** the **English** / **עברית** switch changes language in place, mirrors the board and panels, and keeps the full game state. `?lang=he` and `?trail=emotions` set the starting view. Below 1024px the board, action bar, hand, and panels stack without horizontal overflow.
+- The earlier flat `garden.html` and alpine `garden-world.html` previews remain in the folder as history only.
 
 ## Commands
 

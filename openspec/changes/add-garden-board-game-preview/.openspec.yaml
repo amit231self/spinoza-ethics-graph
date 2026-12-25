@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-25
+goal: Replace the scenic Garden preview with a real browser hex-board game
+  interface inspired by modern strategy board games, built on the Ethics corpus
